@@ -57,14 +57,14 @@ class AppFlowTest {
         snapshot("01-shelf")
         compose.onNodeWithTag("shelf-book-fixture-layout-2").performScrollTo().performTouchInput { longClick() }
         compose.onNodeWithTag("shelf-menu-directory-fixture-layout-2").assertDoesNotExist()
-        compose.onNodeWithTag("remove-book-fixture-layout-2").assertIsDisplayed()
+        compose.onNodeWithTag("shelf-batch-remove").assertIsDisplayed()
         snapshot("02-book-actions")
         compose.runOnIdle {
             val vm = androidx.lifecycle.ViewModelProvider(compose.activity)[ReaderViewModel::class.java]
             assertNull(vm.store.position("fixture-layout-2"))
             assertEquals(0L, vm.store.lastEnteredAt("fixture-layout-2"))
         }
-        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithTag("shelf-manage-exit").performClick()
         compose.onNodeWithTag("shelf-book-fixture-layout-2").performScrollTo().performClick()
         compose.waitUntil(30000) { findReader(compose.activity.window.decorView) != null }
         compose.onNodeWithTag("directory-list").assertDoesNotExist()

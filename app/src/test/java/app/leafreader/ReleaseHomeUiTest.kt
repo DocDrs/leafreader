@@ -75,8 +75,8 @@ class ReleaseHomeUiTest {
     @Test fun shelfManagementAndSubmittedSearchUseSameRowsAndProduceSameScalePreviews() {
         setup();await{(1..3).all{n->compose.onAllNodesWithTag("shelf-real-cover-public:$n",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}}
         snapshot("01-shelf")
-        compose.onNodeWithTag("shelf-manage").performClick()
-        compose.onNodeWithTag("shelf-book-public:1").performClick().assertIsOn()
+        compose.startShelfManagement(vm,"public:1")
+        compose.onNodeWithTag("shelf-book-public:1").assertIsOn()
         compose.onNodeWithTag("shelf-book-public:2").performClick().assertIsOn();snapshot("02-management")
         compose.runOnIdle{assertNull(vm.ui.value.book);assertNull(vm.store.position("public:1"))}
         compose.activityRule.scenario.recreate();compose.onNodeWithTag("shelf-selected-count").assertTextEquals("已选 2 本")
@@ -97,7 +97,7 @@ class ReleaseHomeUiTest {
     @Test fun multiSelectNeverOpensAndWifiBatchIsDeduplicatedAndPreservesProgress() {
         setup();val book=vm.ui.value.shelfBooks.first();val session=vault.value
         compose.runOnIdle{fixture.network.wifi=false;vm.store.save(book.id,"saved-chapter",71)};val position=vm.store.position(book.id)
-        compose.onNodeWithTag("shelf-manage").performClick();compose.onNodeWithTag("shelf-select-all").performClick()
+        compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick()
         compose.onNodeWithTag("shelf-selected-count").assertTextEquals("已选 3 本")
         compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-selected-count").assertTextEquals("已选 0 本")
         compose.onNodeWithTag("shelf-book-public:1").performTouchInput{longClick()}
@@ -117,7 +117,7 @@ class ReleaseHomeUiTest {
     }
     @Test fun accountSwitchDismissesSelectionAndPendingConfirmationAndRejectsOldBatch() {
         setup();val old=vm.ui.value.shelfBooks.map{it.key}.toSet();val revision=vm.ui.value.connectionRevision
-        compose.onNodeWithTag("shelf-manage").performClick();compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-batch-download").performClick()
+        compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-batch-download").performClick()
         compose.runOnIdle{vm.connect("https://release.fixture.invalid","second-account","synthetic-password")}
         await{!vm.ui.value.connecting && vm.ui.value.connectionRevision!=revision}
         compose.onNodeWithTag("batch-download-dialog").assertDoesNotExist();compose.onNodeWithTag("shelf-selected-count").assertDoesNotExist()
@@ -140,11 +140,11 @@ class ReleaseHomeUiTest {
     }
     @Test @Config(qualifiers="w320dp-h480dp-hdpi")
     fun largeFontSearchControlsAndManagementRemainReachableWithAccessibleSelectionAndBackExit() {
-        setup(true);compose.onNodeWithTag("shelf-manage").performClick();compose.onNodeWithTag("shelf-select-all").performClick()
+        setup(true);compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick()
         compose.onNodeWithTag("shelf-batch-download").performScrollTo().assertIsDisplayed();snapshot("05-small-management")
         compose.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()}
-        compose.onNodeWithTag("shelf-manage").assertIsDisplayed()
-        compose.onNodeWithTag("shelf-book-public:1").performSemanticsAction(SemanticsActions.OnLongClick){it()};compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithTag("shelf-selected-count").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-book-public:1").performSemanticsAction(SemanticsActions.OnLongClick){it()};compose.onNodeWithTag("shelf-manage-exit").performClick()
         compose.onNodeWithTag("tab-find").performClick();compose.onNodeWithTag("find-search-input").performTextInput("长关键词")
         val input=compose.onNodeWithTag("find-search-input").fetchSemanticsNode().boundsInRoot
         val clear=compose.onNodeWithTag("find-search-clear").assertIsDisplayed().fetchSemanticsNode().boundsInRoot

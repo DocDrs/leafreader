@@ -1,12 +1,8 @@
 package app.leafreader
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import androidx.activity.ComponentDialog
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -20,8 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
-import java.io.File
 
 /** Real production Compose layout rendered with native Robolectric graphics and synthetic data, not a device capture. */
 @RunWith(RobolectricTestRunner::class)
@@ -56,76 +50,40 @@ class Patch106UiTest {
   compose.waitUntil(10000){!vm.ui.value.shelfLoading}
  }
  private fun open() {
-  compose.onNode(SemanticsMatcher.expectValue(SavedBookIdentity,book.key)).performTouchInput{longClick()}
-  compose.waitUntil(10000){compose.waitForIdle();compose.onAllNodesWithTag("shelf-book-actions").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("download-status-${book.id}").fetchSemanticsNodes().any{!it.config.toString().contains("读取缓存状态")}}
-  compose.mainClock.advanceTimeBy(1000);compose.waitForIdle()
+  compose.openShelfDetails(book)
+  compose.waitUntil(10000){compose.onAllNodesWithTag("download-status-${book.id}").fetchSemanticsNodes().any{!it.config.toString().contains("缓存状态…")}}
  }
- private fun capture(name:String) {
-  compose.mainClock.advanceTimeBy(1500);compose.waitForIdle()
-  compose.runOnIdle {
-  val activity=compose.activity.window.decorView;val overlay=ShadowDialog.getLatestDialog().window!!.decorView
-  assertTrue(overlay.width>0 && overlay.height>0)
-  assertEquals(expectedFontScale,overlay.resources.configuration.fontScale,.01f)
-  val bitmap=Bitmap.createBitmap(activity.width,activity.height,Bitmap.Config.ARGB_8888);val canvas=Canvas(bitmap)
-  activity.draw(canvas);val location=IntArray(2);overlay.getLocationOnScreen(location);canvas.save();canvas.translate(location[0].toFloat(),location[1].toFloat());overlay.draw(canvas);canvas.restore()
-  File("build/patch106-previews").apply{mkdirs()}.resolve("$name.png").outputStream().use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)};bitmap.recycle()
- }}
- @Test fun completeSheetIsCompactAndLocalVerificationKeepsTheCopyAndProgress() {
-  setup();open();val position=vm.positionOf(book);val count=w.calls.size
-  compose.waitUntil(10000){compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
-  compose.onNodeWithTag("book-actions-title").assertTextEquals(book.title);compose.onNodeWithTag("download-status-${book.id}").assertTextEquals("完整缓存")
-  compose.onNodeWithTag("download-book-${book.id}").assertDoesNotExist();compose.onNodeWithText("目录").assertDoesNotExist()
-  val bounds=compose.onNodeWithTag("shelf-book-actions").fetchSemanticsNode().boundsInRoot
-  compose.runOnUiThread {
-   val overlay=ShadowDialog.getLatestDialog().window!!.decorView
-   fun owner(v:android.view.View):android.view.View? {
-    if(v.javaClass.name.endsWith("AndroidComposeView"))return v
-    if(v is android.view.ViewGroup)for(i in 0 until v.childCount)owner(v.getChildAt(i))?.let{return it}
-    return null
-   }
-   val view=owner(overlay)!!
-   androidx.core.view.ViewCompat.dispatchApplyWindowInsets(view,androidx.core.view.WindowInsetsCompat.Builder()
-    .setInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars(),androidx.core.graphics.Insets.of(0,0,0,48))
-    .setVisible(androidx.core.view.WindowInsetsCompat.Type.navigationBars(),true).build())
-  }
-  compose.waitForIdle()
-  val bottom=compose.onNodeWithTag("remove-book-${book.id}").fetchSemanticsNode().boundsInRoot.bottom
-  assertTrue("bottom action must clear the simulated 48px navigation inset",bottom<=ShadowDialog.getLatestDialog().window!!.decorView.height-48f)
-  compose.mainClock.advanceTimeBy(1000);compose.waitForIdle()
-  compose.onNodeWithTag("remove-book-${book.id}").assertIsDisplayed()
-  capture("01-downloaded-robolectric")
-  val titleBounds=compose.onNodeWithTag("book-actions-title").fetchSemanticsNode().boundsInRoot
-  println("SHEET_GEOMETRY root=$bounds title=$titleBounds screen=${compose.activity.window.decorView.width}x${compose.activity.window.decorView.height}")
-  assertTrue("content-sized sheet should leave backdrop visible",titleBounds.top>compose.activity.window.decorView.height*.2f)
+ private fun back()=compose.onNodeWithTag("detail-back").performScrollTo().performClick()
+ @Test fun completeBookDetailsKeepsCopyAndExactProgressWithoutRedownload() {
+  setup();val position=vm.positionOf(book);val count=w.calls.size;open()
+  compose.onNodeWithText(book.title).assertIsDisplayed()
+  compose.onNodeWithTag("detail-summary").assertTextEquals(book.description)
+  compose.onNodeWithTag("download-status-${book.id}").performScrollTo().assertTextEquals("完整缓存")
+  compose.onNodeWithTag("download-book-${book.id}").assertDoesNotExist()
   compose.onNodeWithTag("verify-download-${book.id}").assertDoesNotExist()
+  compose.onNodeWithTag("remove-book-${book.id}").assertDoesNotExist()
   assertEquals(count,w.calls.size);assertEquals(position,vm.positionOf(book));assertTrue(runtime.cache(book.sourceId).status(book.id,true).complete)
-  compose.onNodeWithText("关闭").performClick();compose.waitUntil(10000){compose.onAllNodesWithTag("shelf-book-actions").fetchSemanticsNodes().isEmpty()};assertNull(vm.ui.value.book)
+  back();compose.onNodeWithTag("book-details").assertDoesNotExist();assertNull(vm.ui.value.book)
  }
- @Test @Config(qualifiers="w320dp-h480dp-hdpi") fun smallLargeFontFailureScrollsToSeparateDestructiveRowsAndConfirmationKeepsProgress() {
-  setup(complete=false,failed=true,largeFont=true);open();val position=vm.positionOf(book)
-  compose.onNodeWithTag("download-status-${book.id}").assertTextEquals("下载失败");capture("02-small-failed-160percent-robolectric")
+ @Test @Config(qualifiers="w320dp-h480dp-hdpi") fun smallLargeFontCanRetryAndClearButRemovalUsesBatch() {
+  setup(complete=false,failed=true,largeFont=true);open()
+  compose.onNodeWithTag("download-status-${book.id}").performScrollTo().assertTextEquals("下载失败")
   val request=runtime.request(runtime.key(book.sourceId,book.id))!!
   compose.onNodeWithTag("download-book-${book.id}").performScrollTo().assertIsDisplayed().assertTextContains("重试下载",substring=true).performClick()
   compose.onNodeWithTag("download-wifi").performScrollTo().assertIsSelected()
   compose.onNodeWithTag("download-metered").performScrollTo().assertIsDisplayed();compose.onNodeWithText("取消").performClick()
-  assertEquals(request.nonce,runtime.request(request.key)!!.nonce);open()
-  compose.onNodeWithTag("remove-book-${book.id}").performScrollTo().assertIsDisplayed();capture("03-small-actions-scrolled-robolectric")
+  assertEquals(request.nonce,runtime.request(request.key)!!.nonce)
   compose.onNodeWithTag("clear-download-${book.id}").performScrollTo().performClick();compose.onNodeWithText("取消").performClick();assertTrue(runtime.cache(book.sourceId).status(book.id).saved>0)
   compose.onNodeWithTag("clear-download-${book.id}").performScrollTo().performClick();compose.onNodeWithText("清除缓存与进度").performClick()
   compose.waitUntil(10000){runtime.cache(book.sourceId).status(book.id).saved==0};assertNull(vm.positionOf(book));assertTrue(vm.isOnShelf(book));assertEquals(0,w.calls.size)
-  compose.onNodeWithTag("remove-book-${book.id}").performScrollTo().performClick();compose.onNodeWithText("取消").performClick();assertTrue(vm.isOnShelf(book));assertNull(vm.positionOf(book))
+  back();compose.startShelfManagement(vm,book.id)
+  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithText("取消").performClick();assertTrue(vm.isOnShelf(book));assertNull(vm.positionOf(book))
  }
- @Test fun backOutsideTapAndDownwardGestureDismissWithoutOpeningOrChangingTheBook() {
+ @Test fun systemBackAndVisibleBackKeepTheBookAndItsProgress() {
   setup();val position=vm.positionOf(book);open()
-  compose.runOnUiThread{(ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed()}
-  compose.waitUntil(10000){compose.onAllNodesWithTag("shelf-book-actions").fetchSemanticsNodes().isEmpty()}
-  open();compose.onNode(isDialog()).performTouchInput{click(Offset(width*.5f,5f))}
-  compose.waitUntil(10000){compose.onAllNodesWithTag("shelf-book-actions").fetchSemanticsNodes().isEmpty()}
-  open()
-  val title=compose.onNodeWithTag("book-actions-title")
-  val distance=(compose.activity.window.decorView.height-title.fetchSemanticsNode().boundsInRoot.bottom)*.85f
-  title.performTouchInput{swipe(start=Offset(width*.5f,height*.5f),end=Offset(width*.5f,height*.5f+distance),durationMillis=220)}
-  compose.waitUntil(10000){compose.onAllNodesWithTag("shelf-book-actions").fetchSemanticsNodes().isEmpty()}
+  compose.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()}
+  compose.onNodeWithTag("book-details").assertDoesNotExist()
+  open();back();compose.onNodeWithTag("book-details").assertDoesNotExist()
   assertNull(vm.ui.value.book);assertEquals(position,vm.positionOf(book));assertTrue(vm.isOnShelf(book));assertEquals(0,w.calls.size)
  }
 }

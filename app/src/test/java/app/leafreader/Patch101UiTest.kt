@@ -86,18 +86,18 @@ class Patch101UiTest {
         }
         return book
     }
-    private fun menu(book:Book)=compose.onNode(SemanticsMatcher.expectValue(SavedBookIdentity,book.key)).performSemanticsAction(SemanticsActions.OnLongClick){it()}
+    private fun menu(book:Book)=compose.openShelfDetails(book)
     @Test fun countAndManageShareARowAndBatchLocalRemovalSurvivesRefreshAndReaddResumesOffline() {
         setup();val book=seedComplete();val books=vm.ui.value.shelfBooks
         await{(1..3).all{n->compose.onAllNodesWithTag("shelf-real-cover-public:$n",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}}
         val count=compose.onNodeWithTag("shelf-book-count").fetchSemanticsNode().boundsInRoot
-        val manage=compose.onNodeWithTag("shelf-manage").fetchSemanticsNode().boundsInRoot
+        val manage=compose.onNodeWithTag("shelf-import-local").fetchSemanticsNode().boundsInRoot
         assertEquals(count.center.y,manage.center.y,1f);snapshot("01-shelf")
         compose.runOnIdle{fixture.network.online=false;vm.open(book)};await{!vm.ui.value.loading && vm.ui.value.chapter!=null}
         compose.runOnIdle{vm.open(book,vm.ui.value.chapters[1].id)};await{!vm.ui.value.loading && vm.ui.value.graphicId==null}
         compose.runOnIdle{vm.position(37);vm.backToShelf()};val saved=vm.store.position(book.id);val session=vault.value
-        compose.onNodeWithTag("shelf-manage").performClick()
-        for(id in listOf("public:1","public:2")) {
+        compose.startShelfManagement(vm,"public:1")
+        for(id in listOf("public:2")) {
             compose.onNodeWithTag("shelf-list").performScrollToNode(hasTestTag("shelf-book-$id"))
             compose.onNodeWithTag("shelf-book-$id").assertIsDisplayed().performClick()
         }
@@ -125,17 +125,17 @@ class Patch101UiTest {
         setup();val book=seedComplete();compose.runOnIdle{fixture.network.online=false;vm.store.save(book.id,"saved",51)}
         val saved=vm.store.position(book.id);menu(book)
         await{compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithTag("shelf-menu-directory-${book.id}").assertDoesNotExist();compose.onNodeWithText("目录").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-menu-directory-${book.id}").assertDoesNotExist();compose.onNodeWithTag("detail-directory").assertExists()
         compose.onNodeWithTag("download-copy-${book.id}").assertDoesNotExist()
         val before=requests.size
         compose.runOnIdle {
             val root=File(compose.activity.noBackupFilesDir,"offline-v1/${sha(book.sourceId.toByteArray())}/${sha(book.id.toByteArray())}/${sha(fixture.version.toByteArray())}")
             val file=File(root,sha("a".toByteArray())+".bin");val raw=file.readBytes();file.writeBytes(raw.apply{this[0]=(this[0].toInt() xor 1).toByte()})
         }
-        compose.onNodeWithTag("verify-download-${book.id}").assertDoesNotExist();compose.onNodeWithText("关闭").performClick();menu(book)
-        await{compose.onAllNodesWithText("部分缓存").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithTag("download-book-${book.id}").assertIsDisplayed();assertEquals(before,requests.size)
-        compose.onNodeWithTag("clear-download-${book.id}").performClick();compose.onNodeWithText("清除缓存与进度").performClick()
+        compose.onNodeWithTag("verify-download-${book.id}").assertDoesNotExist();compose.onNodeWithTag("detail-back").performScrollTo().performClick();menu(book)
+        await{compose.onAllNodesWithText("部分缓存",substring=true).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("download-book-${book.id}").performScrollTo().assertIsDisplayed();assertEquals(before,requests.size)
+        compose.onNodeWithTag("clear-download-${book.id}").performScrollTo().performClick();compose.onNodeWithText("清除缓存与进度").performClick()
         await{compose.onAllNodesWithText("已取消").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithText("未缓存").fetchSemanticsNodes().isNotEmpty()}
         await{compose.onAllNodesWithTag("download-book-${book.id}").fetchSemanticsNodes().isNotEmpty()}
         compose.runOnIdle{assertNull(vm.store.position(book.id));assertEquals(3,vm.ui.value.shelfBooks.size);assertFalse(runtime.cache(book.sourceId).status(book.id,true).complete)}
@@ -143,7 +143,7 @@ class Patch101UiTest {
     @Test fun queueRunningFailureCancelAndCompletionAreLiveAndCompletionNeedsActualResources() {
         setup();val book=vm.ui.value.shelfBooks.first();menu(book)
         compose.runOnIdle{vm.download(book)};await{vm.downloadTaskLabel(book)?.startsWith("已排队")==true};compose.onNodeWithTag("download-status-${book.id}").assertTextContains("已排队",substring=true)
-        compose.onNodeWithTag("cancel-download-${book.id}").performClick();await{vm.downloadTaskLabel(book)=="已取消"}
+        compose.onNodeWithTag("cancel-download-${book.id}").performScrollTo().performClick();await{vm.downloadTaskLabel(book)=="已取消"}
         compose.runOnIdle{vm.download(book)};await{runtime.busy(book.sourceId,book.id)}
         val r=runtime.request(runtime.key(book.sourceId,book.id))!!
         compose.runOnIdle{runtime.update(r,"RUNNING","测试处理中")};await{compose.onAllNodesWithText("下载中").fetchSemanticsNodes().isNotEmpty()}
@@ -151,18 +151,18 @@ class Patch101UiTest {
         compose.runOnIdle{runtime.update(r,"COMPLETE","整本已下载")};await{compose.onAllNodesWithText("未缓存").fetchSemanticsNodes().isNotEmpty()}
         seedComplete();await{compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
         compose.runOnIdle{
-            val dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();val view=dialog.window!!.decorView
+            val view=compose.activity.window.decorView
             val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888);view.draw(Canvas(bitmap));File("build/patch101-previews").apply{mkdirs()}.resolve("03-download-menu.png").outputStream().use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)};bitmap.recycle()
         }
     }
     @Test fun singleRemoveRequiresConfirmationAndAccountSwitchInvalidatesOldConfirmation() {
         setup();val book=vm.ui.value.shelfBooks.first();val rev=vm.ui.value.connectionRevision
-        menu(book);compose.onNodeWithTag("remove-book-${book.id}").performClick();compose.onNodeWithText("取消").performClick();assertEquals(3,vm.ui.value.shelfBooks.size)
-        menu(book);compose.onNodeWithTag("remove-book-${book.id}").performClick()
+        compose.startShelfManagement(vm,book.id);compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithText("取消").performClick();assertEquals(3,vm.ui.value.shelfBooks.size)
+        compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()
         compose.runOnIdle{vm.connect("https://release.fixture.invalid","second-account","synthetic-password")}
         await{!vm.ui.value.connecting && vm.ui.value.connectionRevision!=rev};compose.onNodeWithTag("remove-shelf-confirm").assertDoesNotExist()
         compose.runOnIdle{vm.removeFromShelf(setOf(book.key),rev);assertTrue(ReadingStore(compose.activity,book.sourceId).hiddenShelfIds().isEmpty());assertEquals(6,vm.ui.value.shelfBooks.size)}
-        val current=vm.ui.value.shelfBooks.first{it.sourceId==vm.store.sourceId};compose.onNodeWithTag("tab-shelf").performClick();menu(current);compose.onNodeWithTag("remove-book-${current.id}").performClick();compose.onNodeWithTag("confirm-remove-shelf").performClick()
+        val current=vm.ui.value.shelfBooks.first{it.sourceId==vm.store.sourceId};compose.onNodeWithTag("tab-shelf").performClick();compose.startShelfManagement(current);compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithTag("confirm-remove-shelf").performClick()
         await{vm.ui.value.shelfBooks.size==5};assertFalse(vm.ui.value.shelfBooks.any{it.key==current.key});assertTrue(ReadingStore(compose.activity,current.sourceId).hiddenShelfIds().contains(current.id))
     }
 }

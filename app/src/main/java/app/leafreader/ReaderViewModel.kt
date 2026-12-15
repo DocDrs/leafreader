@@ -329,7 +329,13 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     fun catalogCanBrowse()=(findSource()as? IndependentBookSource)?.canBrowse!=false
     suspend fun bookDetails(book:Book)=publicSource(book)?.details(book)?:book
     fun selectTab(tab: String) { if(tab in listOf("shelf","find","settings"))state.update{it.copy(topTab=tab,shelfManaging=it.shelfManaging && tab==it.topTab,shelfSelection=if(tab==it.topTab)it.shelfSelection else emptySet())} }
-    fun manageShelf() {state.update{it.copy(shelfManaging=true,shelfSelection=emptySet())}}
+    fun manageShelf(initialKey: String) {
+        state.update { current ->
+            if (current.topTab != "shelf" || current.book != null || current.shelfManaging ||
+                current.shelfBooks.none { it.key == initialKey }) current
+            else current.copy(shelfManaging=true,shelfSelection=setOf(initialKey))
+        }
+    }
     fun endShelfManagement() {state.update{it.copy(shelfManaging=false,shelfSelection=emptySet())}}
     fun toggleShelfSelection(key:String) {state.update{if(!it.shelfManaging || it.shelfBooks.none{b->b.key==key})it else it.copy(shelfSelection=if(key in it.shelfSelection)it.shelfSelection-key else it.shelfSelection+key)}}
     fun selectAllShelf() {state.update {val keys=it.shelfBooks.map{b->b.key}.toSet();if(!it.shelfManaging)it else it.copy(shelfSelection=if(it.shelfSelection.intersect(keys)==keys)emptySet() else keys)}}

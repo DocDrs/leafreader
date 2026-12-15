@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag as coverSemanticsTag
 import androidx.compose.ui.text.font.FontFamily
@@ -147,7 +146,6 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
         state.localImportFeedback?.let { message -> snackbar.showSnackbar(message);vm.consumeLocalImportFeedback(message) }
     }
     LaunchedEffect(state.membershipFeedback){state.membershipFeedback?.let{message->snackbar.showSnackbar(message);vm.consumeMembershipFeedback(message)}}
-    var shelfActionId by remember(state.connectionRevision, state.topTab, reading) { mutableStateOf<String?>(null) }
     val offlineRevision by OfflineEvents.revision.collectAsStateWithLifecycle()
     LaunchedEffect(state.connectionRevision,offlineEnabled,state.topTab,reading) {
         if(!offlineEnabled || state.topTab!="settings" || reading){hiddenCleaner=false;hiddenClearTarget=null}
@@ -183,7 +181,7 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
                     "settings" -> HomeSettings(state,vm,body,settingsScrollState,{hiddenCleaner=true},source={sourceInfo=true},addCatalog={sourceManager="opds"},addRules={sourceManager="legado"},bottomSpace=bottom,refraction=navRefraction,refractionChange={navRefraction=it;visualPrefs.edit().putBoolean("nav-refraction",it).apply()},
                         homeAccent=homeAccent,accentChange={homeAccent=it;visualPrefs.edit().putString("home-accent",it.id).apply()})
                     "find" -> FindBooks(state,vm,body,findListState,findSearch,{findSearch=it;vm.clearSearch()},{detailId=it.key},{read(it,null)},{directoryId=it.key},{vm.addToShelf(it)},bottomSpace=bottom)
-                    else -> Shelf(state,vm,body,shelfListState,{read(it,null)},{shelfActionId=it.key},managing,selected.map{it.key}.toSet(),
+                    else -> Shelf(state,vm,body,shelfListState,{read(it,null)},{detailId=it.key},managing,selected.map{it.key}.toSet(),
                         manage=vm::manageShelf,exit=vm::endShelfManagement,toggle=vm::toggleShelfSelection,selectAll=vm::selectAllShelf,
                         download={batchDownloadKeys=selected.map{it.key}},remove={removeKeys=selected.map{it.key}},
                         importLocal={localPicker.launch(arrayOf("application/epub+zip","application/pdf"))},bottomSpace=bottom)
@@ -205,14 +203,6 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
     }
     if(addLegado)LegadoImportScreen(state,vm){addLegado=false}
     if (sourceInfo) SourceConnectionDialog(state, vm.ownOrigin(), { vm.cancelConnection(); sourceInfo = false }, vm::connect, vm::signOut)
-    allBooks.firstOrNull { it.key == shelfActionId }?.let { book ->
-        ShelfBookActions(book,state,vm,
-            dismiss = { shelfActionId = null },
-            remove = { shelfActionId=null;removeKeys=listOf(book.key) },
-            download = { shelfActionId = null; downloadId = book.key },
-            cancel = { vm.cancelDownload(book) },
-            clear = { clearDownloadId = book.key })
-    }
     allBooks.firstOrNull{it.key==downloadId}?.let { book->
         var metered by remember(book.key){mutableStateOf(false)}
         AlertDialog(onDismissRequest={downloadId=null},title={DisplayText("下载整本")},text={Column(Modifier.heightIn(max=minOf(360.dp,androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.5f)).verticalScroll(rememberScrollState())){
@@ -274,15 +264,14 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
 @OptIn(ExperimentalFoundationApi::class,ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
 @Composable
 private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, listState: LazyListState,
-    read: (Book) -> Unit, actions:(Book)->Unit,managing:Boolean,selected:Set<String>,manage:()->Unit,exit:()->Unit,
+    read: (Book) -> Unit, details:(Book)->Unit,managing:Boolean,selected:Set<String>,manage:(String)->Unit,exit:()->Unit,
     toggle:(String)->Unit,selectAll:()->Unit,download:()->Unit,remove:()->Unit,importLocal:()->Unit,bottomSpace:androidx.compose.ui.unit.Dp=0.dp) {
     PullToRefreshBox(isRefreshing=state.shelfLoading || state.syncingShelf,onRefresh=vm::refreshShelf,modifier=modifier.fillMaxSize().testTag("shelf-refresh").semantics {
         customActions=listOf(CustomAccessibilityAction("刷新书架"){vm.refreshShelf();true})
     }) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=20.dp).testTag("shelf-list").semantics{this[GlassMotionObservation]=glassMotionSample("shelf",listState)},state=listState,contentPadding=PaddingValues(bottom=bottomSpace)) {
-        item {
-            DisplayText("书架",fontSize=26.sp,lineHeight=32.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp))
-            if(managing) {
+        if(managing) stickyHeader {
+            Column(Modifier.fillMaxWidth().background(HomeCanvas)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     DisplayText("已选 ${selected.size} 本",fontSize=15.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f).testTag("shelf-selected-count"))
                     TextButton(onClick=exit,modifier=Modifier.testTag("shelf-manage-exit")){DisplayText("退出管理")}
@@ -293,22 +282,26 @@ private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, l
                     TextButton(onClick=remove,enabled=selected.isNotEmpty(),modifier=Modifier.testTag("shelf-batch-remove")){DisplayText("移出书架")}
                 }
                 DisplayText("${state.shelfBooks.size} 本 · 点书籍选择，可多选",color=HomeMuted,fontSize=11.sp,lineHeight=16.sp,modifier=Modifier.padding(top=6.dp,bottom=12.dp))
-            } else {
+            }
+        } else item {
+            DisplayText("书架",fontSize=26.sp,lineHeight=32.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp))
                 Row(Modifier.fillMaxWidth().padding(bottom=4.dp),verticalAlignment=Alignment.CenterVertically) {
                     DisplayText("${state.shelfBooks.size} 本 · 最近阅读排序"+if(state.remote && state.offline)" · 离线" else "",color=HomeMuted,fontSize=11.sp,lineHeight=16.sp,modifier=Modifier.weight(1f).testTag("shelf-book-count"))
                     TextButton(onClick=importLocal,enabled=!state.localImportBusy,modifier=Modifier.testTag("shelf-import-local")){
                         DisplayText(if(state.localImportBusy)"导入中…" else "导入本地",fontSize=13.sp)
                     }
-                    TextButton(onClick=manage,modifier=Modifier.testTag("shelf-manage")){DisplayText("管理",fontSize=13.sp)}
                 }
-            }
         }
         items(state.shelfBooks,key={it.key}) { book ->
-            val touch=if(managing)Modifier.toggleable(value=book.key in selected,role=Role.Checkbox,onValueChange={toggle(book.key)})
-                else Modifier.combinedClickable(role=Role.Button,onClickLabel="阅读或继续阅读",onClick={read(book)},onLongClickLabel="书籍操作",onLongClick={actions(book)})
-            CompactBookRow(book,state,vm,Modifier.then(touch).testTag("shelf-book-${book.id}").semantics { this[SavedBookIdentity]=book.key },
-                if(vm.positionOf(book)!=null)"从上次位置继续阅读" else book.description.ifBlank{"尚未开始阅读"}) {
-                if(managing)Checkbox(checked=book.key in selected,onCheckedChange=null)
+            val hasPosition = vm.positionOf(book) != null
+            val touch = if (managing) Modifier.toggleable(value=book.key in selected,role=Role.Checkbox,onValueChange={toggle(book.key)})
+                else Modifier.combinedClickable(role=Role.Button,onClickLabel="阅读或继续阅读",onClick={read(book)},onLongClickLabel="进入批量管理",onLongClick={manage(book.key)})
+            Row(Modifier.fillMaxWidth().testTag("shelf-entry-${book.key}"),verticalAlignment=Alignment.CenterVertically) {
+                CompactBookRow(book,state,vm,Modifier.weight(1f).then(touch).testTag("shelf-book-${book.id}").semantics { this[SavedBookIdentity]=book.key },
+                    if(hasPosition)"从上次位置继续阅读" else book.description.ifBlank{"尚未开始阅读"}) {
+                    if(managing)Checkbox(checked=book.key in selected,onCheckedChange=null)
+                }
+                if(!managing) ShelfDetailsButton(book, Modifier.align(Alignment.Top)) { details(book) }
             }
             HorizontalDivider(color=HomeLine,thickness=.5.dp,modifier=Modifier.glassPart())
         }
@@ -324,6 +317,24 @@ private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, l
     }
 }
 
+/** The details target is separate from the row's read and long-press targets. */
+@Composable
+private fun ShelfDetailsButton(book: Book, modifier: Modifier, open: () -> Unit) {
+    val ink = HomeMuted
+    IconButton(onClick=open,modifier=modifier.size(48.dp).testTag("shelf-details-${book.key}")
+        .semantics{contentDescription="《${book.title}》详情"}) {
+        Canvas(Modifier.size(17.dp)) {
+            val stroke=1.5.dp.toPx()
+            val center=Offset(size.width/2,size.height/2)
+            val radius=size.minDimension*.42f
+            drawCircle(ink,radius,center,style=androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+            drawCircle(ink,stroke*.52f,Offset(center.x,center.y-radius*.42f))
+            drawLine(ink,Offset(center.x,center.y-radius*.06f),Offset(center.x,center.y+radius*.47f),
+                stroke,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+    }
+}
+
 /** Shelf and search use the same cover dimensions, typography, gaps and summary. */
 @Composable
 private fun CompactBookRow(book:Book,state:ReaderState,vm:ReaderViewModel,modifier:Modifier,summary:String,displayTitle:String=book.title,
@@ -334,7 +345,8 @@ private fun CompactBookRow(book:Book,state:ReaderState,vm:ReaderViewModel,modifi
         Column(Modifier.weight(1f)) {
             DisplayText(displayTitle,fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.testTag("book-title-${book.id}"))
             DisplayText(book.author.ifBlank{"作者未提供"},color=HomeMuted,fontSize=12.sp,lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
-            DisplayText(summary.replace(Regex("\\s+")," ").trim(),color=HomeMuted.copy(alpha=.85f),fontSize=11.sp,lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
+            DisplayText(summary.replace(Regex("\\s+")," ").trim(),color=HomeMuted.copy(alpha=.85f),fontSize=11.sp,lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
+                modifier=Modifier.padding(top=3.dp))
         }
         trailing()
     }
@@ -409,6 +421,7 @@ private fun HomeSettings(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,
 @Composable
 private fun HomeAccentPreference(selected: HomeAccent, select: (HomeAccent) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
+    val palette = glassColors()
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         DisplayText("界面配色", modifier = Modifier.weight(1f))
         Box {
@@ -419,6 +432,11 @@ private fun HomeAccentPreference(selected: HomeAccent, select: (HomeAccent) -> U
                 HomeAccent.entries.forEach { accent ->
                     DropdownMenuItem(
                         text = { DisplayText(accent.label) },
+                        leadingIcon = {
+                            Box(Modifier.size(16.dp).clip(RoundedCornerShape(5.dp))
+                                .background(accent.color(palette.dark) ?: palette.accent))
+                        },
+                        trailingIcon = if (accent == selected) ({ DisplayText("✓", color = HomeInk) }) else null,
                         onClick = { expanded = false; select(accent) },
                         modifier = Modifier.testTag("home-accent-${accent.id}")
                     )
@@ -457,136 +475,21 @@ private fun HiddenCopyCleaner(state:ReaderState,vm:ReaderViewModel,dismiss:()->U
     },confirmButton={TextButton(onClick=dismiss){DisplayText("关闭")}})
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ShelfBookActions(book:Book,state:ReaderState,vm:ReaderViewModel,
-    dismiss:()->Unit,remove:()->Unit,download:()->Unit,cancel:()->Unit,clear:()->Unit) {
-    val contentRevision by OfflineEvents.revision.collectAsStateWithLifecycle()
-    val imported = vm.isImportedBook(book)
-    val localPresent by produceState<Boolean?>(null, book.key, state.shelfRevision, state.downloadRevision) {
-        value = null
-        if (imported) {
-            try { value = vm.localCopyPresent(book) }
-            catch (e: CancellationException) { throw e }
-            catch (_: Exception) { /* Show neutral provenance if status is unavailable. */ }
-        }
-    }
-    val available=vm.downloadsAvailable(book);val busy=vm.downloadBusy(book)
-    var recheck by remember(book.key){mutableIntStateOf(0)}
-    var inspectionError by remember(book.key){mutableStateOf(false)}
-    val copy by produceState<OfflineStatus?>(null,book.key,state.connectionRevision,contentRevision,recheck) {
-        value=null;inspectionError=false
-        if (imported) return@produceState
-        delay(180)
-        try {value=vm.inspectDownload(book)}catch(e:CancellationException){throw e}catch(_:Exception){inspectionError=true}
-    }
-    val task=vm.downloadTaskLabel(book)
-    val clearing=book.key in state.clearingBooks
-    val memberBusy=vm.membershipBusy(book)
-    val pendingCleanup=vm.cleanupPending(book)
-    val content=copy?.let{if(it.complete)"完整缓存" else if(it.saved>0)"部分缓存" else "未缓存"}
-    val headline=when {
-        clearing->"正在清理"
-        pendingCleanup->"清理未完成"
-        imported->if (localPresent == false) "本地副本缺失 · 请重新导入" else "本地文件"
-        copy?.complete==true->"完整缓存"
-        task!=null->task.substringBefore(" · ")
-        inspectionError->"状态暂不可用"
-        copy==null->"缓存状态…"
-        else->content.orEmpty()
-    }
-    val moss=if(glassColors().dark)Color(0xFFB6D6BC)else Color(0xFF506D5C)
-    val tint=when {copy?.complete==true->moss;inspectionError || task?.startsWith("下载失败")==true->glassColors().accent;else->HomeMuted}
-    val maxHeight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.86f
-    val glassBackdrop=LocalGlassBackdrop.current
-    val readability=remember{GlassReadability()}
-    ModalBottomSheet(onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),
-        containerColor=Color.Transparent,contentColor=HomeInk,shape=RoundedCornerShape(28.dp),
-        contentWindowInsets={WindowInsets.safeDrawing},
-        dragHandle=null,
-        modifier=Modifier.padding(horizontal=12.dp).padding(bottom=8.dp).testTag("shelf-book-actions")) {
-        CompositionLocalProvider(LocalGlassReadability provides readability) {
-        Column(Modifier.fillMaxWidth().heightIn(max=maxHeight).softGlass(RoundedCornerShape(28.dp),glassColors(),paintBackground=glassBackdrop==null)
-            .refractNav(glassBackdrop,glassColors(),glassBackdrop?.frameSignal?:{0L},cornerDp=28f,clear=true,readability=readability)
-            .testTag("book-actions-glass").verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=12.dp)) {
-            Box(Modifier.fillMaxWidth().padding(top=10.dp,bottom=10.dp),contentAlignment=Alignment.Center){Box(Modifier.size(32.dp,4.dp).clip(RoundedCornerShape(2.dp)).background(HomeMuted.copy(alpha=.3f)))}
-            Row(Modifier.fillMaxWidth().padding(top=4.dp),verticalAlignment=Alignment.Top) {
-                Column(Modifier.weight(1f).padding(end=8.dp)) {
-                    DisplayText(book.title,fontFamily=FontFamily.Serif,fontSize=20.sp,lineHeight=27.sp,fontWeight=FontWeight.SemiBold,
-                        maxLines=if(androidx.compose.ui.platform.LocalDensity.current.fontScale>=1.4f)2 else 3,
-                        overflow=TextOverflow.Ellipsis,modifier=Modifier.testTag("book-actions-title").glassReadable())
-
-                }
-                TextButton(onClick=dismiss,contentPadding=PaddingValues(horizontal=8.dp)){DisplayText("关闭",fontSize=13.sp,color=HomeInk,modifier=Modifier.glassReadable())}
-            }
-            Column(Modifier.padding(top=14.dp,bottom=12.dp).then(if(recheck>0)Modifier.testTag("download-check-result-${book.id}")else Modifier)
-                .semantics{liveRegion=androidx.compose.ui.semantics.LiveRegionMode.Polite}) {
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Canvas(Modifier.size(6.dp)){drawCircle(tint)}
-                    DisplayText(headline,fontSize=14.sp,lineHeight=20.sp,fontWeight=FontWeight.Medium,color=HomeInk,
-                        modifier=Modifier.padding(start=8.dp).testTag("download-status-${book.id}").glassReadable())
-                }
-
-            }
-            if(vm.canManageOffline(book)) {
-                if(!clearing && busy)BookActionRow("取消下载",2,Modifier.testTag("cancel-download-${book.id}"),onClick=cancel,highlight=true)
-                else if(!clearing && !pendingCleanup && available && copy!=null && copy?.complete!=true)BookActionRow(
-                    if(task?.startsWith("下载失败")==true)"重试下载" else if(copy!!.saved>0)"继续下载" else "下载整本",0,
-                    Modifier.testTag("download-book-${book.id}"),onClick=download,highlight=true)
-
-            }
-            if(vm.canManageOffline(book) || vm.isOnShelf(book)) {
-                HorizontalDivider(color=HomeLine,modifier=Modifier.padding(vertical=10.dp).testTag("book-actions-separator"))
-                if(vm.canManageOffline(book))BookActionRow("清除下载",null,Modifier.testTag("clear-download-${book.id}"),
-                    enabled=!clearing,onClick=clear)
-                if(vm.isOnShelf(book)) {
-                    if(vm.pendingShelfRemoval(book))BookActionRow("取消移除",null,Modifier.testTag("cancel-remove-${book.id}"),enabled=!clearing,onClick={vm.cancelShelfRemoval(book)})
-                    else BookActionRow("移出书架",null,Modifier.testTag("remove-book-${book.id}"),enabled=!clearing && !memberBusy,onClick=remove)
-                }
-            }
-        }
-        }
-    }
-}
-
-@Composable
-private fun BookActionRow(label:String,icon:Int?,modifier:Modifier=Modifier,
-                          enabled:Boolean=true,highlight:Boolean=false,onClick:()->Unit) {
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-        .background(if(highlight)HomeInk.copy(alpha=.055f)else Color.Transparent)
-        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).heightIn(min=52.dp).padding(horizontal=12.dp,vertical=12.dp),
-        verticalAlignment=Alignment.CenterVertically) {
-        val color=if(enabled)HomeInk else HomeMuted.copy(alpha=.55f)
-        if(icon!=null) {
-            Canvas(Modifier.size(22.dp).glassReadable()) {
-                val w=size.width;val h=size.height;val stroke=1.6.dp.toPx()
-                fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(color,Offset(w*x1,h*y1),Offset(w*x2,h*y2),strokeWidth=stroke,cap=androidx.compose.ui.graphics.StrokeCap.Round)
-                when(icon) {
-                    0->{line(.5f,.12f,.5f,.62f);line(.3f,.43f,.5f,.63f);line(.7f,.43f,.5f,.63f);line(.2f,.72f,.2f,.85f);line(.2f,.85f,.8f,.85f);line(.8f,.85f,.8f,.72f)}
-                    1->{drawCircle(color,radius=w*.37f,style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));line(.3f,.5f,.44f,.63f);line(.44f,.63f,.7f,.36f)}
-                    else->drawRoundRect(color,Offset(w*.26f,h*.26f),androidx.compose.ui.geometry.Size(w*.48f,h*.48f),androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
-                }
-            }
-            Spacer(Modifier.width(14.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            DisplayText(label,fontSize=16.sp,lineHeight=23.sp,color=color,fontWeight=if(highlight)FontWeight.Medium else FontWeight.Normal,modifier=Modifier.glassReadable())
-        }
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FindBooks(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,listState:LazyListState,search:String,searchChange:(String)->Unit,
     detail:(Book)->Unit,read:(Book)->Unit,directory:(Book)->Unit,add:(Book)->Unit,bottomSpace:androidx.compose.ui.unit.Dp=0.dp) {
     val keyboard=LocalSoftwareKeyboardController.current
+    val tint = LocalHomeAccent.current.color(glassColors().dark)
     val submit={if(search.isNotBlank()){keyboard?.hide();vm.search(search)}}
     LazyColumn(modifier.fillMaxSize().padding(horizontal=20.dp).testTag("find-list").semantics{this[GlassMotionObservation]=glassMotionSample("find",listState)},state=listState,contentPadding=PaddingValues(bottom=bottomSpace)) {
         item{DisplayText("找书",fontSize=26.sp,lineHeight=32.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp,bottom=20.dp))}
         if(vm.publicSources().isNotEmpty())item{
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(bottom=12.dp)) {
-                FilterChip(selected=state.catalogId=="bookhub",onClick={vm.selectCatalog("bookhub")},label={DisplayText("BookHub")},modifier=Modifier.testTag("source-bookhub"))
-                for(provider in vm.publicSources())FilterChip(selected=state.catalogId==provider.id,onClick={vm.selectCatalog(provider.id)},label={DisplayText(provider.label)},modifier=Modifier.testTag(if(provider.id==GutenbergSource.SOURCE)"source-gutenberg"else"source-${provider.id}"))
+                val colors = if (tint == null) FilterChipDefaults.filterChipColors() else FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = tint.copy(alpha = .16f), selectedLabelColor = HomeInk)
+                FilterChip(selected=state.catalogId=="bookhub",onClick={vm.selectCatalog("bookhub")},label={DisplayText("BookHub")},colors=colors,modifier=Modifier.testTag("source-bookhub"))
+                for(provider in vm.publicSources())FilterChip(selected=state.catalogId==provider.id,onClick={vm.selectCatalog(provider.id)},label={DisplayText(provider.label)},colors=colors,modifier=Modifier.testTag(if(provider.id==GutenbergSource.SOURCE)"source-gutenberg"else"source-${provider.id}"))
             }
         }
         if(!state.remote && !state.publicCatalog)item{
@@ -597,6 +500,7 @@ private fun FindBooks(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,lis
             DisplayText(if(state.catalogId==GutenbergSource.SOURCE)"中文公版书"else if(state.publicCatalog)state.catalogLabel else"在我的服务中找书",fontSize=12.sp,color=HomeMuted,modifier=Modifier.padding(bottom=8.dp))
             OutlinedTextField(value=search,onValueChange=searchChange,singleLine=true,modifier=Modifier.fillMaxWidth().testTag("find-search-input").semantics{contentDescription="书名或作者"},
                 placeholder={DisplayText("输入书名或作者",fontSize=14.sp)},shape=RoundedCornerShape(18.dp),
+                colors=if(tint==null) OutlinedTextFieldDefaults.colors() else OutlinedTextFieldDefaults.colors(focusedBorderColor=tint,cursorColor=tint),
                 keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={submit()}),
                 trailingIcon={Row {
                     if(search.isNotEmpty())IconButton(onClick={searchChange("")},modifier=Modifier.testTag("find-search-clear").semantics{contentDescription="清空搜索"}){DisplayText("×",fontSize=23.sp)}
@@ -673,36 +577,52 @@ private fun DownloadPreferenceRow(label:String,checked:Boolean,enabled:Boolean,t
 @Composable
 private fun BookDetails(book:Book,vm:ReaderViewModel,back:()->Unit,directory:()->Unit,download:(Book)->Unit,clear:(Book)->Unit,read:()->Unit) {
     var display by remember(book.key){mutableStateOf(book)};var error by remember(book.key){mutableStateOf<String?>(null)};var reload by remember(book.key){mutableIntStateOf(0)}
-    LaunchedEffect(book.key,reload){error=null;try{display=vm.bookDetails(book)}catch(e:CancellationException){throw e}catch(e:Exception){error=if(e is SourceProblem)e.message else "详情读取失败"}}
-    Column(Modifier.fillMaxSize()) {
-        error?.let{DisplayText(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.padding(16.dp));TextButton(onClick={reload++}){DisplayText("重试详情")}}
-        Box(Modifier.weight(1f)){BookDetailsBody(display,vm,back,directory,download,clear,read)}
-    }
+    LaunchedEffect(book.key,reload){error=null;try{display=vm.bookDetails(book).let { fetched ->
+        book.copy(title=fetched.title.ifBlank{book.title}, author=fetched.author.ifBlank{book.author},
+            description=fetched.description.ifBlank{book.description},category=fetched.category.ifBlank{book.category},
+            chapterCount=fetched.chapterCount.takeIf{it>0}?:book.chapterCount)
+    }}catch(e:CancellationException){throw e}catch(e:Exception){error=if(e is SourceProblem)e.message else "详情读取失败"}}
+    BookDetailsBody(display,vm,back,directory,download,clear,read,error){reload++}
 }
 @Composable
-private fun BookDetailsBody(book: Book, vm: ReaderViewModel, back: () -> Unit, directory: () -> Unit,download:(Book)->Unit,clear:(Book)->Unit, read: () -> Unit) {
+private fun BookDetailsBody(book: Book, vm: ReaderViewModel, back: () -> Unit, directory: () -> Unit,download:(Book)->Unit,clear:(Book)->Unit, read: () -> Unit, error: String?, retry: () -> Unit) {
     val state by vm.ui.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp).testTag("book-details")) {
         item {
-            TextButton(onClick = back, contentPadding = PaddingValues(0.dp)) { DisplayText("←  返回") }
+            TextButton(onClick = back, modifier=Modifier.testTag("detail-back"), contentPadding = PaddingValues(0.dp)) { DisplayText("←  返回") }
             Row(Modifier.padding(top = 22.dp, bottom = 25.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 var cover by remember(book.key,state.connectionRevision){mutableStateOf<android.graphics.Bitmap?>(null)}
                 LaunchedEffect(book,state.shelfRevision,state.connectionRevision){cover=vm.shelfCover(book)}
                 if(cover!=null)Image(cover!!.asImageBitmap(),null,Modifier.size(106.dp,154.dp),contentScale=ContentScale.Fit) else BookCover(book, Modifier.size(106.dp, 154.dp))
                 Column(Modifier.padding(top = 10.dp)) {
                     DisplayText(book.title, fontSize = 27.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
-                    DisplayText(book.author, color = HomeMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
-                    DisplayText(book.format, color = HomeMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 14.dp))
-                    DisplayText(if(vm.isPublicBook(book))vm.sourceCaption(book)else state.sourceLabel, color = Vermilion, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
+                    if(book.author.isNotBlank()) DisplayText(book.author, color = HomeMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+                    val metadata = listOf(book.format,book.category,"${book.chapterCount} 章".takeIf{book.chapterCount>0}.orEmpty()).filter{it.isNotBlank()}
+                    if(metadata.isNotEmpty()) DisplayText(metadata.joinToString(" · "), color = HomeMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 14.dp))
+                    if(vm.isPublicBook(book)) DisplayText(vm.sourceCaption(book), color = Vermilion, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
                 }
             }
-            DisplayText(book.description, color = HomeMuted, lineHeight = 25.sp, fontSize = 14.sp)
+            if(error!=null) {
+                DisplayText(error,color=MaterialTheme.colorScheme.error)
+                TextButton(onClick=retry){DisplayText("重试详情")}
+            }
+            DisplayText("内容简介",fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+            DisplayText(book.description.ifBlank{"书源未提供简介"}, color = HomeMuted, lineHeight = 25.sp, fontSize = 14.sp, modifier=Modifier.padding(top=6.dp).testTag("detail-summary"))
             Button(onClick = read, modifier = Modifier.fillMaxWidth().padding(top = 26.dp).heightIn(min=49.dp).testTag("detail-read")) {
                 DisplayText(if (vm.positionOf(book) == null) "阅读" else "继续阅读")
             }
             OutlinedButton(onClick = directory, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("detail-directory")) { DisplayText("目录") }
-            OutlinedButton(onClick = { vm.addToShelf(book) }, enabled = !vm.isOnShelf(book) && vm.canAddBook(book), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { DisplayText(if (vm.isOnShelf(book)) "已在书架" else if(vm.membershipBusy(book))"正在加入…" else "加入书架") }
-            if(vm.isOnShelf(book) && vm.downloadsAvailable(book))DownloadControls(book,vm,download,clear)
+            val onShelf=vm.isOnShelf(book)
+            if(!onShelf) OutlinedButton(onClick = { vm.addToShelf(book) }, enabled = vm.canAddBook(book), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { DisplayText(if(vm.membershipBusy(book))"正在加入…" else "加入书架") }
+            if(onShelf && vm.isImportedBook(book)) {
+                val localPresent by produceState<Boolean?>(null,book.key,state.shelfRevision,state.downloadRevision) {
+                    value=try { vm.localCopyPresent(book) }
+                    catch(e:CancellationException){throw e}
+                    catch(_:Exception){null}
+                }
+                DisplayText(if(localPresent==false)"本地副本缺失 · 请重新导入" else "本地文件",fontSize=12.sp,color=HomeMuted)
+            } else if(onShelf && vm.canManageOffline(book)) DownloadControls(book,vm,download,clear)
+            if(onShelf && vm.pendingShelfRemoval(book)) TextButton(onClick={vm.cancelShelfRemoval(book)},modifier=Modifier.testTag("cancel-remove-${book.id}")){DisplayText("取消待同步移除")}
         }
     }
 }
@@ -711,14 +631,26 @@ private fun BookDetailsBody(book: Book, vm: ReaderViewModel, back: () -> Unit, d
 private fun DownloadControls(book:Book,vm:ReaderViewModel,download:(Book)->Unit,clear:(Book)->Unit) {
     val state by vm.ui.collectAsStateWithLifecycle()
     val revision by OfflineEvents.revision.collectAsStateWithLifecycle()
-    var recheck by remember(book.key){mutableIntStateOf(0)}
     var verifyError by remember(book.key){mutableStateOf(false)}
-    val verified by produceState<OfflineStatus?>(null,book.key,state.connectionRevision,revision,recheck){value=null;verifyError=false;try{value=vm.inspectDownload(book)}catch(e:CancellationException){throw e}catch(_:Exception){verifyError=true}}
+    val verified by produceState<OfflineStatus?>(null,book.key,state.connectionRevision,state.downloadRevision,revision){value=null;verifyError=false;try{value=vm.inspectDownload(book)}catch(e:CancellationException){throw e}catch(_:Exception){verifyError=true}}
     Column(Modifier.fillMaxWidth().padding(bottom=8.dp)) {
-        DisplayText(verified?.let{if(it.complete)"完整缓存" else if(it.saved>0)"部分缓存 · 可用章节见目录" else "未缓存"}?:if(verifyError)"状态暂不可用" else "缓存状态…",fontSize=11.sp,color=HomeMuted,modifier=Modifier.testTag("download-status-${book.id}"))
+        val task=vm.downloadTaskLabel(book)
+        val clearing=book.key in state.clearingBooks
+        val pendingCleanup=vm.cleanupPending(book)
+        val label=when {
+            clearing -> "正在清理"
+            pendingCleanup -> "清理未完成"
+            verified?.complete==true -> "完整缓存"
+            task!=null -> task.substringBefore(" · ")
+            verifyError -> "状态暂不可用"
+            verified==null -> "缓存状态…"
+            verified!!.saved>0 -> "部分缓存"
+            else -> "未缓存"
+        }
+        DisplayText(label,fontSize=11.sp,color=HomeMuted,modifier=Modifier.testTag("download-status-${book.id}"))
         Row(horizontalArrangement=Arrangement.End,modifier=Modifier.fillMaxWidth()) {
-            if(vm.downloadBusy(book))TextButton(onClick={vm.cancelDownload(book)}){DisplayText("取消下载")}
-            else if(verified!=null && verified?.complete!=true && !vm.cleanupPending(book))TextButton(onClick={download(book)},modifier=Modifier.testTag("download-book-${book.id}")){DisplayText("下载整本 / 重试")}
+            if(!clearing && vm.downloadBusy(book))TextButton(onClick={vm.cancelDownload(book)},modifier=Modifier.testTag("cancel-download-${book.id}")){DisplayText("取消下载")}
+            else if(!clearing && !pendingCleanup && vm.downloadsAvailable(book) && verified!=null && verified?.complete!=true)TextButton(onClick={download(book)},modifier=Modifier.testTag("download-book-${book.id}")){DisplayText(if(task?.startsWith("下载失败")==true)"重试下载" else if(verified!!.saved>0)"继续下载" else "下载整本")}
             TextButton(onClick={clear(book)},enabled=book.key !in state.clearingBooks,modifier=Modifier.testTag("clear-download-${book.id}")){DisplayText("清除下载")}
         }
     }

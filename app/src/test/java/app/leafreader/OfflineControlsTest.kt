@@ -37,13 +37,12 @@ class OfflineControlsTest {
         setup();val book=vm.ui.value.shelfBooks.single();val session=vault.value
         compose.runOnIdle{vm.store.save(book.id,"preserved-chapter",23)};val position=vm.store.position(book.id)
         compose.onNodeWithTag("download-book-${book.id}").assertDoesNotExist()
-        compose.onNodeWithTag("shelf-book-${book.id}").performTouchInput { longClick() }
+        compose.openShelfDetails(book)
         compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${book.id}").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("download-book-${book.id}").performScrollTo().performClick()
         compose.onNodeWithTag("download-wifi").assertIsSelected();compose.onNodeWithTag("download-metered").assertIsNotSelected().performClick()
         compose.onNodeWithText("加入下载队列").performClick()
         compose.runOnIdle{assertTrue(runtime.request(runtime.key(book.sourceId,book.id))!!.allowMetered)}
-        compose.onNodeWithTag("shelf-book-${book.id}").performTouchInput { longClick() }
         compose.onNodeWithTag("clear-download-${book.id}").performScrollTo().performClick()
         compose.onNodeWithText("清除缓存与进度").performClick()
         compose.waitUntil(15000){runtime.request(runtime.key(book.sourceId,book.id))?.state=="CANCELLED"}

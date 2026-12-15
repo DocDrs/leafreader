@@ -82,8 +82,20 @@ class HomeRedesignUiTest {
         compose.activityRule.scenario.recreate();compose.onNodeWithTag("tab-settings").assertIsSelected()
         compose.onNodeWithTag("tab-shelf").performClick()
         compose.onNodeWithTag("shelf-list").performScrollToIndex(0)
-        compose.onNodeWithTag("shelf-book-home-0").performTouchInput{longClick()};compose.onNodeWithTag("shelf-book-actions").assertIsDisplayed()
-        compose.runOnIdle{assertNull(vm.store.position("home-0"))};compose.onNodeWithText("关闭").performClick()
+        val book=vm.ui.value.shelfBooks.first{it.id=="home-0"}
+        compose.onNodeWithTag("shelf-details-${book.key}").performTouchInput{click()}
+        compose.onNodeWithTag("book-details").assertIsDisplayed()
+        compose.onNodeWithTag("detail-summary").assertTextEquals(book.description)
+        compose.onNodeWithText(book.author).assertIsDisplayed()
+        compose.onNodeWithTag("detail-directory").assertExists()
+        compose.onNodeWithTag("shelf-book-actions").assertDoesNotExist()
+        compose.onNodeWithTag("remove-book-${book.id}").assertDoesNotExist()
+        compose.runOnIdle{assertNull(vm.ui.value.book);assertNull(vm.positionOf(book))}
+        compose.onNodeWithTag("detail-back").performClick()
+        compose.onNodeWithTag("shelf-book-home-0").performTouchInput{longClick()}
+        compose.runOnIdle{assertEquals(setOf(book.key),vm.ui.value.shelfSelection);assertNull(vm.ui.value.book)}
+        compose.onNodeWithTag("shelf-details-${book.key}").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-manage-exit").performClick()
         compose.onNodeWithTag("shelf-book-home-0").performClick();await{!vm.ui.value.loading && vm.ui.value.chapter!=null}
         compose.onNodeWithTag("tab-settings").assertDoesNotExist();compose.runOnIdle{vm.position(23);vm.backToShelf()}
         compose.onNodeWithTag("shelf-book-home-0").performClick();await{!vm.ui.value.loading && vm.ui.value.chapter!=null};compose.runOnIdle{assertEquals(23,vm.ui.value.offset)}
@@ -92,7 +104,11 @@ class HomeRedesignUiTest {
     fun smallScreenMissingMetadataAndLongTitleKeepMenuAndSettingsAccessible() {
         setup(Source(1,true));compose.onNodeWithText("作者未提供").assertIsDisplayed();compose.onNodeWithText("尚未开始阅读").assertIsDisplayed();snapshot("03-small-shelf")
         compose.onNodeWithTag("shelf-book-home-0").performSemanticsAction(SemanticsActions.OnLongClick){it()}
-        compose.onNodeWithText("关闭").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("shelf-manage-exit").assertIsDisplayed().performClick()
+        val book=vm.ui.value.shelfBooks.single()
+        compose.onNodeWithTag("shelf-details-${book.key}").performClick()
+        compose.onNodeWithTag("detail-summary").performScrollTo().assertTextEquals("书源未提供简介")
+        compose.onNodeWithTag("detail-back").performScrollTo().performClick()
         compose.onNodeWithTag("tab-settings").performClick();compose.onNodeWithTag("automatic-wifi").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("settings-source").performScrollTo().performClick();compose.onNodeWithText("关闭").performClick()
         compose.onNodeWithTag("tab-settings").assertIsSelected()

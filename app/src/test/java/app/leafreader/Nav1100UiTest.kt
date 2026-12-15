@@ -72,14 +72,14 @@ class Nav1100UiTest {
   compose.runOnUiThread {
    val w=ShelfSyncFixtures();val c=w.client();val vault=MemorySessionVault().apply{value=c.snapshot()};val dl=OfflineDownloads(compose.activity,w.network,vault,false).apply{setAutomaticWifi(false)};val cache=dl.cache(BookHubSource.ownerId(c));val m=w.content.manifest();val epoch=cache.generation("public:1");cache.saveManifest("public:1",m,epoch);w.content.bytes().forEach{(id,b)->cache.put("public:1",w.content.version,id,b,epoch)};cache.complete("public:1",m,epoch)
    vm=ReaderViewModel(compose.activity.application,connectionGate=w.gate(),sessionVault=vault,offlineRuntime=dl,automaticShelfSync=ShelfSyncRuntime(compose.activity.application,vault,w.gate(),dl,scheduleJobs=false));content()
-  };await{!vm.ui.value.shelfLoading && vm.ui.value.shelfBooks.isNotEmpty()};compose.onNodeWithTag("shelf-book-public:1").performTouchInput{longClick()};await{compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
-  assertEquals(setOf("自写书目 1","完整缓存","关闭","清除下载","移出书架"),texts(compose.onNodeWithTag("shelf-book-actions").fetchSemanticsNode()))
-  compose.onNodeWithTag("download-copy-public:1").assertDoesNotExist();compose.onNodeWithTag("download-book-public:1").assertDoesNotExist();capture("compact-menu",ShadowDialog.getLatestDialog().window!!.decorView)
-  compose.onNodeWithTag("remove-book-public:1").performClick();assertEquals(setOf("移出书架？","取消","移除"),texts(compose.onNodeWithTag("remove-shelf-confirm").fetchSemanticsNode()));compose.onNodeWithText("取消").performClick();assertEquals(1,vm.ui.value.shelfBooks.size)
+  };await{!vm.ui.value.shelfLoading && vm.ui.value.shelfBooks.isNotEmpty()};compose.openShelfDetails(vm,"public:1");await{compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
+  compose.onNodeWithText("自写书目 1").assertExists();compose.onNodeWithTag("detail-summary").assertExists();compose.onNodeWithTag("clear-download-public:1").performScrollTo().assertIsDisplayed();compose.onNodeWithTag("remove-book-public:1").assertDoesNotExist()
+  compose.onNodeWithTag("download-copy-public:1").assertDoesNotExist();compose.onNodeWithTag("download-book-public:1").assertDoesNotExist();capture("compact-details",compose.activity.window.decorView);compose.onNodeWithTag("detail-back").performScrollTo().performClick();compose.startShelfManagement(vm,"public:1")
+  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();assertEquals(setOf("移出书架？","取消","移除"),texts(compose.onNodeWithTag("remove-shelf-confirm").fetchSemanticsNode()));compose.onNodeWithText("取消").performClick();assertEquals(1,vm.ui.value.shelfBooks.size)
  }
  @Test @Config(qualifiers="w320dp-h480dp-hdpi") fun darkLargeTextFallbackKeepsNavigationAndBookActionsReachable() {
   local(true,1.6f);compose.onNodeWithTag("floating-home-nav").assert(SemanticsMatcher.expectValue(NavRenderBackend,"static"));for(t in listOf("shelf","find","settings")){val b=compose.onNodeWithTag("tab-$t").assertIsDisplayed().fetchSemanticsNode().boundsInRoot;assertTrue(b.height>=48*compose.activity.resources.displayMetrics.density)}
-  capture("fallback-dark-large",compose.activity.window.decorView);compose.onNodeWithTag("shelf-book-simple:1").performTouchInput{longClick()};compose.onNodeWithTag("remove-book-simple:1").performScrollTo().assertIsDisplayed();compose.onNodeWithText("关闭").performClick();assertEquals(30,vm.ui.value.shelfBooks.size)
+  capture("fallback-dark-large",compose.activity.window.decorView);compose.openShelfDetails(vm,"simple:1");compose.onNodeWithTag("detail-summary").performScrollTo().assertIsDisplayed();compose.onNodeWithTag("detail-back").performScrollTo().performClick();assertEquals(30,vm.ui.value.shelfBooks.size)
  }
  @Test fun clearSurfaceReadabilityFootprintsStayLocalAndAccessibleAtLargeFont() {
   local(false,1.6f)
@@ -87,9 +87,8 @@ class Nav1100UiTest {
   val labels=surface.config[GlassReadableRegions];assertEquals(3,labels.size)
   assertTrue(labels.sumOf{(it.width*it.height).toDouble()}<surface.boundsInRoot.width*surface.boundsInRoot.height*.6)
   for(t in listOf("shelf","find","settings"))compose.onNodeWithTag("tab-$t").assertIsDisplayed()
-  compose.onNodeWithTag("shelf-book-simple:1").performTouchInput{longClick()}
-  val menu=compose.onNodeWithTag("book-actions-glass").fetchSemanticsNode();assertTrue(menu.config[GlassReadableRegions].size>=3)
-  compose.onNodeWithText("关闭").performClick();assertEquals(30,vm.ui.value.shelfBooks.size)
+  compose.openShelfDetails(vm,"simple:1")
+  compose.onNodeWithTag("detail-back").assertIsDisplayed().performClick();assertEquals(30,vm.ui.value.shelfBooks.size)
  }
  @Test fun realTouchScrollSamplesReportStartReverseAndStopWithoutChangingClickTargets() {
   local();val tracker=GlassMotionTracker()

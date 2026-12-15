@@ -53,10 +53,14 @@ class ShelfInteractionTest {
         compose.onNodeWithTag("download-status-${book.id}").assertDoesNotExist()
         compose.onNodeWithTag("shelf-directory-${book.id}").assertDoesNotExist()
         row.performTouchInput{longClick()}
-        compose.onNodeWithTag("shelf-book-actions").assertIsDisplayed()
-        compose.onNodeWithTag("download-status-${book.id}").assertIsDisplayed()
+        compose.onNodeWithTag("shelf-selected-count").assertTextEquals("已选 1 本")
+        compose.onNodeWithTag("book-details").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-manage-exit").performClick()
+        compose.openShelfDetails(book)
+        compose.onNodeWithTag("book-details").assertIsDisplayed()
+        compose.onNodeWithTag("download-status-${book.id}").performScrollTo().assertIsDisplayed()
         compose.runOnIdle{assertNull(vm.ui.value.book);assertNull(vm.store.position(book.id));assertEquals(0L,vm.store.lastEnteredAt(book.id))}
-        compose.onNodeWithText("关闭").performClick();row.performClick()
+        compose.onNodeWithTag("detail-back").performScrollTo().performClick();row.performClick()
         compose.waitUntil(15000){compose.waitForIdle();!vm.ui.value.loading && vm.ui.value.book!=null}
         compose.runOnIdle{assertNull(vm.ui.value.error);assertNotNull(vm.ui.value.chapter)}
         compose.onNodeWithTag("directory-list").assertDoesNotExist()
@@ -68,21 +72,21 @@ class ShelfInteractionTest {
     }
     @Test fun accessibleMenuUpdatesAfterCancelAndClosesOnAccountSwitchWithSameBookId() {
         setup();val a=vm.ui.value.shelfBooks.single()
-        fun menu(target:Book=a)=compose.onNode(SemanticsMatcher.expectValue(SavedBookIdentity,target.key)).performSemanticsAction(SemanticsActions.OnLongClick){it()}
-        menu();compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${a.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${a.id}").performClick()
+        fun menu(target:Book=a)=compose.openShelfDetails(target)
+        menu();compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${a.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${a.id}").performScrollTo().performClick()
         compose.onNodeWithText("加入下载队列").performClick()
-        menu();compose.onNodeWithTag("cancel-download-${a.id}").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("cancel-download-${a.id}").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(15000){compose.waitForIdle();runtime.request(runtime.key(a.sourceId,a.id))?.state=="CANCELLED"}
         compose.waitUntil(15000){compose.waitForIdle();compose.onAllNodesWithTag("download-book-${a.id}").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithTag("download-status-${a.id}").assertIsDisplayed()
+        compose.onNodeWithTag("download-status-${a.id}").performScrollTo().assertIsDisplayed()
         compose.runOnIdle{assertNull(vm.ui.value.book);vm.connect("https://offline.fixture.invalid","second-synthetic-account","synthetic-password")}
         compose.waitUntil(15000){compose.waitForIdle();!vm.ui.value.connecting && vm.ui.value.shelfBooks.any{it.sourceId!=a.sourceId}}
-        compose.onNodeWithTag("shelf-book-actions").assertDoesNotExist()
+        compose.onNodeWithTag("book-details").assertDoesNotExist()
         val b=vm.ui.value.shelfBooks.single{it.sourceId==vm.store.sourceId};assertEquals(a.id,b.id);assertNotEquals(a.sourceId,b.sourceId)
         compose.onNodeWithTag("tab-shelf").performClick()
-        menu(b);compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${b.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${b.id}").performClick();compose.onNodeWithText("加入下载队列").performClick()
+        menu(b);compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${b.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${b.id}").performScrollTo().performClick();compose.onNodeWithText("加入下载队列").performClick()
         compose.runOnIdle{assertEquals("CANCELLED",runtime.request(runtime.key(a.sourceId,a.id))!!.state);assertEquals("QUEUED",runtime.request(runtime.key(b.sourceId,b.id))!!.state);assertNull(vm.store.position(b.id))}
-        compose.runOnIdle{vm.signOut()};compose.onNodeWithTag("shelf-book-actions").assertDoesNotExist()
+        compose.runOnIdle{vm.signOut()};compose.onNodeWithTag("book-details").assertDoesNotExist()
     }
     @Test fun findPageStartsEmptyAndKeepsOnlyUnsubmittedInputAcrossTabs() {
         setup();compose.onNodeWithTag("tab-find").performClick()

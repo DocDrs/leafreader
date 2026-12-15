@@ -86,13 +86,13 @@ class Glass1101UiTest {
   compose.onNodeWithTag("tab-shelf").performClick();val b=capture(compose.activity.window.decorView);save("full-width-small-large",b);b.recycle()
  }
  @Test fun menuAndMinimalConfirmationNeverContaminateTheActivityBackplate() {
-  setup();insets(bottom=48);val before=capture(compose.activity.window.decorView)
-  compose.onNodeWithTag("shelf-book-local:1").performTouchInput{longClick()};compose.onNodeWithTag("book-actions-glass").assert(SemanticsMatcher.expectValue(NavRenderBackend,"static"))
-  val behindMenu=capture(compose.activity.window.decorView);assertTrue("The source stays the activity, not the modal's scrim or own labels",before.sameAs(behindMenu));save("actual-home-backplate",before)
-  val menu=ShadowDialog.getLatestDialog().window!!.decorView;val m=capture(menu);save("menu-static-window",m);m.recycle()
-  compose.onNodeWithTag("remove-book-local:1").performClick();compose.onNodeWithTag("remove-shelf-confirm").assert(SemanticsMatcher.expectValue(NavRenderBackend,"static"));compose.onNodeWithText("移出书架？").assertIsDisplayed();compose.onNodeWithText("取消").assertIsDisplayed();compose.onNodeWithText("移除",substring=false).assertIsDisplayed()
-  val behindConfirm=capture(compose.activity.window.decorView);assertTrue(before.sameAs(behindConfirm));val c=capture(ShadowDialog.getLatestDialog().window!!.decorView);save("confirm-static-window",c)
+  setup();insets(bottom=48);compose.startShelfManagement(vm,"local:1");val before=capture(compose.activity.window.decorView)
+  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()
+  compose.onNodeWithTag("remove-shelf-confirm").assert(SemanticsMatcher.expectValue(NavRenderBackend,"static"))
+  compose.onNodeWithText("移出书架？").assertIsDisplayed();compose.onNodeWithText("取消").assertIsDisplayed();compose.onNodeWithText("移除",substring=false).assertIsDisplayed()
+  val behindConfirm=capture(compose.activity.window.decorView);assertTrue(before.sameAs(behindConfirm))
+  val c=capture(ShadowDialog.getLatestDialog().window!!.decorView);save("confirm-static-window",c)
   compose.onNodeWithText("取消").performClick();assertEquals(30,vm.ui.value.shelfBooks.size)
-  listOf(before,behindMenu,behindConfirm,c).forEach{it.recycle()}
+  listOf(before,behindConfirm,c).forEach{it.recycle()}
  }
 }

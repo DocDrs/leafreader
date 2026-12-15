@@ -155,6 +155,27 @@ class LocalBookImportUiTest {
         assertEquals(providerReads, opened.get())
     }
 
+    @Test fun optionalAccentDoesNotHighlightTheResumeRowAndKeepsProgress() {
+        compose.activity.getSharedPreferences("visual-effects-v1", 0).edit().putString("home-accent", "prism").commit()
+        prepare()
+        select("import-test.epub", 1)
+        val book = vm.ui.value.shelfBooks.single()
+        compose.onNodeWithTag("shelf-resume-emphasis").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-book-${book.id}").performClick()
+        await { vm.ui.value.chapter?.text?.contains("ALPHA") == true }
+        compose.runOnIdle { vm.boundary(1) }
+        await { vm.ui.value.chapter?.text?.contains("BRAVO") == true }
+        compose.runOnIdle { vm.position(2); vm.backToShelf() }
+        val saved = vm.positionOf(book)!!
+        compose.onNodeWithTag("shelf-resume-emphasis", useUnmergedTree = true).assertDoesNotExist()
+        compose.onAllNodesWithTag("shelf-book-${book.id}").assertCountEquals(1)
+        compose.startShelfManagement(vm,book.id)
+        compose.onNodeWithTag("shelf-resume-emphasis", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("shelf-manage-exit").performClick()
+        compose.onNodeWithTag("shelf-book-${book.id}").performClick()
+        await { vm.ui.value.chapter?.id == saved.chapterId && vm.ui.value.offset == saved.offset }
+    }
+
     @Test fun authoredDirectoryJumpsWithinOneSpineAndKeepsOfflinePosition() =
         exerciseAuthoredDirectory("author-nav.epub")
 
@@ -258,11 +279,11 @@ class LocalBookImportUiTest {
             else assertTrue(installed.delete())
 
             compose.runOnUiThread { replace() }
-            compose.onNodeWithTag("shelf-book-${book.id}").performTouchInput { longClick() }
+            compose.openShelfDetails(book)
             val label = if (corrupt) "本地文件" else "本地副本缺失 · 请重新导入"
             await { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("本地文件 · 可离线读").assertDoesNotExist()
-            compose.onNodeWithText("关闭").performClick()
+            compose.onNodeWithTag("detail-back").performScrollTo().performClick()
             compose.onNodeWithTag("shelf-book-${book.id}").performClick()
             await { vm.ui.value.error != null && !vm.ui.value.loading }
             assertEquals(saved.chapterId, vm.positionOf(book)?.chapterId)
@@ -278,10 +299,10 @@ class LocalBookImportUiTest {
             assertEquals(listOf(book.key), vm.ui.value.shelfBooks.map { it.key })
             assertEquals(saved.chapterId, vm.positionOf(book)?.chapterId)
             assertEquals(saved.offset, vm.positionOf(book)?.offset)
-            compose.onNodeWithTag("shelf-book-${book.id}").performTouchInput { longClick() }
+            compose.openShelfDetails(book)
             compose.onNodeWithText("本地文件").assertExists()
             compose.onNodeWithText("本地副本缺失 · 请重新导入").assertDoesNotExist()
-            compose.onNodeWithText("关闭").performClick()
+            compose.onNodeWithTag("detail-back").performScrollTo().performClick()
 
             val providerReads = opened.get()
             files.remove(name)

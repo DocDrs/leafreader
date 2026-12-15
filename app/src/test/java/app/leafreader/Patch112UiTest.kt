@@ -82,11 +82,11 @@ class Patch112UiTest {
   }
   await{!vm.ui.value.shelfLoading}
  }
- private fun openRemove(id:String){compose.onNodeWithTag("shelf-book-$id").performTouchInput{longClick()};compose.onNodeWithTag("remove-book-$id").performScrollTo().performClick()}
+ private fun openRemove(id:String){compose.startShelfManagement(vm,id);compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()}
  private fun assertShortRemove(){compose.onNodeWithText("移出书架？").assertExists();compose.onNodeWithText("同时清除本机下载和阅读进度").assertDoesNotExist();compose.onNodeWithText("移除").assertExists();compose.onNodeWithText("移除并同步").assertDoesNotExist();compose.onNodeWithText("移出并同步").assertDoesNotExist()}
  @Test fun singleAndBatchUseIdenticalShortConfirmationAndSignedOutRemovalIsLocalOnly() {
   connectedSetup();openRemove("public:1");assertShortRemove();capture("02-single-remove",true);compose.onNodeWithText("取消").performClick();assertEquals(0,wire.mutationCount)
-  compose.onNodeWithTag("shelf-manage").performClick();compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-batch-remove").performClick();assertShortRemove();capture("03-batch-remove",true);compose.onNodeWithTag("confirm-remove-shelf").performClick();await{vm.ui.value.shelfBooks.isEmpty()};assertEquals(2,wire.mutationCount);assertNull(vm.ui.value.notice)
+  compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-batch-remove").performClick();assertShortRemove();capture("03-batch-remove",true);compose.onNodeWithTag("confirm-remove-shelf").performClick();await{vm.ui.value.shelfBooks.isEmpty()};assertEquals(2,wire.mutationCount);assertNull(vm.ui.value.notice)
  }
  @Test fun transientConflictIsSilentAndRevokedSessionKeepsDataWithAnHonestSettingLabel() {
   connectedSetup();var once=true;wire.responseOverride={c->if(c.method=="DELETE" && once){once=false;wire.revisions["public:1"]=5;WireResponse(409,"{\"code\":\"REVISION_CONFLICT\"}".toByteArray())}else null}
