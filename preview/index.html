@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>栖页 LEAFREADER · HYPER-BENTO 先锋潮酷全界面预览</title>
+  <link rel="stylesheet" href="./preview.css" />
+  <style>
+    .sans-cn {
+      font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    }
+    .serif-cn {
+      font-family: "Noto Serif SC", "Songti SC", "Source Han Serif SC", Georgia, serif;
+    }
+    .mono-cn {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 3px; height: 3px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(150, 160, 180, 0.28); border-radius: 999px; }
+    .dot-matrix {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 0);
+      background-size: 12px 12px;
+    }
+    .dot-matrix-light {
+      background-image: radial-gradient(rgba(9, 11, 16, 0.08) 1px, transparent 0);
+      background-size: 12px 12px;
+    }
+    .kraft-bg {
+      background-image:
+        radial-gradient(rgba(81, 68, 47, 0.07) 1px, transparent 0),
+        radial-gradient(rgba(56, 41, 29, 0.05) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] sans-cn antialiased m-0 p-0">
+  <div id="studio-root" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <!-- Top Avant-Garde Studio Control Bar -->
+    <div id="studio-header" class="rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border border-[var(--border)] bg-[var(--card)]">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="hero-brand-pill" class="px-3 py-0.5 text-xs font-extrabold rounded-full">HYPER-BENTO 2026</span>
+          <span class="mono-cn text-xs font-bold text-[var(--muted-foreground)]">AVANT-GARDE EDITION · 12 SCREENS</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">LEAFREADER 栖页 — 先锋潮流旗舰 UI 设计全览</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          非对称多磁贴 Bento 架构 · 3D 微倾巨字海报封套 · 黑胶曲目目录 · 2×2 炫彩书源矩阵 · 纯黑悬浮灵动坞
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 3 Avant-Garde Skin Presets -->
+        <div id="skin-switcher" class="inline-flex rounded-2xl border border-[var(--border)] p-1 bg-[var(--background)] gap-1"></div>
+
+        <!-- View Mode -->
+        <div class="inline-flex rounded-2xl border border-[var(--border)] p-1 bg-[var(--background)]">
+          <button id="btn-mode-interactive" onclick="setViewMode('interactive')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition"></button>
+          <button id="btn-mode-gallery" onclick="setViewMode('gallery')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition"></button>
+        </div>
+
+        <!-- Dark / Light Toggle -->
+        <button id="btn-theme-toggle" onclick="toggleAppTheme()" class="px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-extrabold flex items-center gap-2 hover:opacity-90 transition">
+          <span id="theme-dot" class="w-2.5 h-2.5 rounded-full"></span>
+          <span id="theme-label">暗黑 OLED</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Mode -->
+    <div id="interactive-container" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="mono-cn text-xs font-extrabold text-[var(--muted-foreground)] uppercase tracking-wider">SCREEN MATRIX (12)</span>
+            <span id="active-screen-badge" class="mono-cn text-xs font-extrabold text-[var(--muted-foreground)]">01 / 12</span>
+          </div>
+          <div id="screen-nav-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2.5">
+          <div class="mono-cn text-xs font-extrabold text-[var(--muted-foreground)] uppercase tracking-wider">DESIGN BREAKTHROUGH</div>
+          <h2 id="spec-title" class="text-base font-extrabold"></h2>
+          <p id="spec-desc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
+          <div id="spec-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Right Phone Simulator -->
+      <div class="lg:col-span-7 flex flex-col items-center justify-center">
+        <div id="phone-shell" class="w-full max-w-[394px] rounded-[52px] p-3 shadow-2xl border-4 transition-colors duration-300"
+             style="background:#07080C; border-color:#242733;">
+          <div id="phone-viewport" class="relative w-full h-[776px] rounded-[42px] overflow-hidden flex flex-col transition-colors duration-300 select-none">
+          </div>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-2.5 text-center font-semibold">
+          上方可秒切「⚡ 酸性电光 / 🔥 机能烈焰 / 💎 赛博棱镜」三套潮流视觉皮肤，手机内全部按钮与卡片均可真实点击
+        </p>
+      </div>
+    </div>
+
+    <!-- 12-Screen Full Gallery Mode -->
+    <div id="gallery-container" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="gallery-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const SKINS = {
+      acid: {
+        id: "acid",
+        name: "⚡ 酸性电光",
+        accentDark: "#D4FF00",
+        accentDarkFg: "#05060A",
+        secDark: "#FF2E93",
+        accentLight: "#090B10",
+        accentLightFg: "#D4FF00",
+        popLight: "#D4FF00",
+        popLightFg: "#05060A",
+        heroGrad: "linear-gradient(135deg, #0D1117 0%, #19132B 58%, #091E1A 100%)",
+        heroAccent: "#D4FF00",
+        heroAccentFg: "#05060A",
+        orb1: "rgba(212, 255, 0, 0.22)",
+        orb2: "rgba(255, 46, 147, 0.18)"
+      },
+      flame: {
+        id: "flame",
+        name: "🔥 机能烈焰",
+        accentDark: "#FF3B1D",
+        accentDarkFg: "#FFFFFF",
+        secDark: "#0055FF",
+        accentLight: "#FF3B1D",
+        accentLightFg: "#FFFFFF",
+        popLight: "#FF3B1D",
+        popLightFg: "#FFFFFF",
+        heroGrad: "linear-gradient(135deg, #140B0A 0%, #24100E 60%, #0D1326 100%)",
+        heroAccent: "#FF3B1D",
+        heroAccentFg: "#FFFFFF",
+        orb1: "rgba(255, 59, 29, 0.25)",
+        orb2: "rgba(0, 85, 255, 0.20)"
+      },
+      prism: {
+        id: "prism",
+        name: "💎 赛博棱镜",
+        accentDark: "#00F5D4",
+        accentDarkFg: "#041210",
+        secDark: "#9D4EDD",
+        accentLight: "#5B21B6",
+        accentLightFg: "#FFFFFF",
+        popLight: "#00F5D4",
+        popLightFg: "#041210",
+        heroGrad: "linear-gradient(135deg, #08151C 0%, #1B1035 55%, #071F24 100%)",
+        heroAccent: "#00F5D4",
+        heroAccentFg: "#041210",
+        orb1: "rgba(0, 245, 212, 0.23)",
+        orb2: "rgba(157, 78, 221, 0.22)"
+      }
+    };
+
+    const PAPERS = [
+      { name: "暖纸", bg: "#F3EBDD", ink: "#2A241E", muted: "#807568", kraft: false },
+      { name: "极昼", bg: "#FFFFFF", ink: "#090B10", muted: "#64748B", kraft: false },
+      { name: "豆绿", bg: "#DFF0E6", ink: "#183024", muted: "#587868", kraft: false },
+      { name: "OLED夜", bg: "#06070B", ink: "#D8DEE9", muted: "#64748B", kraft: false },
+      { name: "牛皮纸", bg: "#DAC8A7", ink: "#38291D", muted: "#51442F", kraft: true }
+    ];
+
+    const SHELF_BOOKS = [
+      {
+        id: "public:1",
+        title: "山间来信",
+        glyph: "山",
+        author: "林清玄",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #FF2E93 0%, #7B2CBF 100%)",
+        glow: "rgba(255, 46, 147, 0.40)",
+        source: "BOOKHUB SYNC",
+        progress: "CH.03 雨后松风",
+        percent: 64,
+        hasProgress: true,
+        cached: "100% OFFLINE",
+        desc: "在山谷薄雾尚未散尽的清晨，把檐角滴落的雨水、松针上的微光与旧友远方寄来的信笺一一收进书页。"
+      },
+      {
+        id: "pg:23839",
+        title: "论语",
+        glyph: "论",
+        author: "孔子及弟子",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #FF3B1D 0%, #9A031E 100%)",
+        glow: "rgba(255, 59, 29, 0.36)",
+        source: "GUTENBERG",
+        progress: "学而第一",
+        percent: 22,
+        hasProgress: true,
+        cached: "100% OFFLINE",
+        desc: "东方哲学思想源流，OpenCC 离线词组引擎零延迟自动映射为现代规范简体排版。"
+      },
+      {
+        id: "local:pdf1",
+        title: "先锋网格与空间排版",
+        glyph: "格",
+        author: "Swiss Grid Lab",
+        format: "PDF",
+        grad: "linear-gradient(145deg, #0038FF 0%, #00B4D8 100%)",
+        glow: "rgba(0, 56, 255, 0.35)",
+        source: "LOCAL FILE",
+        progress: "未开读",
+        percent: 0,
+        hasProgress: false,
+        cached: "LOCAL COPY",
+        desc: "解析瑞士国际主义海报网格、新粗野主义字重对比与动态空间 Bento 卡片系统，支持原生双指缩放。"
+      },
+      {
+        id: "opds:4",
+        title: "河岸的灯",
+        glyph: "河",
+        author: "周作人",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #00C48C 0%, #0A3622 100%)",
+        glow: "rgba(0, 196, 140, 0.34)",
+        source: "OPDS FEED",
+        progress: "乌篷船",
+        percent: 43,
+        hasProgress: true,
+        cached: "PARTIAL",
+        desc: "沿河缓慢摇橹的傍晚，岸上人家窗棂透出的微黄灯火与水波交织，记录日常里值得留住的片刻。"
+      },
+      {
+        id: "public:5",
+        title: "风吹过书页",
+        glyph: "风",
+        author: "汪曾祺",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #F59E0B 0%, #B45309 100%)",
+        glow: "rgba(245, 158, 11, 0.32)",
+        source: "BOOKHUB SYNC",
+        progress: "未开读",
+        percent: 0,
+        hasProgress: false,
+        cached: "CLOUD",
+        desc: "写草木虫鱼、四时饮食与故乡旧事，字句疏朗自然，如夏日穿堂风吹动案头翻开的册页。"
+      }
+    ];
+
+    const FIND_BOOKS = [
+      {
+        id: "pg:24264",
+        title: "红楼梦",
+        glyph: "梦",
+        author: "曹雪芹",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #FF2442 0%, #6A040F 100%)",
+        glow: "rgba(255, 36, 66, 0.38)",
+        source: "GUTENBERG #24264",
+        desc: "内置 443 册中文公版离线快照，断网冷启动零等待检索，首次阅读自动校验拉取整本 EPUB。"
+      },
+      {
+        id: "pg:23950",
+        title: "陶庵梦忆",
+        glyph: "陶",
+        author: "张岱",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #7209B7 0%, #3A0CA3 100%)",
+        glow: "rgba(114, 9, 183, 0.38)",
+        source: "GUTENBERG #23950",
+        desc: "湖心亭看雪、西湖七月半、金山夜戏——极具画面张力的晚明极简美学短章。"
+      },
+      {
+        id: "pg:25112",
+        title: "浮生六记",
+        glyph: "浮",
+        author: "沈复",
+        format: "EPUB",
+        grad: "linear-gradient(145deg, #0096C7 0%, #023E8A 100%)",
+        glow: "rgba(0, 150, 199, 0.34)",
+        source: "GUTENBERG #25112",
+        desc: "闺房记乐、闲情记趣、浪游记快，跨越百年的松弛感与生活审美志。"
+      }
+    ];
+
+    const CHAPTERS = [
+      { id: "c1", title: "序章 · 栖居于字句与光影之间", dur: "08 MIN", status: "OFFLINE READY", active: false },
+      { id: "c2", title: "第一章 · 檐下听雨与旧茶", dur: "14 MIN", status: "OFFLINE READY", active: false },
+      { id: "c3", title: "第二章 · 山路石阶上的微光", dur: "11 MIN", status: "OFFLINE READY", active: false },
+      { id: "c4", title: "第三章 · 雨后松风与远方来信", dur: "16 MIN", status: "PLAYING · 64%", active: true },
+      { id: "c5", title: "第四章 · 暮色里的渡口灯火", dur: "12 MIN", status: "OFFLINE READY", active: false },
+      { id: "c6", title: "第五章 · 冬夜围炉读旧书", dur: "19 MIN", status: "CLOUD · 需联网", active: false }
+    ];
+
+    const READER_PAGES = [
+      [
+        "第三章 · 雨后松风与远方来信",
+        "山里的雨总是停得猝不及防。方才还是满檐急响，转眼间云脚便往南山退去，留下一整片洗净的青松与湿润的石阶。",
+        "推开木窗时，松针上悬着的水珠正巧落在桌沿。远方寄来的信已在案头放了半日，信封是略带肌理的棉纸，字迹利落而从容。",
+        "真正先锋的产品从不妥协：浏览书架时有炸裂鲜明的视觉张力，翻开书页的一瞬，一切光影立刻收敛为极致纯粹的阅读场域。"
+      ],
+      [
+        "风从竹林深处吹来，带着新笋与潮湿泥土的气息。我将书页折角轻轻抚平，夹入一枚去岁拾得的银杏书签。",
+        "高对比度的现代字重与恰到好处的行间呼吸感，让长篇阅读不再疲惫。无论身处通勤地铁还是深夜书桌，离线副本始终秒开续读。",
+        "暮色四合时，山谷里升起薄雾。指尖轻触屏幕边缘翻过这一页，进度锚点已静默落盘保存。"
+      ]
+    ];
+
+    const SCREENS = [
+      {
+        id: "shelf",
+        label: "01 · 先锋书架",
+        title: "HYPER-BENTO 非对称书架（3D 微倾海报大卡 + 双磁贴 + 2列画报墙）",
+        desc: "打破传统阅读器沉闷的单列长列表：首屏置顶点阵全息暗黑焦点大卡（3D 微倾巨字海报书封 + 64% 超大等宽进度读数 + 频谱格进度条 + 高亮 RESUME ↗ 胶囊），下方紧接「48m 阅读脉冲」与「+ 秒传 EPUB/PDF」双栏 Bento 磁贴，藏书区升级为双列杂志海报网格！",
+        tags: ["Asymmetric Bento", "Tilted 3D Poster", "Equalizer Progress", "2-Col Magazine Grid"]
+      },
+      {
+        id: "shelf-manage",
+        label: "02 · 批量矩阵",
+        title: "高能霓虹描边多选矩阵 + 悬浮批处理岛",
+        desc: "批量管理模式下每张海报卡激活高饱和霓虹外框与角标勾选器，顶部展开暗黑点阵批处理中控舱，支持一键全选与极速离线打包。",
+        tags: ["Neon Selection Frame", "Batch Command Pod"]
+      },
+      {
+        id: "shelf-empty",
+        label: "03 · 潮酷空态",
+        title: "巨幅海报空状态（00 / EMPTY 视觉图腾）",
+        desc: "采用巨型镂空数字「00」与旋转双层荧光书册图腾打造潮牌海报级空状态，彻底告别枯燥灰字提示。",
+        tags: ["Kinetic 00 Watermark", "Rotated Neon Totem"]
+      },
+      {
+        id: "find",
+        label: "04 · 灵感猎书",
+        title: "DISCOVERY RADAR · 潮流胶囊源切换与高街猎书榜",
+        desc: "高反差撞色书源胶囊 + 霓虹描边搜索指令舱 + 横向精选公版海报橱窗，每本书配备巨字裁切封面与醒目「+ GET」胶囊按钮。",
+        tags: ["Neon Command Search", "Poster Showcase", "+ GET Pill"]
+      },
+      {
+        id: "detail",
+        label: "05 · 海报详情",
+        title: "全出血氛围海报头图 + 三格参数矩阵详情页",
+        desc: "顶部注入书籍主色径向全出血霓虹氛围光，3D 微倾海报封套悬浮中央，下方配备「FORMAT / CACHE / ENGINE」三格硬核参数 Bento 条与全宽撞色「立即沉浸阅读 ↗」主按钮。",
+        tags: ["Ambient Color Bleed", "3-Tile Spec Strip", "High-Voltage CTA"]
+      },
+      {
+        id: "toc",
+        label: "06 · 黑胶目录",
+        title: "TRACKLIST 黑胶曲目式章节导航",
+        desc: "借鉴 Spotify / Apple Music 专辑曲目单美学：大号等宽轨道编号 01-06、预计阅读时长标签，当前阅读章节以高饱和撞色整卡点亮并标注「▶ PLAYING」。",
+        tags: ["Vinyl Tracklist UI", "▶ PLAYING Active Track"]
+      },
+      {
+        id: "reader",
+        label: "07 · 空间阅读",
+        title: "零干扰正文场域 + 纯黑灵动岛悬浮控制坞",
+        desc: "一旦进入阅读立即切换为护眼纯粹排版；轻触中央浮现纯黑高反差灵动岛顶栏与胶囊控制坞，动静反差感拉满。",
+        tags: ["Dynamic Island Chrome", "Pure Reading Canvas"]
+      },
+      {
+        id: "reader-controls",
+        label: "08 · 视觉实验室",
+        title: "TYPE LAB · 5 款微缩海报纸张卡与块状精密滑块",
+        desc: "五种纸张主题以带大号「Aa」字样的微缩书页色块并列展示，搭配机能风分段字号步进器与荧光胶囊读数滑块。",
+        tags: ["Type Lab Drawer", "Chunky Stepper"]
+      },
+      {
+        id: "settings",
+        label: "09 · 中控矩阵",
+        title: "2×2 炫彩书源 Bento 矩阵 + 赛博分段存储仪表盘",
+        desc: "将四大书源重构为极具视觉冲击力的 2×2 撞色方形 Bento 磁贴（电光蓝/翡翠绿/烈焰橙/霓虹紫，右上角带 ↗ 发射角标），下方配备 67.8 MB 大字号频谱存储看板。",
+        tags: ["2x2 Source Bento", "Spectrum Storage Gauge"]
+      },
+      {
+        id: "book-actions",
+        label: "10 · 棱镜抽屉",
+        title: "PRISM SHEET · 高透点阵毛玻璃书籍快捷坞",
+        desc: "悬浮于海报墙之上的暗黑棱镜毛玻璃抽屉，浓缩展示书籍微缩海报、翠绿离线状态灯与高对比度操作按钮组。",
+        tags: ["Prism Glass Sheet", "Mini Poster Header"]
+      },
+      {
+        id: "bookhub-login",
+        label: "11 · 零信任连接",
+        title: "ZERO-TRUST · 机能风 HTTPS 核验与硬件密钥舱",
+        desc: "硬朗的机能风安全连接界面：独立高亮展示 HTTPS Origin 校验状态与 Keystore 硬件级加密徽章。",
+        tags: ["Zero-Trust Pod", "Hardware Keystore Badge"]
+      },
+      {
+        id: "source-dialogs",
+        label: "12 · 极客规则舱",
+        title: "TERMINAL POD · 暗黑语法高亮 JSON 舱与规则诊断",
+        desc: "Legado 导入采用黑客终端风代码编辑舱与荧光高亮字段，混合导入自动输出红绿分明的规则安全拦截报告。",
+        tags: ["Hacker JSON Terminal", "Security Audit Card"]
+      }
+    ];
+
+    const state = {
+      viewMode: "interactive",
+      skin: "acid",
+      dark: true,
+      screen: "shelf",
+      selectedIds: new Set(["public:1", "pg:23839"]),
+      catalogId: "gutenberg",
+      searchQuery: "",
+      activeBook: SHELF_BOOKS[0],
+      readerMenuOpen: true,
+      readerPage: 0,
+      palette: 3,
+      fontSp: 19,
+      lineSpacing: 1.6,
+      paraSpacing: 14,
+      marginH: 22,
+      autoDownload: true,
+      wifiOnly: true,
+      glassEffect: true,
+      editingOrigin: false,
+      sourceDialogTab: "legado",
+      opdsName: "Wolne Lektury",
+      opdsUrl: "https://wolnelektury.pl/opds/"
+    };
+
+    function tokens() {
+      const sk = SKINS[state.skin];
+      if (state.dark) {
+        return {
+          dark: true,
+          sk,
+          canvas: "#05060A",
+          canvasGrad: `radial-gradient(circle at 95% 4%, ${sk.orb1} 0%, transparent 44%), radial-gradient(circle at 5% 18%, ${sk.orb2} 0%, transparent 42%), #05060A`,
+          card: "#0F111A",
+          cardAlt: "#151824",
+          cardSubtle: "rgba(255,255,255,0.07)",
+          border: "rgba(255,255,255,0.10)",
+          strongBorder: "rgba(255,255,255,0.18)",
+          ink: "#F7F8FA",
+          muted: "#8C93A4",
+          accent: sk.accentDark,
+          accentFg: sk.accentDarkFg,
+          pop: sk.accentDark,
+          popFg: sk.accentDarkFg,
+          sec: sk.secDark,
+          jade: "#00E599",
+          coral: "#FF2E6C",
+          dockBg: "rgba(10, 12, 18, 0.94)",
+          dockActiveBg: sk.accentDark,
+          dockActiveFg: sk.accentDarkFg
+        };
+      } else {
+        return {
+          dark: false,
+          sk,
+          canvas: "#F2F1EC",
+          canvasGrad: `radial-gradient(circle at 94% 3%, ${sk.orb1} 0%, transparent 40%), radial-gradient(circle at 6% 16%, ${sk.orb2} 0%, transparent 38%), #F2F1EC`,
+          card: "#FFFFFF",
+          cardAlt: "#EAE8E1",
+          cardSubtle: "rgba(9,11,16,0.055)",
+          border: "rgba(9,11,16,0.11)",
+          strongBorder: "rgba(9,11,16,0.85)",
+          ink: "#090B10",
+          muted: "#5A6070",
+          accent: sk.accentLight,
+          accentFg: sk.accentLightFg,
+          pop: sk.popLight,
+          popFg: sk.popLightFg,
+          sec: sk.secDark,
+          jade: "#00A870",
+          coral: "#FF2442",
+          dockBg: "rgba(9, 11, 16, 0.95)",
+          dockActiveBg: sk.popLight,
+          dockActiveFg: sk.popLightFg
+        };
+      }
+    }
+
+    function renderGraphicCover(book, size = "md", tilted = false) {
+      const dims = size === "lg"
+        ? { w: 106, h: 148, r: 18, gSize: 78, tSize: 16, pad: 14 }
+        : size === "grid"
+        ? { w: 62, h: 84, r: 14, gSize: 52, tSize: 11, pad: 10 }
+        : { w: 54, h: 74, r: 14, gSize: 44, tSize: 10, pad: 9 };
+      const rot = tilted ? "transform: rotate(-4deg);" : "";
+      const short = (book.title.slice(0, 6).match(/.{1,3}/g) || [book.title]).slice(0, 2).join("<br/>");
+      return `
+        <div class="relative shrink-0 overflow-hidden"
+             style="width:${dims.w}px;height:${dims.h}px;background:${book.grad};border-radius:${dims.r}px;border:1.2px solid rgba(255,255,255,0.34);box-shadow:0 12px 24px -6px ${book.glow};${rot}">
+          <div class="font-extrabold select-none"
+               style="position:absolute;right:-6px;bottom:-10px;font-size:${dims.gSize}px;line-height:1;color:rgba(255,255,255,0.20);font-weight:900;">
+            ${book.glyph || book.title[0]}
+          </div>
+          <div style="position:absolute;left:7px;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.28);"></div>
+          <div class="font-extrabold"
+               style="position:absolute;left:${dims.pad}px;right:6px;top:${dims.pad - 1}px;color:#FFFFFF;font-size:${dims.tSize}px;line-height:1.22;letter-spacing:-0.02em;">
+            ${short}
+          </div>
+          <div class="mono-cn font-extrabold"
+               style="position:absolute;left:${dims.pad}px;bottom:7px;font-size:8px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,0.36);color:#FFFFFF;">
+            ${book.format}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStatusBar(c, customInk = null) {
+      const ink = customInk || c.ink;
+      return `
+        <div class="px-6 pt-3 pb-1 flex items-center justify-between text-xs font-extrabold shrink-0" style="color:${ink};">
+          <span class="mono-cn">09:41</span>
+          <div style="width:78px;height:21px;border-radius:999px;background:#000000;border:1px solid rgba(255,255,255,0.10);"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="mono-cn text-[10px]">5G</span>
+            <div style="width:19px;height:10px;border:1.4px solid ${ink};border-radius:3px;padding:1px;display:flex;align-items:center;">
+              <div style="width:86%;height:100%;background:${ink};border-radius:1px;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrismDock(c, activeTab, interactive = true) {
+      const tabs = [
+        { id: "shelf", label: "书架", screen: "shelf", icon: `<rect x="4" y="3" width="14" height="16" rx="3" stroke="currentColor" stroke-width="2"/><line x1="8.5" y1="3.5" x2="8.5" y2="18.5" stroke="currentColor" stroke-width="1.9"/>` },
+        { id: "find", label: "猎书", screen: "find", icon: `<circle cx="9.5" cy="9.5" r="5.8" stroke="currentColor" stroke-width="2"/><line x1="14" y1="14" x2="18.5" y2="18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>` },
+        { id: "settings", label: "中控", screen: "settings", icon: `<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.8" stroke="currentColor" stroke-width="1.9"/><rect x="12" y="3.5" width="6.5" height="6.5" rx="1.8" stroke="currentColor" stroke-width="1.9"/><rect x="3.5" y="12" width="6.5" height="6.5" rx="1.8" stroke="currentColor" stroke-width="1.9"/><rect x="12" y="12" width="6.5" height="6.5" rx="1.8" stroke="currentColor" stroke-width="1.9"/>` }
+      ];
+      return `
+        <div class="px-6 pb-3.5 pt-1 shrink-0" style="position:relative;z-index:10;">
+          <div class="rounded-full p-1.5 flex items-center gap-1.5 shadow-2xl"
+               style="background:${c.dockBg};border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(20px);">
+            ${tabs.map(t => {
+              const active = activeTab === t.id;
+              const click = interactive ? `onclick="setScreen('${t.screen}')"` : "";
+              return `
+                <button ${click} class="flex-1 py-2 rounded-full flex items-center justify-center gap-1.5 transition"
+                        style="background:${active ? c.dockActiveBg : 'transparent'};color:${active ? c.dockActiveFg : '#9AA1B2'};">
+                  <svg width="17" height="17" viewBox="0 0 22 22" fill="none">${t.icon}</svg>
+                  <span class="text-xs font-extrabold">${t.label}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEqualizerBars(percent, activeColor) {
+      const total = 14;
+      const lit = Math.round((percent / 100) * total);
+      let bars = "";
+      for (let i = 0; i < total; i++) {
+        bars += `<span style="flex:1;height:8px;border-radius:2px;background:${i < lit ? activeColor : 'rgba(255,255,255,0.14)'};"></span>`;
+      }
+      return `<div class="flex items-center gap-1">${bars}</div>`;
+    }
+
+    function renderScreenHTML(screenId, c, interactive = true) {
+      if (screenId === "shelf" || screenId === "shelf-manage" || screenId === "shelf-empty" || screenId === "book-actions") {
+        const managing = screenId === "shelf-manage";
+        const empty = screenId === "shelf-empty";
+        const sheetOpen = screenId === "book-actions";
+        const hero = SHELF_BOOKS[0];
+        const gridBooks = SHELF_BOOKS.slice(1);
+
+        return `
+          <div class="flex-1 flex flex-col h-full relative overflow-hidden" style="background:${c.canvasGrad};color:${c.ink};">
+            ${renderStatusBar(c)}
+            <div class="flex-1 overflow-y-auto phone-scroll px-4 pt-1.5 pb-3 space-y-3">
+              <!-- Kinetic Header -->
+              <div class="flex items-end justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="mono-cn px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                          style="background:${c.pop};color:${c.popFg};">● LIVE SYNC</span>
+                    <span class="mono-cn text-[11px] font-extrabold" style="color:${c.muted};">05 VOLS</span>
+                  </div>
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <h2 class="text-[34px] font-extrabold tracking-tight leading-none">书架</h2>
+                    <span class="mono-cn text-xs font-extrabold opacity-40">SHELF</span>
+                  </div>
+                </div>
+                ${!managing ? `
+                  <div class="flex items-center gap-1.5 pb-0.5">
+                    <button ${interactive ? `onclick="setScreen('shelf-manage')"` : ""}
+                            class="px-3.5 py-1.5 rounded-full text-xs font-extrabold"
+                            style="background:${c.card};color:${c.ink};border:1.2px solid ${c.border};">批量矩阵</button>
+                  </div>
+                ` : ""}
+              </div>
+
+              ${managing ? `
+                <!-- Cyber Batch Command Pod -->
+                <div class="rounded-[22px] p-3.5 space-y-2.5 dot-matrix text-white shadow-xl"
+                     style="background:#0B0D14;border:1.5px solid ${c.sk.heroAccent};">
+                  <div class="flex items-center justify-between">
+                    <span class="mono-cn text-sm font-extrabold" style="color:${c.sk.heroAccent};">SELECTED · 0${state.selectedIds.size}</span>
+                    <button ${interactive ? `onclick="setScreen('shelf')"` : ""} class="text-xs font-extrabold text-white underline">完成退出</button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button ${interactive ? `onclick="toggleSelectAll()"` : ""}
+                            class="px-3 py-1.5 rounded-xl text-xs font-extrabold" style="background:rgba(255,255,255,0.12);color:#FFFFFF;">
+                      ${state.selectedIds.size === SHELF_BOOKS.length ? "取消全选" : "全选 05"}
+                    </button>
+                    <button class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold"
+                            style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">⚡ 极速离线打包</button>
+                    <button class="px-3 py-1.5 rounded-xl text-xs font-extrabold"
+                            style="background:rgba(255,46,108,0.22);color:#FF4D7D;">✕ 移除</button>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  ${SHELF_BOOKS.map(b => {
+                    const sel = state.selectedIds.has(b.id);
+                    return `
+                      <div ${interactive ? `onclick="toggleSelectBook('${b.id}')"` : ""}
+                           class="rounded-[20px] p-3 flex items-center gap-3 cursor-pointer transition"
+                           style="background:${c.card};border:${sel ? `2px solid ${c.pop}` : `1px solid ${c.border}`};">
+                        ${renderGraphicCover(b, "sm")}
+                        <div class="flex-1 min-w-0">
+                          <div class="font-extrabold text-sm truncate">${b.title}</div>
+                          <div class="text-xs font-semibold mt-0.5" style="color:${c.muted};">${b.author} · ${b.cached}</div>
+                        </div>
+                        <div class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold"
+                             style="background:${sel ? c.pop : c.cardSubtle};color:${sel ? c.popFg : c.muted};">
+                          ${sel ? "✓" : "+"}
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : empty ? `
+                <!-- Brutalist Poster Empty State -->
+                <div class="mt-3 rounded-[30px] p-7 relative overflow-hidden flex flex-col items-center text-center space-y-4 shadow-xl dot-matrix text-white"
+                     style="background:${c.sk.heroGrad};border:1.5px solid rgba(255,255,255,0.16);">
+                  <div class="mono-cn font-extrabold select-none"
+                       style="font-size:84px;line-height:0.9;color:rgba(255,255,255,0.08);letter-spacing:-0.06em;">00</div>
+                  <div class="w-16 h-16 -mt-8 rounded-2xl flex items-center justify-center shadow-2xl"
+                       style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};transform:rotate(-6deg);">
+                    <span class="text-2xl font-extrabold">✦</span>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-base font-extrabold">书架尚处留白状态</div>
+                    <p class="text-xs leading-relaxed text-white/70">支持秒传本地 EPUB / PDF 原本，或直连古登堡 443 册离线公版库</p>
+                  </div>
+                  <button ${interactive ? `onclick="setScreen('find')"` : ""}
+                          class="px-6 py-2.5 rounded-full text-xs font-extrabold shadow-lg"
+                          style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">EXPLORE 立即猎书 ↗</button>
+                </div>
+              ` : `
+                <!-- 1. Holographic Dark Spotlight Hero Poster Card -->
+                <div ${interactive ? `onclick="openReader(0)"` : ""}
+                     class="rounded-[28px] p-4 space-y-3.5 cursor-pointer relative overflow-hidden shadow-2xl dot-matrix text-white"
+                     style="background:${c.sk.heroGrad};border:1.4px solid rgba(255,255,255,0.16);">
+                  <div class="flex items-center justify-between">
+                    <span class="mono-cn px-2.5 py-0.5 rounded-full text-[10px] font-extrabold"
+                          style="background:rgba(255,255,255,0.12);color:${c.sk.heroAccent};">▶ NOW READING</span>
+                    <span class="mono-cn px-3.5 py-1 rounded-full text-[11px] font-extrabold shadow-md"
+                          style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">RESUME ↗</span>
+                  </div>
+                  <div class="flex items-center gap-4 pt-0.5">
+                    ${renderGraphicCover(hero, "grid", true)}
+                    <div class="flex-1 min-w-0">
+                      <div class="text-lg font-extrabold leading-tight truncate">${hero.title}</div>
+                      <div class="text-xs text-white/70 font-semibold mt-0.5 truncate">${hero.author} · ${hero.progress}</div>
+                      <div class="flex items-baseline justify-between mt-2.5 mb-1">
+                        <span class="mono-cn text-2xl font-extrabold leading-none" style="color:${c.sk.heroAccent};">${hero.percent}%</span>
+                        <span class="mono-cn text-[10px] text-white/60">${hero.cached}</span>
+                      </div>
+                      ${renderEqualizerBars(hero.percent, c.sk.heroAccent)}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. Asymmetric 2-Tile Mini Bento Strip -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-[22px] p-3.5 flex flex-col justify-between"
+                       style="background:${c.card};border:1.2px solid ${c.border};">
+                    <div class="flex items-center justify-between">
+                      <span class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">PULSE · 今日</span>
+                      <span class="mono-cn text-[10px] font-extrabold" style="color:${c.jade};">+18%</span>
+                    </div>
+                    <div class="flex items-end justify-between mt-2">
+                      <div>
+                        <span class="mono-cn text-2xl font-extrabold leading-none">48</span>
+                        <span class="mono-cn text-xs font-bold" style="color:${c.muted};">MIN</span>
+                      </div>
+                      <div class="flex items-end gap-1 h-6">
+                        <span style="width:4px;height:40%;border-radius:2px;background:${c.muted};opacity:0.35;"></span>
+                        <span style="width:4px;height:65%;border-radius:2px;background:${c.muted};opacity:0.5;"></span>
+                        <span style="width:4px;height:50%;border-radius:2px;background:${c.muted};opacity:0.4;"></span>
+                        <span style="width:4px;height:100%;border-radius:2px;background:${c.pop};"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button ${interactive ? `onclick="alert('已呼出系统文件选择器：支持导入本地 EPUB / PDF 离线原本')"` : ""}
+                          class="rounded-[22px] p-3.5 text-left flex flex-col justify-between transition"
+                          style="background:${c.pop};color:${c.popFg};">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="mono-cn text-[10px] font-extrabold">LOCAL DROP</span>
+                      <span class="text-sm font-extrabold">↗</span>
+                    </div>
+                    <div class="mt-2">
+                      <div class="text-sm font-extrabold leading-tight">+ 导入本地</div>
+                      <div class="mono-cn text-[10px] font-bold opacity-80 mt-0.5">EPUB / PDF 秒开</div>
+                    </div>
+                  </button>
+                </div>
+
+                <!-- 3. 2-Column Editorial Magazine Poster Wall -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  ${gridBooks.map((b) => {
+                    const realIdx = SHELF_BOOKS.findIndex(x => x.id === b.id);
+                    return `
+                      <div ${interactive ? `onclick="openReader(${realIdx})"` : ""}
+                           class="rounded-[22px] p-3 flex flex-col justify-between gap-2.5 cursor-pointer transition shadow-sm"
+                           style="background:${c.card};border:1.2px solid ${c.border};">
+                        <div class="flex items-start justify-between gap-2">
+                          ${renderGraphicCover(b, "grid")}
+                          <button ${interactive ? `onclick="event.stopPropagation();openBookActions(${realIdx})"` : ""}
+                                  class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold"
+                                  style="background:${c.cardSubtle};color:${c.ink};">⋯</button>
+                        </div>
+                        <div>
+                          <div class="font-extrabold text-sm leading-snug truncate">${b.title}</div>
+                          <div class="text-[11px] font-semibold truncate mt-0.5" style="color:${c.muted};">${b.author}</div>
+                          <div class="flex items-center justify-between mt-2">
+                            <span class="mono-cn text-[10px] font-extrabold px-2 py-0.5 rounded-md"
+                                  style="background:${b.hasProgress ? c.pop : c.cardSubtle};color:${b.hasProgress ? c.popFg : c.muted};">
+                              ${b.hasProgress ? b.percent + "% 续读" : "NEW"}
+                            </span>
+                            <span class="mono-cn text-[10px] font-bold" style="color:${c.muted};">${b.format}</span>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              `}
+            </div>
+            ${renderPrismDock(c, "shelf", interactive)}
+
+            ${sheetOpen ? `
+              <div class="absolute inset-0 flex flex-col justify-end p-3" style="background:rgba(4,5,10,0.68);z-index:20;"
+                   ${interactive ? `onclick="setScreen('shelf')"` : ""}>
+                <div onclick="event.stopPropagation()" class="rounded-[30px] p-5 space-y-3.5 shadow-2xl dot-matrix text-white"
+                     style="background:#0D101A;border:1.4px solid rgba(255,255,255,0.18);">
+                  <div class="flex items-center gap-3.5">
+                    ${renderGraphicCover(state.activeBook, "sm")}
+                    <div class="flex-1 min-w-0">
+                      <div class="text-base font-extrabold truncate">${state.activeBook.title}</div>
+                      <div class="text-xs text-white/65 truncate mt-0.5">${state.activeBook.author} · ${state.activeBook.source}</div>
+                      <span class="mono-cn inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold"
+                            style="background:rgba(0,229,153,0.18);color:#00E599;">● ${state.activeBook.cached}</span>
+                    </div>
+                    <button ${interactive ? `onclick="setScreen('shelf')"` : ""}
+                            class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold"
+                            style="background:rgba(255,255,255,0.12);color:#FFFFFF;">关闭</button>
+                  </div>
+                  <div class="space-y-1.5 pt-1">
+                    <button ${interactive ? `onclick="openDetail()"` : ""}
+                            class="w-full px-4 py-3 rounded-2xl text-xs font-extrabold flex items-center justify-between"
+                            style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">
+                      <span>打开海报详情与章节轨道</span><span>OPEN ↗</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                      <button class="py-2.5 rounded-2xl text-xs font-extrabold"
+                              style="background:rgba(255,255,255,0.08);color:#FFFFFF;">清除离线缓存</button>
+                      <button class="py-2.5 rounded-2xl text-xs font-extrabold"
+                              style="background:rgba(255,46,108,0.18);color:#FF4D7D;">移出书架</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      if (screenId === "find") {
+        const sources = [
+          { id: "gutenberg", label: "GUTENBERG 443" },
+          { id: "bookhub", label: "BOOKHUB" },
+          { id: "opds", label: "OPDS FEED" },
+          { id: "legado", label: "LEGADO" }
+        ];
+        const filtered = FIND_BOOKS.filter(b =>
+          !state.searchQuery || b.title.includes(state.searchQuery) || b.author.includes(state.searchQuery) || b.desc.includes(state.searchQuery)
+        );
+        return `
+          <div class="flex-1 flex flex-col h-full overflow-hidden" style="background:${c.canvasGrad};color:${c.ink};">
+            ${renderStatusBar(c)}
+            <div class="flex-1 overflow-y-auto phone-scroll px-4 pt-1.5 pb-3 space-y-3">
+              <div>
+                <span class="mono-cn px-2.5 py-0.5 rounded-full text-[10px] font-extrabold"
+                      style="background:${c.pop};color:${c.popFg};">DISCOVERY RADAR</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <h2 class="text-[34px] font-extrabold tracking-tight leading-none">猎书</h2>
+                  <span class="mono-cn text-xs font-extrabold opacity-40">EXPLORE</span>
+                </div>
+              </div>
+
+              <!-- Bold Ticker Pills -->
+              <div class="flex flex-wrap gap-1.5">
+                ${sources.map(s => {
+                  const sel = state.catalogId === s.id;
+                  return `<button ${interactive ? `onclick="state.catalogId='${s.id}';renderAll()"` : ""}
+                    class="mono-cn px-3 py-1.5 rounded-full text-[11px] font-extrabold transition"
+                    style="background:${sel ? c.ink : c.card};color:${sel ? c.canvas : c.muted};border:1.2px solid ${sel ? c.ink : c.border};">${s.label}</button>`;
+                }).join("")}
+              </div>
+
+              <!-- Command Search Pod -->
+              <div class="rounded-[22px] px-4 py-2.5 flex items-center gap-2.5 shadow-md"
+                   style="background:${c.card};border:1.8px solid ${c.ink};">
+                <span class="mono-cn text-xs font-extrabold px-2 py-0.5 rounded-md"
+                      style="background:${c.pop};color:${c.popFg};">⌘K</span>
+                <input ${interactive ? `oninput="state.searchQuery=this.value;renderAll()"` : "readonly"}
+                       value="${state.searchQuery}" placeholder="检索书名 / 作者（简繁自动互通）"
+                       class="bg-transparent text-xs font-bold flex-1 outline-none min-w-0" style="color:${c.ink};" />
+                ${state.searchQuery ? `<button ${interactive ? `onclick="state.searchQuery='';renderAll()"` : ""} class="text-sm font-extrabold px-1">×</button>` : ""}
+              </div>
+
+              <!-- Trending Drop Cards -->
+              <div class="space-y-2.5">
+                ${(filtered.length ? filtered : FIND_BOOKS).map((b, i) => `
+                  <div class="rounded-[24px] p-3.5 space-y-2.5 shadow-sm"
+                       style="background:${c.card};border:1.2px solid ${c.border};">
+                    <div ${interactive ? `onclick="state.activeBook=FIND_BOOKS[${i}];setScreen('detail')"` : ""}
+                         class="flex items-center gap-3.5 cursor-pointer">
+                      ${renderGraphicCover(b, "grid")}
+                      <div class="flex-1 min-w-0">
+                        <div class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">${b.source}</div>
+                        <div class="font-extrabold text-base leading-snug mt-0.5">${b.title}</div>
+                        <div class="text-xs font-semibold" style="color:${c.muted};">${b.author}</div>
+                        <p class="text-xs mt-1 line-clamp-2" style="color:${c.muted};">${b.desc}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1" style="border-top:1px dashed ${c.border};">
+                      <div class="flex items-center gap-2 text-xs font-extrabold">
+                        <button ${interactive ? `onclick="state.activeBook=FIND_BOOKS[${i}];setScreen('toc')"` : ""}
+                                class="px-2.5 py-1 rounded-lg" style="background:${c.cardSubtle};">TRACKS</button>
+                        <button ${interactive ? `onclick="state.activeBook=FIND_BOOKS[${i}];setScreen('reader')"` : ""}
+                                class="px-2.5 py-1 rounded-lg" style="background:${c.cardSubtle};">试读 ↗</button>
+                      </div>
+                      <button ${interactive ? `onclick="state.activeBook=FIND_BOOKS[${i}];setScreen('detail')"` : ""}
+                              class="mono-cn px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm"
+                              style="background:${c.pop};color:${c.popFg};">+ GET 加架</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            ${renderPrismDock(c, "find", interactive)}
+          </div>
+        `;
+      }
+
+      if (screenId === "detail") {
+        const b = state.activeBook || SHELF_BOOKS[0];
+        return `
+          <div class="flex-1 flex flex-col h-full overflow-hidden" style="background:${c.canvas};color:${c.ink};">
+            <!-- Full-Bleed Ambient Poster Showcase Header -->
+            <div class="relative pb-5 dot-matrix text-white" style="background:${c.sk.heroGrad};">
+              ${renderStatusBar(c, "#FFFFFF")}
+              <div class="px-4 pt-1 flex items-center justify-between">
+                <button ${interactive ? `onclick="setScreen('find')"` : ""}
+                        class="px-3.5 py-1.5 rounded-full text-xs font-extrabold"
+                        style="background:rgba(255,255,255,0.14);color:#FFFFFF;">← BACK</button>
+                <span class="mono-cn px-2.5 py-1 rounded-full text-[10px] font-extrabold"
+                      style="background:rgba(0,229,153,0.20);color:#00E599;">● VERIFIED EPUB</span>
+              </div>
+              <div class="px-5 pt-4 flex items-center gap-4">
+                ${renderGraphicCover(b, "lg", true)}
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <span class="mono-cn text-[10px] font-extrabold px-2 py-0.5 rounded"
+                        style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">${b.source || "GUTENBERG"}</span>
+                  <h2 class="text-2xl font-extrabold leading-tight">${b.title}</h2>
+                  <div class="text-xs font-semibold text-white/75">${b.author}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto phone-scroll px-4 pt-4 pb-6 space-y-3.5">
+              <!-- 3-Column Spec Bento Strip -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-2xl p-2.5 text-center" style="background:${c.card};border:1.2px solid ${c.border};">
+                  <div class="mono-cn text-[10px] font-bold" style="color:${c.muted};">FORMAT</div>
+                  <div class="mono-cn text-sm font-extrabold mt-0.5">${b.format || "EPUB"}</div>
+                </div>
+                <div class="rounded-2xl p-2.5 text-center" style="background:${c.card};border:1.2px solid ${c.border};">
+                  <div class="mono-cn text-[10px] font-bold" style="color:${c.muted};">OFFLINE</div>
+                  <div class="mono-cn text-sm font-extrabold mt-0.5" style="color:${c.jade};">READY</div>
+                </div>
+                <div class="rounded-2xl p-2.5 text-center" style="background:${c.card};border:1.2px solid ${c.border};">
+                  <div class="mono-cn text-[10px] font-bold" style="color:${c.muted};">SCRIPT</div>
+                  <div class="mono-cn text-sm font-extrabold mt-0.5">OPENCC</div>
+                </div>
+              </div>
+
+              <button ${interactive ? `onclick="setScreen('reader')"` : ""}
+                      class="w-full py-3.5 rounded-[20px] text-sm font-extrabold shadow-xl"
+                      style="background:${c.pop};color:${c.popFg};">立即沉浸阅读 START READING ↗</button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button ${interactive ? `onclick="setScreen('toc')"` : ""}
+                        class="py-2.5 rounded-2xl text-xs font-extrabold"
+                        style="background:${c.card};border:1.2px solid ${c.border};">章节轨道 (06)</button>
+                <button class="py-2.5 rounded-2xl text-xs font-extrabold"
+                        style="background:${c.cardSubtle};color:${c.muted};">✓ 已在书架</button>
+              </div>
+
+              <div class="rounded-[24px] p-4 space-y-2" style="background:${c.card};border:1.2px solid ${c.border};">
+                <div class="mono-cn text-[11px] font-extrabold" style="color:${c.muted};">SYNOPSIS // 内容简介</div>
+                <p class="text-sm leading-7 font-medium">${b.desc}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screenId === "toc") {
+        const b = state.activeBook || SHELF_BOOKS[0];
+        return `
+          <div class="flex-1 flex flex-col h-full overflow-hidden" style="background:${c.canvasGrad};color:${c.ink};">
+            ${renderStatusBar(c)}
+            <div class="px-4 pt-1.5 pb-2 flex items-center justify-between">
+              <button ${interactive ? `onclick="setScreen('detail')"` : ""}
+                      class="px-3.5 py-1.5 rounded-full text-xs font-extrabold"
+                      style="background:${c.card};border:1.2px solid ${c.border};">← BACK</button>
+              <span class="mono-cn px-3 py-1 rounded-full text-[11px] font-extrabold"
+                    style="background:${c.pop};color:${c.popFg};">↻ SYNC TOC</span>
+            </div>
+            <div class="px-5 pt-1 pb-3">
+              <div class="mono-cn text-[11px] font-extrabold" style="color:${c.muted};">ALBUM TRACKLIST // 06 CHAPTERS</div>
+              <h2 class="text-2xl font-extrabold mt-0.5">${b.title}</h2>
+            </div>
+            <div class="flex-1 overflow-y-auto phone-scroll px-4 pb-5 space-y-2">
+              ${CHAPTERS.map((ch, idx) => `
+                <div ${interactive ? `onclick="setScreen('reader')"` : ""}
+                     class="p-3.5 rounded-[20px] flex items-center gap-3 cursor-pointer transition"
+                     style="background:${ch.active ? '#0B0D14' : c.card};color:${ch.active ? '#FFFFFF' : c.ink};border:1.4px solid ${ch.active ? c.sk.heroAccent : c.border};">
+                  <span class="mono-cn text-base font-extrabold w-7"
+                        style="color:${ch.active ? c.sk.heroAccent : c.muted};">${String(idx + 1).padStart(2, "0")}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-extrabold truncate">${ch.title}</div>
+                    <div class="mono-cn text-[10px] font-bold mt-0.5"
+                         style="color:${ch.active ? c.sk.heroAccent : c.muted};">${ch.active ? "▶ " + ch.status : ch.status}</div>
+                  </div>
+                  <span class="mono-cn text-[10px] font-bold opacity-70">${ch.dur}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (screenId === "reader" || screenId === "reader-controls") {
+        const controlsOpen = screenId === "reader-controls";
+        const paper = PAPERS[state.palette];
+        const paragraphs = READER_PAGES[state.readerPage % READER_PAGES.length];
+        const showMenu = state.readerMenuOpen && !controlsOpen;
+
+        return `
+          <div class="flex-1 flex flex-col h-full relative overflow-hidden ${paper.kraft ? 'kraft-bg' : ''}"
+               style="background:${paper.bg};color:${paper.ink};">
+            <div class="px-6 pt-3.5 pb-1 mono-cn text-[11px] font-bold truncate shrink-0" style="color:${paper.muted};">
+              ${(state.activeBook || SHELF_BOOKS[0]).title} // CH.03
+            </div>
+
+            <div class="flex-1 flex flex-col justify-start overflow-hidden cursor-pointer"
+                 style="padding: 30px ${state.marginH}px 14px;"
+                 ${interactive ? `onclick="handleReaderTap(event, this)"` : ""}>
+              ${paragraphs.map((p, i) => `
+                <p class="serif-cn ${i === 0 && state.readerPage === 0 ? 'font-bold mb-3' : ''}"
+                   style="font-size:${i === 0 && state.readerPage === 0 ? state.fontSp + 2 : state.fontSp}px;
+                          line-height:${state.lineSpacing};
+                          margin-bottom:${state.paraSpacing}px;
+                          text-indent:${i === 0 && state.readerPage === 0 ? '0' : '2em'};">
+                  ${p}
+                </p>
+              `).join("")}
+            </div>
+
+            <div class="px-7 py-2.5 flex items-center justify-between text-xs shrink-0" style="color:${paper.ink};opacity:0.8;">
+              <span class="mono-cn font-bold">0${state.readerPage + 3}/18 · ${state.readerPage === 0 ? "16.42%" : "21.88%"}</span>
+              <span class="mono-cn font-bold">09:41 · 86%</span>
+            </div>
+
+            ${showMenu ? `
+              <!-- Pitch-Black Dynamic Island Top Capsule -->
+              <div class="absolute top-3 left-3 right-3 rounded-full px-3.5 py-2 flex items-center justify-between shadow-2xl text-white"
+                   style="background:rgba(9,11,16,0.94);border:1px solid rgba(255,255,255,0.16);">
+                <button ${interactive ? `onclick="setScreen('shelf')"` : ""} class="text-xs font-extrabold px-2 py-1">← 书架</button>
+                <div class="text-center min-w-0 px-2">
+                  <div class="text-xs font-extrabold truncate">${(state.activeBook || SHELF_BOOKS[0]).title}</div>
+                </div>
+                <button ${interactive ? `onclick="state.readerMenuOpen=false;renderAll()"` : ""}
+                        class="mono-cn text-[11px] font-extrabold px-2.5 py-1 rounded-full"
+                        style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">HIDE</button>
+              </div>
+
+              <!-- Pitch-Black Spatial Floating Dock -->
+              <div class="absolute bottom-3 left-3 right-3 rounded-[28px] p-3.5 space-y-2.5 shadow-2xl text-white"
+                   style="background:rgba(9,11,16,0.95);border:1px solid rgba(255,255,255,0.16);">
+                <div class="flex items-center justify-around text-xs font-extrabold">
+                  <button ${interactive ? `onclick="state.readerPage=Math.max(0,state.readerPage-1);renderAll()"` : ""} class="px-2 py-1.5 text-white/75">◀ 上章</button>
+                  <button ${interactive ? `onclick="setScreen('toc')"` : ""}
+                          class="px-4 py-2 rounded-full" style="background:rgba(255,255,255,0.12);">轨道目录</button>
+                  <button ${interactive ? `onclick="setScreen('reader-controls')"` : ""}
+                          class="px-4 py-2 rounded-full font-extrabold"
+                          style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">Aa 视觉实验</button>
+                  <button ${interactive ? `onclick="state.readerPage=(state.readerPage+1)%2;renderAll()"` : ""} class="px-2 py-1.5 text-white/75">下章 ▶</button>
+                </div>
+              </div>
+            ` : ""}
+
+            ${controlsOpen ? `
+              <div class="absolute inset-0 flex flex-col justify-end" style="background:rgba(4,5,10,0.58);"
+                   ${interactive ? `onclick="setScreen('reader')"` : ""}>
+                <div onclick="event.stopPropagation()" class="rounded-t-[32px] p-5 space-y-4 shadow-2xl text-white"
+                     style="background:#0C0E16;border-top:1.5px solid rgba(255,255,255,0.16);">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="mono-cn text-[10px] font-extrabold" style="color:${c.sk.heroAccent};">TYPE LAB // 排版引擎</div>
+                      <div class="text-base font-extrabold">读得舒服一点</div>
+                    </div>
+                    <button ${interactive ? `onclick="resetTypography()"` : ""}
+                            class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold"
+                            style="background:rgba(255,255,255,0.12);color:${c.sk.heroAccent};">RESET 默认</button>
+                  </div>
+
+                  <div class="grid grid-cols-5 gap-1.5">
+                    ${PAPERS.map((p, idx) => {
+                      const active = state.palette === idx;
+                      return `
+                        <button ${interactive ? `onclick="state.palette=${idx};renderAll()"` : ""}
+                                class="py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition"
+                                style="background:${p.bg};color:${p.ink};border:${active ? `2.4px solid ${c.sk.heroAccent}` : '1px solid rgba(255,255,255,0.18)'};">
+                          <span class="text-sm font-extrabold">Aa</span>
+                          <span class="text-[10px] font-extrabold">${p.name}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+
+                  <div class="rounded-2xl p-3.5 space-y-3" style="background:rgba(255,255,255,0.06);">
+                    <div class="flex items-center justify-between">
+                      <span class="mono-cn text-xs font-extrabold">FONT SIZE</span>
+                      <div class="flex items-center gap-2">
+                        <button ${interactive ? `onclick="state.fontSp=Math.max(16,state.fontSp-1);renderAll()"` : ""}
+                                class="px-3.5 py-1 rounded-xl text-xs font-extrabold" style="background:rgba(255,255,255,0.12);">A−</button>
+                        <span class="mono-cn text-xs font-extrabold px-2" style="color:${c.sk.heroAccent};">${state.fontSp}sp</span>
+                        <button ${interactive ? `onclick="state.fontSp=Math.min(28,state.fontSp+1);renderAll()"` : ""}
+                                class="px-3.5 py-1 rounded-xl text-xs font-extrabold" style="background:rgba(255,255,255,0.12);">A+</button>
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex justify-between mono-cn text-xs font-bold">
+                        <span>LINE HEIGHT</span>
+                        <span style="color:${c.sk.heroAccent};">${state.lineSpacing.toFixed(2)}x</span>
+                      </div>
+                      <input type="range" min="1.2" max="2.0" step="0.05" value="${state.lineSpacing}"
+                             ${interactive ? `oninput="state.lineSpacing=parseFloat(this.value);renderAll()"` : ""}
+                             class="w-full" style="accent-color:${c.sk.heroAccent};" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      if (screenId === "settings") {
+        const tiles = [
+          { title: "BookHub", sub: "CONNECTED", action: "bookhub-login", bg: "linear-gradient(135deg,#0038FF,#3A0CA3)", badge: "HTTPS" },
+          { title: "古登堡 443", sub: "离线快照库", action: "find", bg: "linear-gradient(135deg,#00B87C,#064E3B)", badge: "BUILT-IN" },
+          { title: "OPDS 订阅", sub: "01 ACTIVE", action: "source-dialogs-opds", bg: "linear-gradient(135deg,#FF3B1D,#9A031E)", badge: "ATOM" },
+          { title: "Legado 规则", sub: "02 RULES", action: "source-dialogs-legado", bg: "linear-gradient(135deg,#9D4EDD,#480CA8)", badge: "JSON" }
+        ];
+        return `
+          <div class="flex-1 flex flex-col h-full overflow-hidden" style="background:${c.canvasGrad};color:${c.ink};">
+            ${renderStatusBar(c)}
+            <div class="flex-1 overflow-y-auto phone-scroll px-4 pt-1.5 pb-4 space-y-3.5">
+              <div>
+                <span class="mono-cn px-2.5 py-0.5 rounded-full text-[10px] font-extrabold"
+                      style="background:${c.pop};color:${c.popFg};">SYSTEM MATRIX</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <h2 class="text-[34px] font-extrabold tracking-tight leading-none">中控</h2>
+                  <span class="mono-cn text-xs font-extrabold opacity-40">CONTROL</span>
+                </div>
+              </div>
+
+              <!-- 2x2 Bold Colorful Bento Source Matrix -->
+              <div class="grid grid-cols-2 gap-2.5">
+                ${tiles.map(t => `
+                  <div ${interactive ? `onclick="openSettingsEntry('${t.action}')"` : ""}
+                       class="rounded-[24px] p-3.5 text-white flex flex-col justify-between h-[104px] cursor-pointer shadow-lg relative overflow-hidden"
+                       style="background:${t.bg};">
+                    <div class="flex items-center justify-between">
+                      <span class="mono-cn text-[9px] font-extrabold px-2 py-0.5 rounded-full"
+                            style="background:rgba(0,0,0,0.32);">${t.badge}</span>
+                      <span class="text-sm font-extrabold">↗</span>
+                    </div>
+                    <div>
+                      <div class="text-sm font-extrabold leading-tight">${t.title}</div>
+                      <div class="mono-cn text-[10px] font-bold text-white/75 mt-0.5">${t.sub}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <!-- Cyber Storage Segmented Gauge Bento -->
+              <div class="rounded-[26px] p-4 space-y-3 dot-matrix text-white shadow-xl"
+                   style="background:#0B0D14;border:1.2px solid rgba(255,255,255,0.14);">
+                <div class="flex items-baseline justify-between">
+                  <span class="mono-cn text-[11px] font-extrabold text-white/65">LOCAL VAULT // 离线总占用</span>
+                  <span class="mono-cn text-2xl font-extrabold" style="color:${c.sk.heroAccent};">67.8 MB</span>
+                </div>
+                ${renderEqualizerBars(72, c.sk.heroAccent)}
+                <div class="flex justify-between mono-cn text-[10px] text-white/70 font-bold">
+                  <span>CACHE: 48.6 MB</span>
+                  <span>IMPORT: 19.2 MB</span>
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <button class="flex-1 py-2 rounded-xl text-xs font-extrabold"
+                          style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">↻ 刷新统计</button>
+                  <button class="flex-1 py-2 rounded-xl text-xs font-extrabold"
+                          style="background:rgba(255,255,255,0.10);color:#FFFFFF;">清理残留副本</button>
+                </div>
+              </div>
+
+              <!-- Toggles Pod -->
+              <div class="rounded-[24px] p-4 space-y-3" style="background:${c.card};border:1.2px solid ${c.border};">
+                <div ${interactive ? `onclick="state.autoDownload=!state.autoDownload;renderAll()"` : ""}
+                     class="flex items-center justify-between cursor-pointer">
+                  <div>
+                    <div class="text-xs font-extrabold">加书后自动离线缓存</div>
+                    <div class="mono-cn text-[10px] font-bold" style="color:${c.muted};">AUTO QUEUE NEW BOOKS</div>
+                  </div>
+                  <span class="w-11 h-6 rounded-full p-0.5 flex items-center"
+                        style="background:${state.autoDownload ? c.pop : c.cardSubtle};justify-content:${state.autoDownload ? 'flex-end' : 'flex-start'};">
+                    <span class="w-5 h-5 rounded-full shadow" style="background:${state.autoDownload ? c.popFg : '#888'};"></span>
+                  </span>
+                </div>
+                <div style="height:1px;background:${c.border};"></div>
+                <div ${interactive ? `onclick="state.glassEffect=!state.glassEffect;renderAll()"` : ""}
+                     class="flex items-center justify-between cursor-pointer">
+                  <div>
+                    <div class="text-xs font-extrabold">AGSL 液态棱镜折射</div>
+                    <div class="mono-cn text-[10px] font-bold" style="color:${c.muted};">BUILD 1.2.0-DEV · API 33+</div>
+                  </div>
+                  <span class="w-11 h-6 rounded-full p-0.5 flex items-center"
+                        style="background:${state.glassEffect ? c.pop : c.cardSubtle};justify-content:${state.glassEffect ? 'flex-end' : 'flex-start'};">
+                    <span class="w-5 h-5 rounded-full shadow" style="background:${state.glassEffect ? c.popFg : '#888'};"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            ${renderPrismDock(c, "settings", interactive)}
+          </div>
+        `;
+      }
+
+      if (screenId === "bookhub-login") {
+        return `
+          <div class="flex-1 flex flex-col h-full overflow-hidden" style="background:${c.canvasGrad};color:${c.ink};">
+            ${renderStatusBar(c)}
+            <div class="px-4 pt-2 pb-2.5 flex items-center justify-between">
+              <div>
+                <span class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">ZERO-TRUST AUTH</span>
+                <h2 class="text-xl font-extrabold">${state.editingOrigin ? "核验 HTTPS Origin" : "BookHub 安全连接舱"}</h2>
+              </div>
+              <button ${interactive ? `onclick="setScreen('settings')"` : ""}
+                      class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold"
+                      style="background:${c.card};border:1.2px solid ${c.border};">关闭</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto phone-scroll px-4 pb-4 space-y-3">
+              <div class="rounded-[24px] p-4 dot-matrix text-white space-y-2.5"
+                   style="background:#0B0D14;border:1.4px solid ${c.sk.heroAccent};">
+                <div class="flex items-center justify-between">
+                  <span class="mono-cn text-[10px] font-extrabold" style="color:${c.sk.heroAccent};">● ENDPOINT VERIFIED</span>
+                  <span class="mono-cn text-[10px] px-2 py-0.5 rounded bg-white/10">KEYSTORE AES</span>
+                </div>
+                <div class="mono-cn text-xs font-bold">${state.editingOrigin ? "https://library.example.org" : "TARGET HIDDEN · 目标已加密隐藏"}</div>
+                <button ${interactive ? `onclick="state.editingOrigin=!state.editingOrigin;renderAll()"` : ""}
+                        class="px-3 py-1.5 rounded-xl text-xs font-extrabold"
+                        style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">
+                  ${state.editingOrigin ? "✓ 锁定此 HTTPS 目标" : "✎ 编辑 / 核验服务地址"}
+                </button>
+              </div>
+
+              <div class="rounded-[24px] p-4 space-y-3" style="background:${c.card};border:1.2px solid ${c.border};">
+                <div class="rounded-2xl px-3.5 py-2.5" style="background:${c.cardSubtle};">
+                  <div class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">ACCOUNT ID</div>
+                  <div class="mono-cn text-sm font-extrabold mt-0.5">reader_lin</div>
+                </div>
+                <div class="rounded-2xl px-3.5 py-2.5" style="background:${c.cardSubtle};">
+                  <div class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">PASSPHRASE (NEVER STORED)</div>
+                  <div class="text-sm font-extrabold mt-0.5">••••••••••••</div>
+                </div>
+                <div class="flex items-start gap-2.5 text-xs font-bold">
+                  <span class="w-4 h-4 mt-0.5 rounded flex items-center justify-center text-[10px] shrink-0"
+                        style="background:${c.pop};color:${c.popFg};">✓</span>
+                  <span>我已核对目标归属，仅向此精确 HTTPS Origin 发送凭据。</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 shrink-0">
+              <button ${interactive ? `onclick="setScreen('settings')"` : ""}
+                      class="w-full py-3.5 rounded-[20px] text-sm font-extrabold shadow-xl"
+                      style="background:${c.pop};color:${c.popFg};">CONNECT 建立加密会话 ↗</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 12: Terminal Pod for Legado & OPDS
+      const isOpds = state.sourceDialogTab === "opds";
+      return `
+        <div class="flex-1 flex flex-col h-full overflow-hidden" style="background:${c.canvasGrad};color:${c.ink};">
+          ${renderStatusBar(c)}
+          <div class="px-4 pt-2 pb-2 flex items-center justify-between">
+            <div>
+              <span class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">SOURCE EXPANSION</span>
+              <h2 class="text-xl font-extrabold">${isOpds ? "OPDS 1 订阅舱" : "Legado 极客规则舱"}</h2>
+            </div>
+            <button ${interactive ? `onclick="setScreen('settings')"` : ""}
+                    class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold"
+                    style="background:${c.card};border:1.2px solid ${c.border};">关闭</button>
+          </div>
+
+          <div class="px-4 pt-1 flex gap-2">
+            <button ${interactive ? `onclick="state.sourceDialogTab='legado';renderAll()"` : ""}
+                    class="mono-cn flex-1 py-2 rounded-2xl text-xs font-extrabold"
+                    style="background:${!isOpds ? c.pop : c.card};color:${!isOpds ? c.popFg : c.muted};border:1.2px solid ${c.border};">{ } LEGADO JSON</button>
+            <button ${interactive ? `onclick="state.sourceDialogTab='opds';renderAll()"` : ""}
+                    class="mono-cn flex-1 py-2 rounded-2xl text-xs font-extrabold"
+                    style="background:${isOpds ? c.pop : c.card};color:${isOpds ? c.popFg : c.muted};border:1.2px solid ${c.border};">◉ OPDS ATOM</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-3">
+            ${isOpds ? `
+              <div class="rounded-[24px] p-4 space-y-3" style="background:${c.card};border:1.2px solid ${c.border};">
+                <div class="rounded-2xl px-3.5 py-2.5" style="background:${c.cardSubtle};">
+                  <div class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">FEED TITLE</div>
+                  <div class="text-sm font-extrabold mt-0.5">${state.opdsName}</div>
+                </div>
+                <div class="rounded-2xl px-3.5 py-2.5" style="background:${c.cardSubtle};">
+                  <div class="mono-cn text-[10px] font-extrabold" style="color:${c.muted};">HTTPS CATALOG URL</div>
+                  <div class="mono-cn text-xs font-bold break-all mt-0.5">${state.opdsUrl}</div>
+                </div>
+                <button class="mono-cn px-3.5 py-2 rounded-xl text-xs font-extrabold"
+                        style="background:${c.pop};color:${c.popFg};">⚡ 注入官方核实示例源</button>
+              </div>
+            ` : `
+              <div class="rounded-[24px] p-4 space-y-2.5 dot-matrix text-white shadow-xl"
+                   style="background:#090B12;border:1.2px solid rgba(255,255,255,0.16);">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background:#FF5F56;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full" style="background:#FFBD2E;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full" style="background:#27C93F;"></span>
+                    <span class="mono-cn text-[10px] text-white/60 ml-1">rules.json</span>
+                  </div>
+                  <button class="mono-cn px-2.5 py-1 rounded-lg text-[10px] font-extrabold"
+                          style="background:${c.sk.heroAccent};color:${c.sk.heroAccentFg};">LOAD FILE</button>
+                </div>
+                <div class="mono-cn text-xs leading-relaxed pt-1" style="color:${c.sk.heroAccent};">
+{<br/>
+&nbsp;&nbsp;"bookSourceName": "清风公版书院",<br/>
+&nbsp;&nbsp;"bookSourceUrl": "https://books.org",<br/>
+&nbsp;&nbsp;"ruleSearch": { "bookList": ".card" }<br/>
+}</div>
+              </div>
+
+              <div class="rounded-[20px] p-3.5 space-y-1"
+                   style="background:rgba(255,46,108,0.14);border:1.2px solid rgba(255,46,108,0.35);">
+                <div class="mono-cn text-[11px] font-extrabold" style="color:${c.coral};">SECURITY AUDIT // 导入完成 1 · 拦截 1</div>
+                <div class="text-xs font-bold">✕ 旧版脚本源 · 自动拦截受禁 @js 动态执行字段</div>
+              </div>
+            `}
+          </div>
+
+          <div class="p-4 shrink-0">
+            <button ${interactive ? `onclick="setScreen('find')"` : ""}
+                    class="w-full py-3.5 rounded-[20px] text-sm font-extrabold shadow-xl"
+                    style="background:${c.pop};color:${c.popFg};">${isOpds ? "挂载 OPDS 订阅源 ↗" : "编译并挂载声明式规则 ↗"}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSkin(id) { state.skin = id; renderAll(); }
+    function setScreen(id) { state.screen = id; if (id === "reader") state.readerMenuOpen = true; renderAll(); }
+    function setViewMode(mode) { state.viewMode = mode; renderAll(); }
+    function toggleAppTheme() { state.dark = !state.dark; state.palette = state.dark ? 3 : 1; renderAll(); }
+    function toggleSelectBook(id) { if (state.selectedIds.has(id)) state.selectedIds.delete(id); else state.selectedIds.add(id); renderAll(); }
+    function toggleSelectAll() { if (state.selectedIds.size === SHELF_BOOKS.length) state.selectedIds.clear(); else SHELF_BOOKS.forEach(b => state.selectedIds.add(b.id)); renderAll(); }
+    function openReader(idx) { state.activeBook = SHELF_BOOKS[idx]; state.readerMenuOpen = false; state.screen = "reader"; renderAll(); }
+    function openBookActions(idx) { state.activeBook = SHELF_BOOKS[idx]; state.screen = "book-actions"; renderAll(); }
+    function openDetail() { state.screen = "detail"; renderAll(); }
+    function openSettingsEntry(action) {
+      if (action === "find") setScreen("find");
+      else if (action === "bookhub-login") setScreen("bookhub-login");
+      else if (action === "source-dialogs-opds") { state.sourceDialogTab = "opds"; setScreen("source-dialogs"); }
+      else { state.sourceDialogTab = "legado"; setScreen("source-dialogs"); }
+    }
+    function handleReaderTap(event, el) {
+      const rect = el.getBoundingClientRect();
+      const ratio = (event.clientX - rect.left) / rect.width;
+      if (!state.readerMenuOpen && ratio < 0.28) state.readerPage = Math.max(0, state.readerPage - 1);
+      else if (!state.readerMenuOpen && ratio > 0.72) state.readerPage = (state.readerPage + 1) % READER_PAGES.length;
+      else state.readerMenuOpen = !state.readerMenuOpen;
+      renderAll();
+    }
+    function resetTypography() { state.fontSp = 19; state.lineSpacing = 1.6; state.marginH = 22; renderAll(); }
+
+    function renderAll() {
+      const c = tokens();
+
+      const pillEl = document.getElementById("hero-brand-pill");
+      pillEl.style.background = c.sk.heroAccent;
+      pillEl.style.color = c.sk.heroAccentFg;
+
+      // Skin Switcher
+      document.getElementById("skin-switcher").innerHTML = Object.values(SKINS).map(sk => {
+        const active = state.skin === sk.id;
+        return `<button onclick="setSkin('${sk.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition"
+                  style="background:${active ? sk.heroAccent : 'transparent'};color:${active ? sk.heroAccentFg : 'var(--muted-foreground)'};">${sk.name}</button>`;
+      }).join("");
+
+      const btnInter = document.getElementById("btn-mode-interactive");
+      const btnGal = document.getElementById("btn-mode-gallery");
+      btnInter.textContent = "交互真机";
+      btnGal.textContent = "12 屏海报墙";
+      if (state.viewMode === "interactive") {
+        btnInter.style.background = "var(--foreground)";
+        btnInter.style.color = "var(--background)";
+        btnGal.style.background = "transparent";
+        btnGal.style.color = "var(--muted-foreground)";
+        document.getElementById("interactive-container").classList.remove("hidden");
+        document.getElementById("gallery-container").classList.add("hidden");
+      } else {
+        btnGal.style.background = "var(--foreground)";
+        btnGal.style.color = "var(--background)";
+        btnInter.style.background = "transparent";
+        btnInter.style.color = "var(--muted-foreground)";
+        document.getElementById("interactive-container").classList.add("hidden");
+        document.getElementById("gallery-container").classList.remove("hidden");
+      }
+
+      document.getElementById("theme-dot").style.background = c.sk.heroAccent;
+      document.getElementById("theme-label").textContent = state.dark ? "曜石暗黑（切高街白）" : "高街画报白（切暗黑）";
+
+      const idx = SCREENS.findIndex(s => s.id === state.screen);
+      const currentSpec = SCREENS[idx >= 0 ? idx : 0];
+      document.getElementById("active-screen-badge").textContent = `${String((idx >= 0 ? idx : 0) + 1).padStart(2, "0")} / ${SCREENS.length}`;
+      document.getElementById("spec-title").textContent = currentSpec.title;
+      document.getElementById("spec-desc").textContent = currentSpec.desc;
+      document.getElementById("spec-tags").innerHTML = currentSpec.tags.map(t =>
+        `<span class="mono-cn px-2.5 py-0.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--background)]">${t}</span>`
+      ).join("");
+
+      document.getElementById("screen-nav-grid").innerHTML = SCREENS.map(s => {
+        const active = s.id === state.screen;
+        return `
+          <button onclick="setScreen('${s.id}')"
+                  class="text-left px-3 py-2 rounded-2xl text-xs font-extrabold border transition truncate"
+                  style="background:${active ? c.sk.heroAccent : 'var(--background)'};color:${active ? c.sk.heroAccentFg : 'var(--foreground)'};border-color:${active ? 'transparent' : 'var(--border)'};">
+            ${s.label}
+          </button>
+        `;
+      }).join("");
+
+      if (state.viewMode === "interactive") {
+        document.getElementById("phone-viewport").innerHTML = renderScreenHTML(state.screen, c, true);
+      } else {
+        document.getElementById("gallery-grid").innerHTML = SCREENS.map(s => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 flex flex-col items-center space-y-3 shadow-sm">
+            <div class="w-full flex items-center justify-between px-1">
+              <span class="font-extrabold text-sm">${s.label}</span>
+              <button onclick="state.viewMode='interactive';setScreen('${s.id}')"
+                      class="mono-cn text-xs font-extrabold underline text-[var(--muted-foreground)] hover:text-[var(--foreground)]">LIVE ↗</button>
+            </div>
+            <div class="w-full max-w-[354px] h-[700px] rounded-[36px] overflow-hidden border-2 shadow-2xl flex flex-col"
+                 style="border-color:${c.border};">
+              ${renderScreenHTML(s.id, c, false)}
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed w-full px-1">${s.desc}</p>
+          </div>
+        `).join("");
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+
