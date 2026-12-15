@@ -155,6 +155,27 @@ class LocalBookImportUiTest {
         assertEquals(providerReads, opened.get())
     }
 
+    @Test fun optionalAccentHighlightsExistingResumeRowOnlyOutsideShelfManagement() {
+        compose.activity.getSharedPreferences("visual-effects-v1", 0).edit().putString("home-accent", "prism").commit()
+        prepare()
+        select("import-test.epub", 1)
+        val book = vm.ui.value.shelfBooks.single()
+        compose.onNodeWithTag("shelf-resume-emphasis").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-book-${book.id}").performClick()
+        await { vm.ui.value.chapter?.text?.contains("ALPHA") == true }
+        compose.runOnIdle { vm.boundary(1) }
+        await { vm.ui.value.chapter?.text?.contains("BRAVO") == true }
+        compose.runOnIdle { vm.position(2); vm.backToShelf() }
+        val saved = vm.positionOf(book)!!
+        compose.onNodeWithTag("shelf-resume-emphasis", useUnmergedTree = true).assertTextEquals("从上次位置继续阅读")
+        compose.onAllNodesWithTag("shelf-book-${book.id}").assertCountEquals(1)
+        compose.onNodeWithTag("shelf-manage").performClick()
+        compose.onNodeWithTag("shelf-resume-emphasis", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("shelf-manage-exit").performClick()
+        compose.onNodeWithTag("shelf-book-${book.id}").performClick()
+        await { vm.ui.value.chapter?.id == saved.chapterId && vm.ui.value.offset == saved.offset }
+    }
+
     @Test fun authoredDirectoryJumpsWithinOneSpineAndKeepsOfflinePosition() =
         exerciseAuthoredDirectory("author-nav.epub")
 

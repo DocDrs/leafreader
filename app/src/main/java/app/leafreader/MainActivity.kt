@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
@@ -304,10 +306,19 @@ private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, l
             }
         }
         items(state.shelfBooks,key={it.key}) { book ->
+            val hasPosition = vm.positionOf(book) != null
+            val focusTint = LocalHomeAccent.current.color(glassColors().dark)?.takeIf {
+                !managing && hasPosition && state.shelfBooks.firstOrNull()?.key == book.key
+            }
+            val treatment = if (focusTint == null) Modifier else Modifier
+                .clip(RoundedCornerShape(14.dp))
+                .background(Brush.horizontalGradient(listOf(focusTint.copy(alpha = .15f), focusTint.copy(alpha = .04f))))
+                .border(1.dp, focusTint.copy(alpha = .24f), RoundedCornerShape(14.dp))
             val touch=if(managing)Modifier.toggleable(value=book.key in selected,role=Role.Checkbox,onValueChange={toggle(book.key)})
                 else Modifier.combinedClickable(role=Role.Button,onClickLabel="阅读或继续阅读",onClick={read(book)},onLongClickLabel="书籍操作",onLongClick={actions(book)})
-            CompactBookRow(book,state,vm,Modifier.then(touch).testTag("shelf-book-${book.id}").semantics { this[SavedBookIdentity]=book.key },
-                if(vm.positionOf(book)!=null)"从上次位置继续阅读" else book.description.ifBlank{"尚未开始阅读"}) {
+            CompactBookRow(book,state,vm,treatment.then(touch).testTag("shelf-book-${book.id}").semantics { this[SavedBookIdentity]=book.key },
+                if(hasPosition)"从上次位置继续阅读" else book.description.ifBlank{"尚未开始阅读"},
+                focusTint = focusTint) {
                 if(managing)Checkbox(checked=book.key in selected,onCheckedChange=null)
             }
             HorizontalDivider(color=HomeLine,thickness=.5.dp,modifier=Modifier.glassPart())
@@ -327,14 +338,15 @@ private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, l
 /** Shelf and search use the same cover dimensions, typography, gaps and summary. */
 @Composable
 private fun CompactBookRow(book:Book,state:ReaderState,vm:ReaderViewModel,modifier:Modifier,summary:String,displayTitle:String=book.title,
-    trailing:@Composable RowScope.()->Unit={}) {
-    Row(modifier.fillMaxWidth().padding(vertical=7.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+    focusTint:Color?=null,trailing:@Composable RowScope.()->Unit={}) {
+    Row(modifier.fillMaxWidth().padding(horizontal=if(focusTint!=null)8.dp else 0.dp,vertical=7.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
         val cover by produceState<android.graphics.Bitmap?>(null,book.key,vm,state.connectionRevision,state.shelfRevision,state.downloadRevision){value=null;value=vm.shelfCover(book)}
         ShelfCover(book,cover,displayTitle)
         Column(Modifier.weight(1f)) {
             DisplayText(displayTitle,fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.testTag("book-title-${book.id}"))
             DisplayText(book.author.ifBlank{"作者未提供"},color=HomeMuted,fontSize=12.sp,lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
-            DisplayText(summary.replace(Regex("\\s+")," ").trim(),color=HomeMuted.copy(alpha=.85f),fontSize=11.sp,lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
+            DisplayText(summary.replace(Regex("\\s+")," ").trim(),color=focusTint ?: HomeMuted.copy(alpha=.85f),fontSize=11.sp,lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
+                modifier=Modifier.padding(top=3.dp).then(if(focusTint!=null)Modifier.testTag("shelf-resume-emphasis")else Modifier))
         }
         trailing()
     }
@@ -409,6 +421,7 @@ private fun HomeSettings(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,
 @Composable
 private fun HomeAccentPreference(selected: HomeAccent, select: (HomeAccent) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
+    val palette = glassColors()
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         DisplayText("界面配色", modifier = Modifier.weight(1f))
         Box {
@@ -419,6 +432,11 @@ private fun HomeAccentPreference(selected: HomeAccent, select: (HomeAccent) -> U
                 HomeAccent.entries.forEach { accent ->
                     DropdownMenuItem(
                         text = { DisplayText(accent.label) },
+                        leadingIcon = {
+                            Box(Modifier.size(16.dp).clip(RoundedCornerShape(5.dp))
+                                .background(accent.color(palette.dark) ?: palette.accent))
+                        },
+                        trailingIcon = if (accent == selected) ({ DisplayText("✓", color = HomeInk) }) else null,
                         onClick = { expanded = false; select(accent) },
                         modifier = Modifier.testTag("home-accent-${accent.id}")
                     )
@@ -580,13 +598,16 @@ private fun BookActionRow(label:String,icon:Int?,modifier:Modifier=Modifier,
 private fun FindBooks(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,listState:LazyListState,search:String,searchChange:(String)->Unit,
     detail:(Book)->Unit,read:(Book)->Unit,directory:(Book)->Unit,add:(Book)->Unit,bottomSpace:androidx.compose.ui.unit.Dp=0.dp) {
     val keyboard=LocalSoftwareKeyboardController.current
+    val tint = LocalHomeAccent.current.color(glassColors().dark)
     val submit={if(search.isNotBlank()){keyboard?.hide();vm.search(search)}}
     LazyColumn(modifier.fillMaxSize().padding(horizontal=20.dp).testTag("find-list").semantics{this[GlassMotionObservation]=glassMotionSample("find",listState)},state=listState,contentPadding=PaddingValues(bottom=bottomSpace)) {
         item{DisplayText("找书",fontSize=26.sp,lineHeight=32.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp,bottom=20.dp))}
         if(vm.publicSources().isNotEmpty())item{
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(bottom=12.dp)) {
-                FilterChip(selected=state.catalogId=="bookhub",onClick={vm.selectCatalog("bookhub")},label={DisplayText("BookHub")},modifier=Modifier.testTag("source-bookhub"))
-                for(provider in vm.publicSources())FilterChip(selected=state.catalogId==provider.id,onClick={vm.selectCatalog(provider.id)},label={DisplayText(provider.label)},modifier=Modifier.testTag(if(provider.id==GutenbergSource.SOURCE)"source-gutenberg"else"source-${provider.id}"))
+                val colors = if (tint == null) FilterChipDefaults.filterChipColors() else FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = tint.copy(alpha = .16f), selectedLabelColor = HomeInk)
+                FilterChip(selected=state.catalogId=="bookhub",onClick={vm.selectCatalog("bookhub")},label={DisplayText("BookHub")},colors=colors,modifier=Modifier.testTag("source-bookhub"))
+                for(provider in vm.publicSources())FilterChip(selected=state.catalogId==provider.id,onClick={vm.selectCatalog(provider.id)},label={DisplayText(provider.label)},colors=colors,modifier=Modifier.testTag(if(provider.id==GutenbergSource.SOURCE)"source-gutenberg"else"source-${provider.id}"))
             }
         }
         if(!state.remote && !state.publicCatalog)item{
@@ -597,6 +618,7 @@ private fun FindBooks(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,lis
             DisplayText(if(state.catalogId==GutenbergSource.SOURCE)"中文公版书"else if(state.publicCatalog)state.catalogLabel else"在我的服务中找书",fontSize=12.sp,color=HomeMuted,modifier=Modifier.padding(bottom=8.dp))
             OutlinedTextField(value=search,onValueChange=searchChange,singleLine=true,modifier=Modifier.fillMaxWidth().testTag("find-search-input").semantics{contentDescription="书名或作者"},
                 placeholder={DisplayText("输入书名或作者",fontSize=14.sp)},shape=RoundedCornerShape(18.dp),
+                colors=if(tint==null) OutlinedTextFieldDefaults.colors() else OutlinedTextFieldDefaults.colors(focusedBorderColor=tint,cursorColor=tint),
                 keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={submit()}),
                 trailingIcon={Row {
                     if(search.isNotEmpty())IconButton(onClick={searchChange("")},modifier=Modifier.testTag("find-search-clear").semantics{contentDescription="清空搜索"}){DisplayText("×",fontSize=23.sp)}
