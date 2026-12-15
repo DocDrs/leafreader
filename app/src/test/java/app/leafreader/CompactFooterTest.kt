@@ -43,6 +43,27 @@ class CompactFooterTest {
         assertTrue(v.pageCount>=2);assertTrue(v.footerPlacement!!.leftText.endsWith(" · 100.00%"));assertEquals("tail",v.currentGraphicId)
         v.updateProgressContext(0,0,false,null);draw(v);assertTrue(v.footerPlacement!!.leftText.endsWith(" · —"))
     }
+    @Test fun pdfFooterAndAccessibilityUseDocumentPageRatherThanSingleVisualPage() {
+        val pic = Bitmap.createBitmap(160, 640, Bitmap.Config.ARGB_8888)
+        val v = NativeReaderView(app)
+        v.layout(0, 0, 540, 1140)
+        v.bind("\uFFFC", "测试 PDF", 0, 1, ReaderSettings(),
+            images = listOf(ChapterGraphic("two", 0, pic, "TWO")), imageId = "two", onlyImages = true, pdfPage = true)
+        v.updateProgressContext(1, 3, true, listOf(1, 1, 1))
+        draw(v)
+        assertEquals(1, v.pageCount)
+        assertEquals("2/3 · 66.67%", v.footerPlacement!!.leftText)
+        val info = AccessibilityNodeInfo.obtain()
+        v.onInitializeAccessibilityNodeInfo(info)
+        val description = info.contentDescription.toString()
+        assertTrue(description, description.contains("第 2 页，共 3 页"))
+        assertFalse(description, description.contains("第 1 页，共 1 页"))
+        assertFalse(description, description.contains("本章"))
+        assertTrue(description, description.contains("TWO"))
+        info.recycle()
+        pic.recycle()
+    }
+
     @Test @Config(qualifiers="w320dp-h480dp-hdpi") fun narrowReaderActuallyDrawsTwoDecimalsWithoutApproximationAndKeepsUnknown() {
         val density=app.resources.displayMetrics.density
         val v=NativeReaderView(app);v.layout(0,0,(320*density).toInt(),(480*density).toInt());v.bind(chapter.text,"自寫文字",0,1,ReaderSettings(fontSp=30f,horizontalMarginDp=48f))

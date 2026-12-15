@@ -9,6 +9,10 @@ data class Book(val id: String, val title: String, val author: String, val descr
 }
 data class BookPage(val items: List<Book>, val nextCursor: String? = null, val hasMore: Boolean = false,val membershipSafe:Boolean=true,val sections:List<CatalogSection> = emptyList(),val catalogNote:String?=null)
 data class ChapterRef(val id: String, val title: String)
+/** A visible directory stop can target a character within a stable reading chapter. */
+internal data class DirectoryEntry(val chapterId: String, val title: String, val offset: Int? = null) {
+    val key: String get() = if (offset == null) chapterId else "$chapterId@$offset"
+}
 data class InitialReading(val chapter: Chapter, val notice: String? = null)
 data class ChapterGraphic(val id: String, val offset: Int, val bitmap: android.graphics.Bitmap, val description: String = "书中图片")
 data class Chapter(val id: String, val title: String, val paragraphs: List<String>, val headingOnly: Boolean = false,

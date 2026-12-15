@@ -21,7 +21,7 @@ import app.leafreader.covers.BookCoverRepository
 import java.io.File
 import app.leafreader.sync.ShelfSyncRuntime
 
-data class OfflineManagementSnapshot(val books:List<Book> = emptyList(),val bytesByBook:Map<String,Long> = emptyMap(),val totalBytes:Long=0,val otherBytes:Long=0,val available:Boolean=false)
+data class OfflineManagementSnapshot(val books:List<Book> = emptyList(),val bytesByBook:Map<String,Long> = emptyMap(),val totalBytes:Long=0,val otherBytes:Long=0,val available:Boolean=false,val importedBytes:Long=0)
 object OfflineRetention {
     const val NOTE="已有的本机离线副本仍保留。用原账号重新登录后，完整且版本匹配的副本无需重下；完整性以本机核验为准。"
 }
@@ -32,6 +32,7 @@ data class ReaderState(
     val chapters: List<ChapterRef> = emptyList(), val chapter: Chapter? = null,
     val offset: Int = 0, val revision: Int = 0, val settings: ReaderSettings = ReaderSettings(),
     val findError:String?=null,val loading: Boolean = false, val error: String? = null, val notice: String? = null,
+    val localImportBusy:Boolean=false, val localImportFeedback:String?=null,
     val shelfRevision: Int = 0, val query: String = "", val nextCursor: String? = null, val hasMore: Boolean = false,
     val catalogImportErrors:List<LegadoRejectedSource> = emptyList(),val catalogImportedCount:Int=0, val catalogNote:String?=null,val catalogSections:List<CatalogSection> = emptyList(),val catalogCanBack:Boolean=false,val addingCatalog:Boolean=false,val catalogAddError:String?=null,
     val catalogId:String="bookhub", val catalogLabel:String="BookHub", val publicCatalog:Boolean=false, val catalogBrowsing:Boolean=false,
@@ -52,6 +53,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     private val sessionVault: SessionVault = EncryptedSessionVault(application), private val offlineRuntime:OfflineDownloads?=null,
     independentSources:List<BookSource> = emptyList(), private val linkBookHubShelf:Boolean=true, private val automaticShelfSync:ShelfSyncRuntime?=null, private val opdsFactory:(OpdsSubscription)->OpdsSource={OpdsSource(application,it)}, private val legadoFactory:(LegadoDefinition)->LegadoSource={LegadoSource(application,it)}, private val automaticSourceDownloads:AutomaticSourceDownloads?=null, private val clock: () -> Long = { System.currentTimeMillis() }) : AndroidViewModel(application) {
     private val localSource = source
+    private val importedBooks = ImportedBooksSource(application)
     private val globalDownloadPrefs=GlobalDownloadPreferences(application)
     private val autoSources=automaticSourceDownloads?:AutomaticSourceDownloads.get(application)
     private val subscriptions=OpdsSubscriptions(application)
@@ -70,7 +72,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     private val publicDownloads=java.util.concurrent.ConcurrentHashMap<String,Job>()
     private val publicDownloadTokens=java.util.concurrent.ConcurrentHashMap<String,Any>()
     private val publicLabels=java.util.concurrent.ConcurrentHashMap<String,String>()
-    private val shelfIndex=LocalShelfIndex(application).apply{remember(localSource.id);independent.keys.forEach(::remember)}
+    private val shelfIndex=LocalShelfIndex(application).apply{remember(localSource.id);remember(importedBooks.id);independent.keys.forEach(::remember)}
     private var activeReadingSource:BookSource?=null
     private val localStore = ReadingStore(application, localSource.id)
     var store = localStore; private set
@@ -180,7 +182,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         }
         if(automaticShelfSync==null)offlineRuntime?.activate(next)
         serverPrefs.edit().putString("origin", next.origin.value).apply()
-        state.value = ReaderState(catalogId=selectedCatalog,catalogLabel=catalogName(selectedCatalog),publicCatalog=selectedCatalog!="bookhub",settings = state.value.settings, clearingBooks=state.value.clearingBooks,membershipBusy=state.value.membershipBusy, remote = true, sourceLabel = "BookHub · 已连接",shelfChoicePending=linkBookHubShelf && store.shelfChoicePending(),
+        state.value = ReaderState(catalogId=selectedCatalog,catalogLabel=catalogName(selectedCatalog),publicCatalog=selectedCatalog!="bookhub",settings = state.value.settings, clearingBooks=state.value.clearingBooks,membershipBusy=state.value.membershipBusy, localImportBusy=state.value.localImportBusy,localImportFeedback=state.value.localImportFeedback, remote = true, sourceLabel = "BookHub · 已连接",shelfChoicePending=linkBookHubShelf && store.shelfChoicePending(),
             topTab = tab, shelfBooks = combinedShelf(),localShelfWarning=shelfIndex.warning, connectionRevision = state.value.connectionRevision + 1,automaticWifi=globalDownloadPrefs.enabled(),automaticWifiOnly=globalDownloadPrefs.wifiOnly(),offline=offlineRuntime?.connection?.online==false)
         if (persist) next.snapshot()?.let { next.onSessionChanged?.invoke(it) }
         if(persist && automaticShelfSync!=null) {
@@ -197,6 +199,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     private fun tagged(book: Book, sourceId: String = source.id) = book.copy(sourceId = book.sourceId.ifBlank { sourceId })
     private fun storeFor(book: Book): ReadingStore = if (book.sourceId == localSource.id) localStore else if (book.sourceId.isBlank() || book.sourceId == source.id) store else ReadingStore(getApplication(), book.sourceId)
     private fun sourceFor(book: Book): BookSource {
+        if (isImportedBook(book)) return importedBooks
         independent[book.sourceId]?.let{return it}
         if (book.sourceId == localSource.id) return localSource
         if ((book.sourceId.isBlank() || book.sourceId == source.id) && (source.id == localSource.id || sessionAvailable)) {
@@ -212,6 +215,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     }
     fun positionOf(book: Book) = storeFor(book).position(book.id)
     suspend fun shelfCover(book:Book):android.graphics.Bitmap? {
+        if (isImportedBook(book)) return importedBooks.thumbnail(book.id)
         publicSource(book)?.let{return it.thumbnail(book.id)}
         if(book.format!="EPUB")return null
         val current=source as? BookHubSource
@@ -222,6 +226,39 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         val generation=sessionGeneration
         return try { withContext(Dispatchers.IO){val visual=current.completeLocalReader(book.id,positionOf(book)?.chapterId)?:current;covers.load(visual,book.id,"$generation:${state.value.shelfRevision}"){source===current && sessionGeneration==generation && sessionAvailable}} }
         catch(e:CancellationException){throw e}catch(_:Exception){null}
+    }
+    fun isImportedBook(book:Book) = book.sourceId == importedBooks.id
+    internal suspend fun localCopyPresent(book: Book): Boolean? =
+        if (isImportedBook(book)) importedBooks.hasCopy(book.id) else null
+    fun importLocalBook(uri:android.net.Uri) {
+        if (state.value.localImportBusy) return
+        state.update { it.copy(localImportBusy=true,localImportFeedback=null) }
+        viewModelScope.launch {
+            var prepared:ImportedBooksSource.Prepared?=null
+            try {
+                val candidate=importedBooks.prepare(uri).also{prepared=it}
+                val book=candidate.book
+                val existing=isOnShelf(book)
+                if (cleanupPending(book)) throw localFileProblem("这本书正在清理，请稍后重新导入")
+                val result = importedBooks.commit(candidate, existing) { addLocalToShelf(it) }
+                val feedback = when (result) {
+                    ImportedBooksSource.ImportResult.ALREADY_INTACT -> if (existing) "这本书已在书架" else "已导入书架"
+                    ImportedBooksSource.ImportResult.INSTALLED -> "已导入书架"
+                    ImportedBooksSource.ImportResult.REPAIRED -> "已修复本地副本"
+                    ImportedBooksSource.ImportResult.MEMBERSHIP_FAILED -> throw localFileProblem("书架保存失败，请重新导入")
+                }
+                state.update {
+                    it.copy(localImportFeedback=feedback, shelfRevision=it.shelfRevision +
+                        if (result == ImportedBooksSource.ImportResult.REPAIRED) 1 else 0)
+                }
+            } catch (e:CancellationException) { throw e }
+              catch (e:SourceProblem) { state.update { it.copy(localImportFeedback=e.message ?: "导入失败") } }
+              catch (_:Exception) { state.update { it.copy(localImportFeedback="无法读取或保存所选文件，请重试") } }
+            finally { prepared?.staging?.delete();state.update{it.copy(localImportBusy=false)} }
+        }
+    }
+    fun consumeLocalImportFeedback(message:String) {
+        state.update { if(it.localImportFeedback==message) it.copy(localImportFeedback=null) else it }
     }
     fun isLocalBook(book: Book) = book.sourceId == localSource.id || (book.sourceId.isBlank() && source.id == localSource.id)
     suspend fun chapterList(book: Book, refresh:Boolean=false):List<ChapterRef> {
@@ -238,7 +275,11 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         }
         return readingSourceFor(book).chapters(book.id)
     }
-    fun canAddBook(book:Book):Boolean = !membershipBusy(book) && (isOnShelf(book) || independent.containsKey(book.sourceId) || source !is BookHubSource || state.value.shelfKnownComplete || book.id in storeFor(book).allHiddenShelfIds())
+    internal suspend fun directoryEntries(book: Book, refresh: Boolean = false): List<DirectoryEntry> =
+        if (isImportedBook(book)) importedBooks.directory(book.id)
+        else chapterList(book, refresh).map { DirectoryEntry(it.id, it.title) }
+
+    fun canAddBook(book:Book):Boolean = !membershipBusy(book) && (isOnShelf(book) || independent.containsKey(book.sourceId) || isImportedBook(book) || source !is BookHubSource || state.value.shelfKnownComplete || book.id in storeFor(book).allHiddenShelfIds())
 
     suspend fun chapterList(bookId: String) = chapterList(Book(bookId, "", "", "", "", 0, 0))
     private fun unifiedShelf():List<Book> = shelfIndex.books().sortedWith(compareByDescending<Book>{storeFor(it).position(it.id)!=null || storeFor(it).enteredReadOnly(it.id)>0}
@@ -311,7 +352,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     private fun addLocalToShelf(owned:Book,remoteConfirmed:Boolean=false,localOverride:Boolean=false):Boolean {
         if(storeFor(owned).cleanupPending(owned.id)) {state.update{it.copy(notice="这本书正在清理，完成后可重新加入。")};return false}
         if(!remoteConfirmed && !canAddBook(owned))return false
-        if(!linkBookHubShelf && owned.sourceId !in independent && owned.sourceId!=localSource.id && (owned.sourceId!=source.id || !sessionAvailable)) return false
+        if(!linkBookHubShelf && !isImportedBook(owned) && owned.sourceId !in independent && owned.sourceId!=localSource.id && (owned.sourceId!=source.id || !sessionAvailable)) return false
         val added=!isOnShelf(owned)
         if(!storeFor(owned).addToShelf(owned,remoteConfirmed,localOverride)){state.update{it.copy(notice="加入书架未能完整保存，请重试；原记录保留。")};return false};
         if(owned.sourceId==source.id && serviceShelf.any{it.id==owned.id}) {serviceShelf=serviceShelf.map{if(it.id==owned.id)owned else it};store.rememberServiceShelf(serviceShelf)}
@@ -442,6 +483,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
                 withContext(Dispatchers.IO) {
                     publicDownloadTokens.remove(book.key);publicDownloads.remove(book.key)?.cancel()
                     autoSources.cancel(book.sourceId,book.id)
+                    if(isImportedBook(book)) importedBooks.clear(book.id)
                     publicSource(book)?.clear(book.id)
                     publicLabels.remove(book.key)
                     if(Regex("bookhub-v1-[a-f0-9]{32}").matches(book.sourceId))cleanupRuntime.eraseAndCancel(book.sourceId,book.id,token)
@@ -473,7 +515,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         if(cleanupPending(book))return "正在清理"
         val current=try{sourceFor(book)}catch(_:Exception){return "需原账号授权"}
         if(current is IndependentBookSource)return current.chapterStatus(book.id,chapterId)
-        if(current !is BookHubSource)return "本地内容"
+        if(current !is BookHubSource)return if(isImportedBook(book)) "" else "本地内容"
         chapterChecks.acquire()
         try{return current.localChapterStatus(book.id,chapterId)}catch(e:CancellationException){throw e}catch(_:Exception){return "状态不可用"}finally{chapterChecks.release()}
     }
@@ -561,7 +603,11 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
 
     /** Settings summary reads file lengths on IO; no manifest parsing or resource SHA validation. */
     suspend fun offlineUsage():OfflineManagementSnapshot = withContext(Dispatchers.IO) {
-        OfflineManagementSnapshot(totalBytes=GlobalOfflineUsage.bytes(GlobalOfflineUsage.roots(getApplication())),available=true)
+        OfflineManagementSnapshot(
+            totalBytes = GlobalOfflineUsage.bytes(GlobalOfflineUsage.roots(getApplication())),
+            importedBytes = importedBooks.storedCopyBytes(),
+            available = true,
+        )
     }
     suspend fun hiddenCopiesSnapshot():OfflineManagementSnapshot=withContext(Dispatchers.IO) {
         val current=source as? BookHubSource?:return@withContext OfflineManagementSnapshot()
@@ -637,7 +683,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         sessionGeneration++; connection?.cancel(); cancelSourceJobs(); sessionVault.clear(); client?.clearSession(); client = null
         source = localSource; store = localStore; sessionAvailable = true
         serviceShelf = store.savedServiceShelf(); freshServiceShelf = emptyList(); shelfCursor = null
-        state.value = ReaderState(catalogId=selectedCatalog,catalogLabel=catalogName(selectedCatalog),publicCatalog=selectedCatalog!="bookhub",settings = state.value.settings, clearingBooks=state.value.clearingBooks,membershipBusy=state.value.membershipBusy, topTab = destination,retentionNote=OfflineRetention.NOTE,notice=OfflineRetention.NOTE, shelfBooks = combinedShelf(),localShelfWarning=shelfIndex.warning, connectionRevision = state.value.connectionRevision + 1,automaticWifi=globalDownloadPrefs.enabled(),automaticWifiOnly=globalDownloadPrefs.wifiOnly(),offline=offlineRuntime?.connection?.online==false)
+        state.value = ReaderState(catalogId=selectedCatalog,catalogLabel=catalogName(selectedCatalog),publicCatalog=selectedCatalog!="bookhub",settings = state.value.settings, clearingBooks=state.value.clearingBooks,membershipBusy=state.value.membershipBusy, localImportBusy=state.value.localImportBusy,localImportFeedback=state.value.localImportFeedback, topTab = destination,retentionNote=OfflineRetention.NOTE,notice=OfflineRetention.NOTE, shelfBooks = combinedShelf(),localShelfWarning=shelfIndex.warning, connectionRevision = state.value.connectionRevision + 1,automaticWifi=globalDownloadPrefs.enabled(),automaticWifiOnly=globalDownloadPrefs.wifiOnly(),offline=offlineRuntime?.connection?.online==false)
         loadShelf()
     }
 
@@ -974,7 +1020,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     }
 
     /** All Read/Continue actions use this route; a saved invalid locator is an error, never a silent first chapter. */
-    fun open(book: Book, chapterId: String? = null, fromStart:Boolean=false) {
+    fun open(book: Book, chapterId: String? = null, fromStart:Boolean=false, chapterOffset: Int? = null) {
         if(cleanupPending(book)){state.update{it.copy(notice="本书正在清理，请完成清理后再阅读。")};return}
         pending?.cancel()
         val readingStore = storeFor(book)
@@ -983,7 +1029,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         val saved = if(fromStart)null else previous
         val cached=state.value.takeIf{it.book?.key==book.key && chapterId!=null && it.chapters.any{c->c.id==chapterId}}?.chapters
         state.update { it.copy(shelfManaging=false,shelfSelection=emptySet(),book = book, chapter = null, chapters = emptyList(), chaptersComplete = false, chapterLengths = null, loading = true, error = null, notice = null,canReturnPage=false) }
-        retry = { open(book, chapterId,fromStart) }
+        retry = { open(book, chapterId,fromStart,chapterOffset) }
         pending = viewModelScope.launch {
             try {
                 val authorized=sourceFor(book)
@@ -1000,10 +1046,10 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
                 if (refs.none { it.id == chapter.id }) throw SourceProblem(FailureKind.VERSION, "目录已变化，请重试；原进度已保留")
                 coroutineContext.ensureActive()
                 if (chapter.paragraphs.none { it.isNotBlank() } && chapter.graphics.isEmpty()) throw SourceProblem(FailureKind.EMPTY, "章节暂时没有正文，请稍后重试")
-                val offset = if (chapterId == null && saved != null) saved.offset else 0
+                val offset = chapterOffset ?: if (chapterId == null && saved != null) saved.offset else 0
                 if (offset !in 0..chapter.text.lastIndex || Character.isLowSurrogate(chapter.text[offset]))
                     throw SourceProblem(FailureKind.VERSION, "原阅读位置已失效，请主动打开目录选择章节；原进度已保留")
-                val graphicId=if(chapterId==null && saved!=null) saved.graphicId else chapter.graphics.firstOrNull { it.offset==0 }?.id
+                val graphicId=if(chapterId==null && saved!=null) saved.graphicId else chapter.graphics.firstOrNull { it.offset==offset }?.id
                 if(graphicId!=null && chapter.graphics.none { it.id==graphicId }) throw SourceProblem(FailureKind.VERSION,"原图片位置已失效，原进度已保留")
                 val lengths = readingSource.chapterLengths(book.id)?.takeIf { it.size == refs.size && it.all { n -> n > 0 } }
                 coroutineContext.ensureActive(); sourceFor(book); readingStore.save(book.id, chapter.id, offset,graphicId); readingStore.markEntered(book, clock())

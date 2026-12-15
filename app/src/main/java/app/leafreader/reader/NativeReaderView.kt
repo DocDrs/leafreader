@@ -9,6 +9,7 @@ import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import androidx.core.view.ViewCompat
@@ -51,6 +52,37 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
     private var graphics = emptyList<ChapterGraphic>()
     private var graphicAnchor: String? = null
     private var imageOnly = false
+    private var fixedPdf = false
+    private var pdfZoom = 1f
+    private var pdfShiftX = 0f
+    private var pdfShiftY = 0f
+    private var pdfMotion = false
+    private var pdfLastX = 0f
+    private var pdfLastY = 0f
+    private val pdfScaler = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            val area=geometry ?: return false
+            val old=pdfZoom
+            pdfZoom=(pdfZoom*detector.scaleFactor).coerceIn(1f,4f)
+            val x=detector.focusX-(area.left+area.right)/2
+            val y=detector.focusY-(area.top+area.bottom)/2
+            pdfShiftX=x+(pdfShiftX-x)*(pdfZoom/old)
+            pdfShiftY=y+(pdfShiftY-y)*(pdfZoom/old)
+            clampPdfPan()
+            invalidate()
+            return true
+        }
+    }).apply { isQuickScaleEnabled=false; isStylusScaleEnabled=false }
+    private fun clampPdfPan() {
+        val area=geometry ?: return
+        val bitmap=visualPages.getOrNull(pageIndex)?.graphic?.bitmap ?: return
+        val width=area.right-area.left; val height=area.bottom-area.top
+        val fit=minOf(width/bitmap.width,height/bitmap.height)*pdfZoom
+        val x=((bitmap.width*fit-width)/2).coerceAtLeast(0f)
+        val y=((bitmap.height*fit-height)/2).coerceAtLeast(0f)
+        pdfShiftX=pdfShiftX.coerceIn(-x,x)
+        pdfShiftY=pdfShiftY.coerceIn(-y,y)
+    }
     private data class VisualPage(val data: ChapterLayout? = null, val textPage: TextPage? = null,
         val base: Int = 0, val graphic: ChapterGraphic? = null, val projection:TextProjection?=null) {
         val start: Int get() = graphic?.offset ?: (projection?.sourceOffset(base+textPage!!.start) ?: (base+textPage!!.start))
@@ -87,8 +119,13 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
             else (visualPages.getOrNull(pageIndex)?.end?:0)+visualPages.take(pageIndex+1).count{it.graphic!=null}
         return ReadingProgress.calculate(end,length,chapterIndex,chapterCount,chaptersComplete,chapterLengths)
     }
+    private fun visiblePageNumbers(): Pair<Int, Int>? = when {
+        visualPages.isEmpty() || geometry == null -> null
+        fixedPdf -> if (chapterIndex in 0 until chapterCount) (chapterIndex + 1) to chapterCount else null
+        else -> (pageIndex + 1) to pageCount
+    }
     internal val compactProgressLabel:String get() {
-        val page=if(visualPages.isNotEmpty() && geometry!=null)"${pageIndex+1}/$pageCount" else "—/—"
+        val page = visiblePageNumbers()?.let { (current, total) -> "$current/$total" } ?: "—/—"
         return "$page · ${displayedProgress.compactBookLabel}"
     }
 
@@ -100,8 +137,8 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun bind(text: String, title: String, offset: Int, version: Int, config: ReaderSettings, provenance: String = "BookHub · 本机进度",
-        images: List<ChapterGraphic> = emptyList(), imageId: String? = null, onlyImages: Boolean = false) {
-        val changed = text != document || version != revision || images != graphics
+        images: List<ChapterGraphic> = emptyList(), imageId: String? = null, onlyImages: Boolean = false, pdfPage:Boolean = false) {
+        val changed = text != document || version != revision || images != graphics || pdfPage != fixedPdf
         val safe = config.normalized()
         val reflow = changed || !safe.sameLayoutAs(settings)
         if (changed) {
@@ -110,6 +147,7 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
             anchor = offset.coerceIn(0, (text.length - 1).coerceAtLeast(0))
             revision = version
             graphics=images;graphicAnchor=imageId;imageOnly=onlyImages
+            fixedPdf=pdfPage; pdfZoom=1f; pdfShiftX=0f; pdfShiftY=0f
         }
         this.label = converter.convert(title)
         sourceNote = provenance
@@ -181,7 +219,8 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
     private fun updateDescription() {
         contentDescription = visualPages.getOrNull(pageIndex)?.let { p ->
-            "$label，第 ${pageIndex + 1} 页，共 $pageCount 页。" + (p.graphic?.description?.let{converter.convert(it)} ?: projection.text.substring(p.base+p.textPage!!.start,p.base+p.textPage!!.end)) +
+            val numbers = visiblePageNumbers()?.let { (current, total) -> "，第 $current 页，共 $total 页" }.orEmpty()
+            "$label$numbers。" + (p.graphic?.description?.let{converter.convert(it)} ?: projection.text.substring(p.base+p.textPage!!.start,p.base+p.textPage!!.end)) +
                 "。${systemStatus.timeLabel}，电量${systemStatus.batteryLabel}"
         } ?: label
     }
@@ -214,9 +253,10 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
         val visual=visualPages.getOrNull(pageIndex) ?: return
         if(visual.graphic!=null) {
             val bitmap=visual.graphic.bitmap
-            val scale=minOf((area.right-area.left)/bitmap.width,(area.bottom-area.top)/bitmap.height)
+            if(fixedPdf)clampPdfPan()
+            val scale=minOf((area.right-area.left)/bitmap.width,(area.bottom-area.top)/bitmap.height)*(if(fixedPdf)pdfZoom else 1f)
             val w=bitmap.width*scale;val h=bitmap.height*scale
-            val left=area.left+(area.right-area.left-w)/2;val top=area.top+(area.bottom-area.top-h)/2
+            val left=area.left+(area.right-area.left-w)/2+pdfShiftX;val top=area.top+(area.bottom-area.top-h)/2+pdfShiftY
             canvas.save();canvas.clipRect(area.left,area.top,area.right,area.bottom)
             rasterBounds.set(left,top,left+w,top+h)
             canvas.drawBitmap(bitmap,null,rasterBounds,rasterPaint);canvas.restore()
@@ -293,7 +333,7 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
         gestures.onTouchEvent(cancel);cancel.recycle();tapActive=false
     }
     private fun cancelTouch() {
-        cancelTap();touchActive=false;pointerId=-1;axis=0;moved=false
+        cancelTap();touchActive=false;pointerId=-1;axis=0;moved=false;pdfMotion=false
         if(parentHeld){parent?.requestDisallowInterceptTouchEvent(false);parentHeld=false}
     }
     private fun motion(x:Float,y:Float,event:MotionEvent) {
@@ -320,9 +360,38 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
             // Never accept the down from either system edge. No gesture exclusion rectangles are installed.
             if((!pageInput && !menuInput) || event.pointerCount!=1 || !interiorStart(event.x))return false
             touchActive=true;tapActive=true;pointerId=event.getPointerId(0);downX=event.x;downY=event.y
+            if(fixedPdf && pageInput)pdfScaler.onTouchEvent(event)
             gestures.onTouchEvent(event);return true
         }
         if(!touchActive)return false
+        if(fixedPdf && pageInput) {
+            pdfScaler.onTouchEvent(event)
+            if(event.actionMasked==MotionEvent.ACTION_POINTER_DOWN) {
+                pdfMotion=true;cancelTap(event)
+                parent?.requestDisallowInterceptTouchEvent(true);parentHeld=true
+            }
+            if(event.actionMasked==MotionEvent.ACTION_MOVE && event.pointerCount==1 && pdfZoom>1f) {
+                val dx=event.x-downX; val dy=event.y-downY
+                if(!pdfMotion && dx*dx+dy*dy>touchSlop*touchSlop) {
+                    pdfMotion=true;pdfLastX=downX;pdfLastY=downY;cancelTap(event)
+                    parent?.requestDisallowInterceptTouchEvent(true);parentHeld=true
+                }
+                if(pdfMotion) {
+                    pdfShiftX+=event.x-pdfLastX;pdfShiftY+=event.y-pdfLastY
+                    pdfLastX=event.x;pdfLastY=event.y;clampPdfPan();invalidate()
+                }
+            }
+            if(pdfMotion) {
+                when(event.actionMasked) {
+                    MotionEvent.ACTION_POINTER_UP -> {
+                        val remaining=if(event.actionIndex==0)1 else 0
+                        pdfLastX=event.getX(remaining);pdfLastY=event.getY(remaining)
+                    }
+                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->cancelTouch()
+                }
+                return true
+            }
+        }
         when(event.actionMasked) {
             MotionEvent.ACTION_CANCEL,MotionEvent.ACTION_POINTER_DOWN,MotionEvent.ACTION_POINTER_UP->{cancelTouch();return true}
             MotionEvent.ACTION_MOVE->{if(motion(event) && tapActive)gestures.onTouchEvent(event);return true}
@@ -351,7 +420,10 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         info.className = "android.widget.TextView"
-        info.contentDescription = "$contentDescription，${displayedProgress.chapterLabel}，${displayedProgress.bookLabel}，时间 ${systemStatus.timeLabel}，电量 ${systemStatus.batteryLabel}"
+        val progress = displayedProgress
+        val progressDescription = if (fixedPdf) "全书 ${progress.compactBookLabel}"
+            else "${progress.chapterLabel}，${progress.bookLabel}"
+        info.contentDescription = "$contentDescription，$progressDescription，时间 ${systemStatus.timeLabel}，电量 ${systemStatus.batteryLabel}"
         info.isScrollable = pageInput
         if(pageInput) {
             info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)

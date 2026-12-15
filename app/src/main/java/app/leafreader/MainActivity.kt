@@ -1,5 +1,8 @@
 package app.leafreader
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.ui.platform.LocalContext
 
 import android.os.Bundle
@@ -136,6 +139,12 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
     var removeKeys by rememberSaveable(state.connectionRevision,state.topTab,reading) { mutableStateOf<List<String>?>(null) }
     val selected=state.shelfBooks.filter{it.key in selectedKeys}
     val snackbar=remember{SnackbarHostState()}
+    val localPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null)vm.importLocalBook(uri)
+    }
+    LaunchedEffect(state.localImportFeedback) {
+        state.localImportFeedback?.let { message -> snackbar.showSnackbar(message);vm.consumeLocalImportFeedback(message) }
+    }
     LaunchedEffect(state.membershipFeedback){state.membershipFeedback?.let{message->snackbar.showSnackbar(message);vm.consumeMembershipFeedback(message)}}
     var shelfActionId by remember(state.connectionRevision, state.topTab, reading) { mutableStateOf<String?>(null) }
     val offlineRevision by OfflineEvents.revision.collectAsStateWithLifecycle()
@@ -145,7 +154,10 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
     val allBooks = (state.shelfBooks + state.books).distinctBy { it.key }
     val detail = allBooks.find { it.key == detailId }
     val directory = allBooks.find { it.key == directoryId }
-    val read: (Book, String?) -> Unit = { book, chapter -> detailId = null; directoryId = null; sheet = null; menu = false; vm.open(book, chapter) }
+    val read: (Book, DirectoryEntry?) -> Unit = { book, entry ->
+        detailId = null; directoryId = null; sheet = null; menu = false
+        vm.open(book, entry?.chapterId, chapterOffset = entry?.offset)
+    }
     val homeDark=glassColors().dark
     LaunchedEffect(reading, menu, sheet, state.settings.palette,homeDark) { bars(reading && !menu && sheet == null, if(reading)state.settings.palette == 3 else homeDark) }
     BackHandler(managing || reading || detail != null || directory != null || state.topTab != "shelf") {
@@ -170,7 +182,8 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
                     "find" -> FindBooks(state,vm,body,findListState,findSearch,{findSearch=it;vm.clearSearch()},{detailId=it.key},{read(it,null)},{directoryId=it.key},{vm.addToShelf(it)},bottomSpace=bottom)
                     else -> Shelf(state,vm,body,shelfListState,{read(it,null)},{shelfActionId=it.key},managing,selected.map{it.key}.toSet(),
                         manage=vm::manageShelf,exit=vm::endShelfManagement,toggle=vm::toggleShelfSelection,selectAll=vm::selectAllShelf,
-                        download={batchDownloadKeys=selected.map{it.key}},remove={removeKeys=selected.map{it.key}},bottomSpace=bottom)
+                        download={batchDownloadKeys=selected.map{it.key}},remove={removeKeys=selected.map{it.key}},
+                        importLocal={localPicker.launch(arrayOf("application/epub+zip","application/pdf"))},bottomSpace=bottom)
                 }
             }
         }
@@ -258,7 +271,7 @@ fun ReaderApp(vm: ReaderViewModel, bars: (Boolean, Boolean) -> Unit = { _, _ -> 
 @Composable
 private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, listState: LazyListState,
     read: (Book) -> Unit, actions:(Book)->Unit,managing:Boolean,selected:Set<String>,manage:()->Unit,exit:()->Unit,
-    toggle:(String)->Unit,selectAll:()->Unit,download:()->Unit,remove:()->Unit,bottomSpace:androidx.compose.ui.unit.Dp=0.dp) {
+    toggle:(String)->Unit,selectAll:()->Unit,download:()->Unit,remove:()->Unit,importLocal:()->Unit,bottomSpace:androidx.compose.ui.unit.Dp=0.dp) {
     PullToRefreshBox(isRefreshing=state.shelfLoading || state.syncingShelf,onRefresh=vm::refreshShelf,modifier=modifier.fillMaxSize().testTag("shelf-refresh").semantics {
         customActions=listOf(CustomAccessibilityAction("刷新书架"){vm.refreshShelf();true})
     }) {
@@ -279,6 +292,9 @@ private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, l
             } else {
                 Row(Modifier.fillMaxWidth().padding(bottom=4.dp),verticalAlignment=Alignment.CenterVertically) {
                     DisplayText("${state.shelfBooks.size} 本 · 最近阅读排序"+if(state.remote && state.offline)" · 离线" else "",color=HomeMuted,fontSize=11.sp,lineHeight=16.sp,modifier=Modifier.weight(1f).testTag("shelf-book-count"))
+                    TextButton(onClick=importLocal,enabled=!state.localImportBusy,modifier=Modifier.testTag("shelf-import-local")){
+                        DisplayText(if(state.localImportBusy)"导入中…" else "导入本地",fontSize=13.sp)
+                    }
                     TextButton(onClick=manage,modifier=Modifier.testTag("shelf-manage")){DisplayText("管理",fontSize=13.sp)}
                 }
             }
@@ -296,7 +312,7 @@ private fun Shelf(state: ReaderState, vm: ReaderViewModel, modifier: Modifier, l
         if(state.localShelfWarning!=null)item{DisplayText(state.localShelfWarning,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
         if(state.shelfError!=null)item{Column(Modifier.padding(vertical=16.dp)){DisplayText(state.shelfError,color=MaterialTheme.colorScheme.error,fontSize=12.sp);TextButton(onClick=vm::refreshShelf){DisplayText("重试")}}}
         if(!state.shelfLoading && state.shelfBooks.isEmpty() && state.shelfError==null)item{
-            DisplayText(if(state.remote || vm.publicSources().isNotEmpty())"书架还是空的，到找书页选择一本吧。" else "书架还是空的，登录 BookHub 后即可找书。",color=HomeMuted,fontSize=if(glassColors().dark)16.sp else 14.sp,lineHeight=if(glassColors().dark)androidx.compose.ui.unit.TextUnit.Unspecified else 22.sp,modifier=Modifier.padding(top=30.dp))
+            DisplayText("书架还是空的，可以找书或导入本地 EPUB、PDF。",color=HomeMuted,fontSize=if(glassColors().dark)16.sp else 14.sp,lineHeight=if(glassColors().dark)androidx.compose.ui.unit.TextUnit.Unspecified else 22.sp,modifier=Modifier.padding(top=30.dp))
             TextButton(onClick={vm.selectTab("find")},modifier=Modifier.testTag("empty-shelf-find")){DisplayText("去找书")}
         }
         item{Spacer(Modifier.height(20.dp))}
@@ -349,7 +365,7 @@ private fun HomeSettings(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,
     var loading by remember(state.connectionRevision,enabled){mutableStateOf(false)}
     var error by remember(state.connectionRevision,enabled){mutableStateOf(false)}
     var usage by remember(state.connectionRevision,enabled){mutableStateOf(OfflineManagementSnapshot())}
-    LaunchedEffect(state.connectionRevision,enabled,revision,reload) {
+    LaunchedEffect(state.connectionRevision,enabled,revision,state.shelfRevision,state.downloadRevision,reload) {
         loading=true;error=false
         try{delay(250);usage=vm.offlineUsage()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{loading=false}
     }
@@ -366,8 +382,8 @@ private fun HomeSettings(state:ReaderState,vm:ReaderViewModel,modifier:Modifier,
         DownloadPreferenceRow("加书后自动下载",state.automaticWifi,true,"automatic-wifi",vm::automaticWifi)
         DownloadPreferenceRow("仅在不计费 Wi-Fi 下自动下载",state.automaticWifiOnly,state.automaticWifi,"automatic-wifi-only",vm::automaticWifiOnly)
         if(usage.available) {
-            DisplayText("离线副本总占用："+OfflineUsageFormatting.bytes(usage.totalBytes),fontSize=15.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=18.dp).testTag("offline-total-bytes"))
-            DisplayText("本机全部书源 · 含部分缓存与历史版本",fontSize=11.sp,lineHeight=18.sp,color=HomeMuted)
+            DisplayText("下载与缓存："+OfflineUsageFormatting.bytes(usage.totalBytes),fontSize=15.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=18.dp).testTag("offline-total-bytes"))
+            DisplayText("本地导入："+OfflineUsageFormatting.bytes(usage.importedBytes),fontSize=12.sp,lineHeight=18.sp,color=HomeMuted,modifier=Modifier.testTag("offline-local-import-bytes"))
         } else if(!loading && !error)DisplayText("登录原账号后可查看离线副本",fontSize=12.sp,color=HomeMuted,modifier=Modifier.padding(top=18.dp))
         if(error)DisplayText("占用统计失败，请重试",fontSize=12.sp,color=HomeMuted)
         TextButton(onClick={reload++},enabled=!loading,modifier=Modifier.testTag("offline-refresh-usage")){DisplayText(if(loading)"正在统计本机占用…" else "刷新本机占用")}
@@ -419,11 +435,22 @@ private fun HiddenCopyCleaner(state:ReaderState,vm:ReaderViewModel,dismiss:()->U
 private fun ShelfBookActions(book:Book,state:ReaderState,vm:ReaderViewModel,
     dismiss:()->Unit,remove:()->Unit,download:()->Unit,cancel:()->Unit,clear:()->Unit) {
     val contentRevision by OfflineEvents.revision.collectAsStateWithLifecycle()
+    val imported = vm.isImportedBook(book)
+    val localPresent by produceState<Boolean?>(null, book.key, state.shelfRevision, state.downloadRevision) {
+        value = null
+        if (imported) {
+            try { value = vm.localCopyPresent(book) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* Show neutral provenance if status is unavailable. */ }
+        }
+    }
     val available=vm.downloadsAvailable(book);val busy=vm.downloadBusy(book)
     var recheck by remember(book.key){mutableIntStateOf(0)}
     var inspectionError by remember(book.key){mutableStateOf(false)}
     val copy by produceState<OfflineStatus?>(null,book.key,state.connectionRevision,contentRevision,recheck) {
-        value=null;inspectionError=false;delay(180)
+        value=null;inspectionError=false
+        if (imported) return@produceState
+        delay(180)
         try {value=vm.inspectDownload(book)}catch(e:CancellationException){throw e}catch(_:Exception){inspectionError=true}
     }
     val task=vm.downloadTaskLabel(book)
@@ -434,6 +461,7 @@ private fun ShelfBookActions(book:Book,state:ReaderState,vm:ReaderViewModel,
     val headline=when {
         clearing->"正在清理"
         pendingCleanup->"清理未完成"
+        imported->if (localPresent == false) "本地副本缺失 · 请重新导入" else "本地文件"
         copy?.complete==true->"完整缓存"
         task!=null->task.substringBefore(" · ")
         inspectionError->"状态暂不可用"
@@ -670,7 +698,7 @@ private fun DownloadControls(book:Book,vm:ReaderViewModel,download:(Book)->Unit,
 }
 
 @Composable
-private fun DirectoryScreen(book: Book, vm: ReaderViewModel, back: () -> Unit, read: (String) -> Unit) {
+private fun DirectoryScreen(book: Book, vm: ReaderViewModel, back: () -> Unit, read: (DirectoryEntry) -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TextButton(onClick = back, modifier = Modifier.padding(horizontal = 15.dp)) { DisplayText("←  返回") }
         DirectoryContent(book, vm, Modifier.weight(1f), read)
@@ -678,39 +706,54 @@ private fun DirectoryScreen(book: Book, vm: ReaderViewModel, back: () -> Unit, r
 }
 
 @Composable
-private fun DirectoryContent(book: Book, vm: ReaderViewModel, modifier: Modifier, read: (String) -> Unit) {
-    var chapters by remember(book.key) { mutableStateOf<List<ChapterRef>>(emptyList()) }
+private fun DirectoryContent(book: Book, vm: ReaderViewModel, modifier: Modifier, read: (DirectoryEntry) -> Unit) {
+    val imported = vm.isImportedBook(book)
+    var chapters by remember(book.key) { mutableStateOf<List<DirectoryEntry>>(emptyList()) }
     var error by remember(book.key) { mutableStateOf<String?>(null) }
     var loading by remember(book.key) { mutableStateOf(true) }
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(book.key, reload) {
         loading = true; error = null
-        try { chapters = vm.chapterList(book,refresh=reload>0) }
-        catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; error = if (e is SourceProblem) e.message else "目录读取失败，请重试" }
+        try { chapters = vm.directoryEntries(book,refresh=reload>0) }
+        catch (e: Exception) {
+            if (e is CancellationException) throw e
+            if (imported) chapters = emptyList()
+            error = if (e is SourceProblem) e.message else "目录读取失败，请重试"
+        }
         finally { loading = false }
     }
     val state by vm.ui.collectAsStateWithLifecycle()
     val cacheRevision by OfflineEvents.revision.collectAsStateWithLifecycle()
     val copy by produceState<OfflineStatus?>(null,book.key,chapters,state.connectionRevision,cacheRevision) {
-        try{value=if(chapters.isEmpty())null else vm.inspectDownload(book,chapters.first().id)}catch(e:CancellationException){throw e}catch(_:Exception){value=OfflineStatus()}
+        try{value=if(imported || chapters.isEmpty())null else vm.inspectDownload(book,chapters.first().chapterId)}catch(e:CancellationException){throw e}catch(_:Exception){value=OfflineStatus()}
     }
     val listState=rememberLazyListState()
-    LaunchedEffect(chapters){val index=chapters.indexOfFirst{it.id==vm.positionOf(book)?.chapterId};if(index>=0)listState.scrollToItem(index+1)}
+    val current = vm.positionOf(book)?.let { position ->
+        chapters.filter { it.chapterId == position.chapterId && (it.offset ?: 0) <= position.offset }
+            .maxByOrNull { it.offset ?: 0 }
+    }
+    LaunchedEffect(chapters) {
+        val index = chapters.indexOf(current)
+        if (index >= 0) listState.scrollToItem(index + 1)
+    }
     LazyColumn(modifier.fillMaxWidth().testTag("directory-list"),state=listState) {
         item {
             DisplayText("目录", Modifier.padding(horizontal = 24.dp), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
             DisplayText(book.title, Modifier.padding(24.dp, 8.dp), color = HomeMuted, fontSize = 12.sp)
-            DisplayText(if(copy?.complete==true)"完整缓存" else "各章状态只检查本机资源；未缓存完整的章节需联网。",fontSize=12.sp,color=HomeMuted,modifier=Modifier.padding(horizontal=24.dp,vertical=8.dp).testTag("directory-cache-state"))
+            DisplayText(if(imported)"本地文件" else if(copy?.complete==true)"完整缓存" else "各章状态只检查本机资源；未缓存完整的章节需联网。",fontSize=12.sp,color=HomeMuted,modifier=Modifier.padding(horizontal=24.dp,vertical=8.dp).testTag("directory-cache-state"))
             TextButton(enabled=!loading,onClick={reload++},modifier=Modifier.padding(horizontal=16.dp)){DisplayText("刷新目录")}
         }
-        items(chapters, key = { it.id }) { chapter ->
-            val cached by produceState("读取状态…",book.key,chapter.id,state.connectionRevision,cacheRevision,copy?.complete) {
-                value=vm.chapterOfflineStatus(book,chapter.id)
+        items(chapters, key = { it.key }) { chapter ->
+            val cached = if (imported) "" else {
+                val status by produceState("读取状态…",book.key,chapter.chapterId,state.connectionRevision,cacheRevision,copy?.complete) {
+                    value=vm.chapterOfflineStatus(book,chapter.chapterId)
+                }
+                status
             }
-            Row(Modifier.fillMaxWidth().clickable(enabled=!loading) { read(chapter.id) }.padding(horizontal = 24.dp, vertical = 16.dp)) {
+            Row(Modifier.fillMaxWidth().clickable(enabled=!loading) { read(chapter) }.padding(horizontal = 24.dp, vertical = 16.dp)) {
                 Column(Modifier.weight(1f)) {
-                    DisplayText(chapter.title, color = if (chapter.id == vm.positionOf(book)?.chapterId) glassColors().accent else HomeInk, fontSize = 14.sp)
-                    if(cached.isNotBlank() && !(copy?.complete==true && cached=="可离线读"))DisplayText(cached,fontSize=11.sp,color=HomeMuted,modifier=Modifier.padding(top=5.dp).testTag("chapter-cache-${chapter.id}"))
+                    DisplayText(chapter.title, color = if (chapter.key == current?.key) glassColors().accent else HomeInk, fontSize = 14.sp)
+                    if(cached.isNotBlank() && !(copy?.complete==true && cached=="可离线读"))DisplayText(cached,fontSize=11.sp,color=HomeMuted,modifier=Modifier.padding(top=5.dp).testTag("chapter-cache-${chapter.key}"))
                 }
                 DisplayText("→", color = HomeMuted)
             }
@@ -735,7 +778,7 @@ private fun ReadingScreen(state: ReaderState, vm: ReaderViewModel, menu: Boolean
                 view.onBoundary = vm::boundary; view.onMenu = toggleMenu; view.onPosition = vm::position
                 view.onVisualPosition = vm::visualPosition
                 view.bind(originalText, "${state.book!!.title} · ${chapter.title}", state.offset, state.revision, state.settings,
-                    "BookHub · 本机进度",chapter.graphics,state.graphicId,chapter.paragraphs.isEmpty() && chapter.graphics.isNotEmpty())
+                    if(vm.isImportedBook(state.book!!))"本地文件 · 本机进度"else "BookHub · 本机进度",chapter.graphics,state.graphicId,chapter.paragraphs.isEmpty() && chapter.graphics.isNotEmpty(),pdfPage=state.book?.format=="PDF")
                 view.updateProgressContext(state.chapters.indexOfFirst { it.id == chapter.id }, state.chapters.size,
                     state.chaptersComplete && state.progressOrderReliable, state.chapterLengths)
             })
@@ -750,12 +793,13 @@ private fun ReadingScreen(state: ReaderState, vm: ReaderViewModel, menu: Boolean
             }
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), color = Cream, contentColor=Ink, shadowElevation = 6.dp) {
                 Column(Modifier.padding(16.dp)) {
-                    DisplayText("左滑下一页 · 右滑上一页 · 点中间收起菜单", color = Muted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    DisplayText(if (state.book?.format == "PDF") "未放大时滑动翻页 · 放大后拖动查看"
+                        else "左滑下一页 · 右滑上一页 · 点中间收起菜单", color = Muted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        TextButton(onClick = { vm.boundary(-1) }) { DisplayText("上一章") }
+                        TextButton(onClick = { vm.boundary(-1) }) { DisplayText(if(state.book?.format=="PDF")"上一页"else "上一章") }
                         TextButton(onClick = { sheet("toc") }) { DisplayText("目录") }
-                        TextButton(onClick = { sheet("settings") }) { DisplayText("阅读设置") }
-                        TextButton(onClick = { vm.boundary(1) }) { DisplayText("下一章") }
+                        if(state.book?.format!="PDF")TextButton(onClick = { sheet("settings") }) { DisplayText("阅读设置") }
+                        TextButton(onClick = { vm.boundary(1) }) { DisplayText(if(state.book?.format=="PDF")"下一页"else "下一章") }
                     }
                 }
             }

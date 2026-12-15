@@ -8,14 +8,21 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /** Bounded, in-memory EPUB container. Never extracts paths, executes scripts or loads external links. */
-internal class PublicEpubArchive(bytes:ByteArray,expectedBook:String?=null) {
+internal class PublicEpubArchive(
+    bytes: ByteArray,
+    expectedBook: String? = null,
+    rejectFixedSpineItems: Boolean = false,
+) {
     val version=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
     private val entries=linkedMapOf<String,ByteArray>()
     private data class Item(val path:String,val type:String,val properties:String)
     private val items:Map<String,Item>
     private val spine:List<Item>
+    private val ncx: Item?
     private val cover:Item?
     private val labels:List<String>
+    val title:String
+    val author:String
     val chapters:List<ChapterRef>
     init {
         var total=0L;var count=0
@@ -35,6 +42,10 @@ internal class PublicEpubArchive(bytes:ByteArray,expectedBook:String?=null) {
         val container=xml("META-INF/container.xml")
         val opfPath=container.getAllElements().firstOrNull{it.normalName().substringAfter(':')=="rootfile"}?.attr("full-path")?:bad("EPUB 缺少内容清单")
         val opf=xml(internalPath("",opfPath))
+        val metadata=opf.getAllElements().firstOrNull{it.normalName().substringAfter(':')=="metadata"}
+        fun metadataText(name:String)=metadata?.children()?.firstOrNull{it.normalName().substringAfter(':')==name}
+            ?.text()?.trim()?.take(200).orEmpty()
+        title=metadataText("title"); author=metadataText("creator")
         if(expectedBook!=null) {
             val matches=opf.getAllElements().filter{it.normalName().substringAfter(':')=="identifier"}.any { e->
                 runCatching{val u=URI(e.text());u.scheme in setOf("http","https") && u.host in setOf("www.gutenberg.org","gutenberg.org") && u.path=="/$expectedBook"}.getOrDefault(false)
@@ -46,7 +57,15 @@ internal class PublicEpubArchive(bytes:ByteArray,expectedBook:String?=null) {
         if(manifest.size>4096 || manifest.map{it.id()}.toSet().size!=manifest.size)bad("EPUB 清单无效")
         items=manifest.associate { it.id() to Item(internalPath(opfPath,it.attr("href")),it.attr("media-type"),it.attr("properties")) }
         val spineNode=opf.getAllElements().firstOrNull{it.normalName().substringAfter(':')=="spine"}?:bad("EPUB 缺少阅读顺序")
-        spine=spineNode.children().filter{it.normalName().substringAfter(':')=="itemref"}.map { items[it.attr("idref")]?:bad("EPUB 阅读资源缺失") }
+        ncx = spineNode.attr("toc").trim().takeIf { it.isNotEmpty() }?.let(items::get)
+            ?.takeIf { it.type == "application/x-dtbncx+xml" }
+        val spineRefs = spineNode.children().filter { it.normalName().substringAfter(':') == "itemref" }
+        // EPUB 3 allows a fixed page inside a reflowable book. Text extraction cannot
+        // represent its layout; don't accept a new local import with incomplete content.
+        if (rejectFixedSpineItems && spineRefs.any { "rendition:layout-pre-paginated" in tokens(it.attr("properties")) }) {
+            throw SourceProblem(FailureKind.UNSUPPORTED, "固定版式 EPUB 暂不支持", diagnostic = "LOCAL_EPUB_FIXED_LAYOUT")
+        }
+        spine = spineRefs.map { items[it.attr("idref")] ?: bad("EPUB 阅读资源缺失") }
         if(spine.isEmpty() || spine.size>2000 || spine.any{it.type !in setOf("application/xhtml+xml","text/html") || it.path !in entries})bad("EPUB 正文类型或顺序不受支持")
         val coverId=opf.getAllElements().firstOrNull{it.normalName().substringAfter(':')=="meta" && it.attr("name")=="cover"}?.attr("content")
         cover=items.values.firstOrNull{"cover-image" in it.properties.split(' ')}?:coverId?.let(items::get)
@@ -64,6 +83,72 @@ internal class PublicEpubArchive(bytes:ByteArray,expectedBook:String?=null) {
             if(image.type !in RASTER_TYPES || path !in entries)bad("EPUB 插图缺失或格式不受支持")
         }}
     }
+    val directoryEntries: List<DirectoryEntry> by lazy {
+        authoredNavDirectory().ifEmpty { authoredNcxDirectory() }
+            .ifEmpty { chapters.map { DirectoryEntry(it.id, it.title) } }
+    }
+
+    private fun authoredNavDirectory(): List<DirectoryEntry> {
+        val nav = items.values.firstOrNull { "nav" in tokens(it.properties) } ?: return emptyList()
+        val document = try { Jsoup.parse(text(nav.path)) } catch (_: SourceProblem) { return emptyList() }
+        val toc = document.select("nav").firstOrNull { "toc" in tokens(it.attr("epub:type")) }
+            ?: return emptyList()
+        val links = toc.select("a[href]").asSequence().take(2000).mapNotNull { anchor ->
+            val title = anchor.text().trim().take(120).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            AuthoredLink(anchor.attr("href"), title)
+        }
+        return resolveDirectory(nav.path, links)
+    }
+
+    private fun authoredNcxDirectory(): List<DirectoryEntry> {
+        val item = ncx ?: return emptyList()
+        val doc = try { xml(item.path) } catch (_: SourceProblem) { return emptyList() }
+        val navMap = doc.children().firstOrNull { it.normalName().substringAfter(':') == "ncx" }
+            ?.children()?.firstOrNull { it.normalName().substringAfter(':') == "navmap" } ?: return emptyList()
+        val links = navMap.getAllElements().asSequence()
+            .filter { it.normalName().substringAfter(':') == "navpoint" }.take(2000).mapNotNull { point ->
+                val children = point.children()
+                val src = children.firstOrNull { it.normalName().substringAfter(':') == "content" }
+                    ?.attr("src") ?: return@mapNotNull null
+                val label = children.firstOrNull { it.normalName().substringAfter(':') == "navlabel" }
+                    ?.children()?.firstOrNull { it.normalName().substringAfter(':') == "text" }?.text().orEmpty()
+                AuthoredLink(src, label)
+            }
+        return resolveDirectory(item.path, links)
+    }
+
+    private data class AuthoredLink(val href: String, val title: String)
+
+    private fun resolveDirectory(base: String, candidates: Sequence<AuthoredLink>): List<DirectoryEntry> {
+        val byPath = spine.indices.groupBy { spine[it].path }
+        data class Link(val number: Int, val spineIndex: Int, val path: String, val fragment: String, val title: String)
+        val links = candidates.mapIndexedNotNull { number, candidate ->
+            val href = candidate.href.trim()
+            try {
+                val path = internalPath(base, href)
+                val index = byPath[path]?.singleOrNull() ?: return@mapIndexedNotNull null
+                Link(number, index, path, URI(href).fragment.orEmpty(), candidate.title.trim().take(120).ifBlank { labels[index] })
+            } catch (_: SourceProblem) { null }
+        }.groupBy { it.path }
+        return links.flatMap { (path, targets) ->
+            val body = EpubTextDocument(text(path))
+            val plain = body.slice().text
+            targets.mapNotNull { link ->
+                val offset = if (link.fragment.isEmpty()) 0 else {
+                    val point = try { body.point(link.fragment) } catch (_: SourceProblem) { return@mapNotNull null }
+                    // Heading anchors occur before the projection inserts a block separator.
+                    // Snap to following text rather than landing on whitespace on the previous page.
+                    var start = point.offset
+                    while (start < plain.length && plain[start].isWhitespace()) start++
+                    if (start >= plain.length || Character.isLowSurrogate(plain[start])) return@mapNotNull null
+                    start
+                }
+                link.number to DirectoryEntry(chapters[link.spineIndex].id, link.title, offset)
+            }
+        }.sortedBy { it.first }.map { it.second }.distinctBy { it.key }
+    }
+
+    private fun tokens(value: String) = value.split(' ', '\t', '\r', '\n')
     private fun text(path:String)=try{Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(entries[path]?:bad("EPUB 资源缺失"))).toString()}catch(e:java.nio.charset.CharacterCodingException){bad("EPUB 文字编码不受支持")}
     private fun xml(path:String)=Jsoup.parse(text(path),"",Parser.xmlParser())
     suspend fun chapter(id:String):Chapter {
