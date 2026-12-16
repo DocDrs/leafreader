@@ -65,7 +65,7 @@ class Patch105UiTest {
   compose.waitUntil(10000){!vm.ui.value.shelfLoading};val old=runtime.request(runtime.key(owner,book.id))!!;val position=st.position(book.id)
   compose.openShelfDetails(book);compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${book.id}").fetchSemanticsNodes().isNotEmpty()}
   compose.onNodeWithTag("download-status-${book.id}").assertTextContains("下载失败",substring=true);compose.onNodeWithTag("download-book-${book.id}").performScrollTo().performClick();assertEquals(old.nonce,runtime.request(old.key)!!.nonce)
-  compose.onNodeWithText("加入下载队列").performClick();val next=runtime.request(old.key)!!;assertNotEquals(old.nonce,next.nonce);assertFalse(next.allowMetered);assertArrayEquals(bytes,cache.resource(book.id,w.version,"a"));assertEquals(position,st.position(book.id))
+  compose.onNodeWithTag("paper-download-confirm").performClick();val next=runtime.request(old.key)!!;assertNotEquals(old.nonce,next.nonce);assertFalse(next.allowMetered);assertArrayEquals(bytes,cache.resource(book.id,w.version,"a"));assertEquals(position,st.position(book.id))
   compose.onNodeWithTag("cancel-download-${book.id}").performScrollTo().performClick()
   compose.waitUntil(10000){compose.onAllNodesWithTag("download-status-${book.id}").fetchSemanticsNodes().any{it.config.toString().contains("已取消")}}
   assertEquals(0,w.calls.size);assertEquals(position,st.position(book.id));assertNull(vm.ui.value.book)

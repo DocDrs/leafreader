@@ -7,11 +7,14 @@ import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +27,7 @@ import androidx.compose.ui.window.DialogProperties
 /** Full-window forms own their insets once; only the middle is allowed to scroll. */
 @Composable internal fun SourceDialogScaffold(
     title:String, tag:String, dismiss:()->Unit,
+    paperForm:Boolean=false,
     actions:@Composable RowScope.()->Unit,
     content:@Composable ColumnScope.()->Unit
 ) {
@@ -41,27 +45,37 @@ import androidx.compose.ui.window.DialogProperties
             onDispose{}
         }
         val rounded=sourceDialogRoundedInsets()
-        Surface(Modifier.fillMaxSize(),color=HomeCanvas,contentColor=HomeInk) {
+        val keyboardOpen=WindowInsets.ime.getBottom(LocalDensity.current)>0
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val topGap=if(maxHeight>=600.dp && !keyboardOpen)if(paperForm)70.dp else 48.dp else 0.dp
+        Surface(Modifier.fillMaxSize().padding(top=topGap),shape=RoundedCornerShape(topStart=28.dp,topEnd=28.dp),
+            color=MaterialTheme.colorScheme.surface,contentColor=HomeInk) {
             BoxWithConstraints(Modifier.fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.ime).union(rounded))
-                .padding(horizontal=20.dp).testTag(tag).semantics{paneTitle=title}) {
+                .padding(horizontal=PaperSpec.Gutter).testTag(tag).semantics{paneTitle=title}) {
                 // With a tall keyboard in landscape, keep both actions reachable rather than
                 // measuring a large fixed title before the footer. Back still dismisses the IME first.
                 val compact=maxHeight<220.dp
                 Column(Modifier.fillMaxSize()) {
-                    if(!compact)Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                        DisplayText(title,fontSize=21.sp,lineHeight=27.sp,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
-                        TextButton(onClick=dismiss,modifier=Modifier.heightIn(min=48.dp).testTag("$tag-close")){DisplayText("关闭")}
+                    if(!compact && paperForm)Box(Modifier.fillMaxWidth().padding(top=7.dp),contentAlignment=Alignment.Center) {
+                        Box(Modifier.size(36.dp,4.dp).background(HomeLine,RoundedCornerShape(3.dp)))
                     }
+                    if(!compact)Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                        DisplayText(title,style=MaterialTheme.typography.headlineSmall,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                        PaperIconButton("close","关闭",dismiss,Modifier.testTag("$tag-close"))
+                    }
+                    if(!compact && !paperForm)HorizontalDivider(color=HomeLine)
                     content()
+                    if(!paperForm || compact)HorizontalDivider(color=HomeLine)
                     Row(Modifier.fillMaxWidth().padding(vertical=8.dp).testTag("$tag-actions"),
                         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        if(compact)TextButton(onClick=dismiss,modifier=Modifier.heightIn(min=48.dp).testTag("$tag-close")){DisplayText("关闭")}
+                        if(compact)PaperIconButton("close","关闭",dismiss,Modifier.testTag("$tag-close"))
                         actions()
                     }
                 }
             }
         }
+    }
     }
 }
 

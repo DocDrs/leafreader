@@ -1,6 +1,5 @@
 package app.leafreader
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,8 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -19,18 +16,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.leafreader.data.IndependentBookSource
 
-@Composable internal fun SourceSettingsRow(title:String,subtitle:String,tag:String,enabled:Boolean=true,open:()->Unit) {
+@Composable internal fun SourceSettingsRow(title:String,subtitle:String,tag:String,enabled:Boolean=true,icon:String?=null,open:()->Unit) {
     val color=HomeMuted
     Row(Modifier.fillMaxWidth().heightIn(min=64.dp).clickable(enabled=enabled,role=Role.Button,onClick=open)
         .testTag(tag).padding(vertical=14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        if(icon!=null)Surface(Modifier.size(34.dp).testTag("$tag-icon"),color=MaterialTheme.colorScheme.surfaceContainer,
+            shape=androidx.compose.foundation.shape.RoundedCornerShape(10.dp)) {
+            Box(contentAlignment=Alignment.Center){PaperGlyph(icon,HomeMuted,17.dp)}
+        }
         Column(Modifier.weight(1f)) {
-            DisplayText(title,fontSize=16.sp,lineHeight=22.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-            if(subtitle.isNotBlank())DisplayText(subtitle,fontSize=12.sp,lineHeight=17.sp,color=HomeMuted,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=4.dp))
+            DisplayText(title,fontSize=PaperSpec.Button,lineHeight=22.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+            if(subtitle.isNotBlank())DisplayText(subtitle,fontSize=PaperSpec.Supporting,lineHeight=17.sp,color=HomeMuted,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=4.dp))
         }
-        Canvas(Modifier.size(20.dp).testTag("$tag-arrow")) {
-            drawLine(color,Offset(size.width*.35f,size.height*.2f),Offset(size.width*.65f,size.height*.5f),2.dp.toPx(),StrokeCap.Round)
-            drawLine(color,Offset(size.width*.65f,size.height*.5f),Offset(size.width*.35f,size.height*.8f),2.dp.toPx(),StrokeCap.Round)
-        }
+        PaperGlyph("chev",color,17.dp,Modifier.testTag("$tag-arrow"))
     }
     HorizontalDivider(color=HomeLine)
 }
@@ -38,7 +36,7 @@ import app.leafreader.data.IndependentBookSource
 @Composable internal fun SourceManagement(kind:String,providers:List<IndependentBookSource>,dismiss:()->Unit,add:()->Unit,open:(String)->Unit) {
     val opds=kind=="opds"
     SourceDialogScaffold(if(opds)"OPDS 订阅"else"Legado 书源", "source-manager-$kind",dismiss,actions={
-                Button(onClick=add,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag(if(opds)"add-opds-subscription"else"import-legado")) {
+                Button(shape=androidx.compose.foundation.shape.RoundedCornerShape(PaperSpec.ButtonRadius), onClick=add,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag(if(opds)"add-opds-subscription"else"import-legado")) {
                     DisplayText(if(opds)"添加 OPDS 订阅"else"导入 Legado 书源")
                 }
     }) {

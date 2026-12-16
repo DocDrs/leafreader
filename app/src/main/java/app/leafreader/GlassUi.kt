@@ -27,8 +27,8 @@ import androidx.compose.ui.window.Dialog
 internal data class GlassColors(val dark:Boolean,val ink:Color,val muted:Color,val accent:Color,val canvas:Color)
 @Composable internal fun glassColors():GlassColors {
  val dark=MaterialTheme.colorScheme.surface.luminance()<.35f
- return if(dark)GlassColors(true,Color(0xFFEEF2EB),Color(0xFFB6C1B9),Color(0xFFFFB69E),Color(0xFF17221F))
- else GlassColors(false,Color(0xFF293C35),Color(0xFF69776F),Color(0xFF994B3B),Color(0xFFF5F6F1))
+ return if(dark)GlassColors(true,Color(0xFFECEFE8),Color(0xFFB3BDB5),Color(0xFFF0A08A),Color(0xFF141B18))
+ else GlassColors(false,Color(0xFF26302B),Color(0xFF5F6A63),Color(0xFFA8432F),Color(0xFFF6F3EC))
 }
 internal val HomeInk:Color @Composable get()=glassColors().ink
 internal val HomeMuted:Color @Composable get()=glassColors().muted
@@ -73,45 +73,38 @@ internal fun Modifier.softGlass(shape:Shape,c:GlassColors,paintBackground:Boolea
 @Composable internal fun HomeNavTargets(selected:String,select:(String)->Unit,c:GlassColors,modifier:Modifier) {
  val activeTint=LocalHomeAccent.current.color(c.dark)
  Row(modifier,verticalAlignment=Alignment.CenterVertically) {
-  listOf("shelf" to "书架","find" to "找书","settings" to "设置").forEachIndexed { i,(id,label)->
+  listOf("shelf" to "书架","find" to "找书","settings" to "设置").forEach { (id,label)->
    val active=selected==id
    Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(active && activeTint!=null)activeTint.copy(alpha=if(c.dark).22f else .14f)else if(active)c.ink.copy(alpha=if(c.dark).12f else .07f)else Color.Transparent)
     .selectable(active,role=Role.Tab,onClick={select(id)}).heightIn(min=58.dp).padding(vertical=7.dp).testTag("tab-$id"),
     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
     Column(Modifier.glassReadable(),horizontalAlignment=Alignment.CenterHorizontally) {
-     NavGlyph(i,c.ink)
+     PaperGlyph(if(id=="find")"search"else id,if(active)activeTint?:c.accent else c.muted)
      DisplayText(label,color=c.ink,fontSize=11.sp,lineHeight=16.sp,fontWeight=if(active)FontWeight.Bold else FontWeight.Medium,modifier=Modifier.padding(top=3.dp))
     }
    }
   }
  }
 }
-@Composable internal fun HomeSearchGlyph()=NavGlyph(1,LocalContentColor.current)
+@Composable internal fun HomeSearchGlyph()=PaperGlyph("search",LocalContentColor.current)
 
-@Composable private fun NavGlyph(index:Int,color:Color) {
- Canvas(Modifier.size(22.dp)) {
-  val u=size.width;val s=Stroke(1.65.dp.toPx(),cap=StrokeCap.Round,join=StrokeJoin.Round)
-  fun line(a:Float,b:Float,c:Float,d:Float)=drawLine(color,Offset(a*u,b*u),Offset(c*u,d*u),s.width,StrokeCap.Round)
-  when(index) {
-   0->{drawRoundRect(color,Offset(u*.18f,u*.14f),Size(u*.64f,u*.72f),androidx.compose.ui.geometry.CornerRadius(u*.06f),style=s);line(.34f,.15f,.34f,.85f);line(.47f,.34f,.67f,.34f);line(.47f,.48f,.67f,.48f)}
-   1->{drawCircle(color,u*.29f,Offset(u*.43f,u*.43f),style=s);line(.65f,.65f,.87f,.87f)}
-   else->{drawCircle(color,u*.32f,style=s);drawCircle(color,u*.11f,style=s);for(k in 0..7){val a=k*Math.PI/4;line((.5+.33*kotlin.math.cos(a)).toFloat(),(.5+.33*kotlin.math.sin(a)).toFloat(),(.5+.44*kotlin.math.cos(a)).toFloat(),(.5+.44*kotlin.math.sin(a)).toFloat())}}
-  }
- }
-}
-
-@Composable internal fun GlassRemoveConfirmation(enabled:Boolean,dismiss:()->Unit,remove:()->Unit) {
+@Composable internal fun GlassRemoveConfirmation(enabled:Boolean,titles:List<String> = emptyList(),dismiss:()->Unit,remove:()->Unit) {
  val c=glassColors();val backdrop=LocalGlassBackdrop.current
  Dialog(onDismissRequest=dismiss) {
   Column(Modifier.widthIn(max=360.dp).fillMaxWidth().softGlass(RoundedCornerShape(28.dp),c,paintBackground=backdrop==null)
    .refractNav(backdrop,c,backdrop?.frameSignal?:{0L},cornerDp=28f)
    .testTag("remove-shelf-confirm").padding(horizontal=24.dp).padding(top=24.dp,bottom=14.dp)) {
-   DisplayText("移出书架？",color=c.ink,fontSize=22.sp,lineHeight=29.sp,fontWeight=FontWeight.SemiBold)
+   val danger=MaterialTheme.colorScheme.error
+   PaperGlyph("trash",danger)
+   Spacer(Modifier.height(8.dp))
+   DisplayText("移出书架？",color=c.ink,style=MaterialTheme.typography.headlineSmall)
+   if(titles.isNotEmpty())DisplayText(titles.take(3).joinToString("、")+if(titles.size>3)" 等 ${titles.size} 本" else "",
+    color=c.muted,fontSize=13.sp,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,modifier=Modifier.padding(top=8.dp))
    Row(Modifier.fillMaxWidth().padding(top=16.dp),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
-    TextButton(onClick=dismiss,colors=ButtonDefaults.textButtonColors(contentColor=c.muted),modifier=Modifier.heightIn(min=48.dp)){DisplayText("取消")}
+    TextButton(onClick=dismiss,colors=ButtonDefaults.textButtonColors(contentColor=c.muted),modifier=Modifier.heightIn(min=48.dp)){PaperSmallAction("取消")}
     Spacer(Modifier.width(8.dp))
-    TextButton(onClick=remove,enabled=enabled,colors=ButtonDefaults.textButtonColors(contentColor=c.accent),
-     modifier=Modifier.heightIn(min=48.dp).clip(RoundedCornerShape(18.dp)).background(c.accent.copy(alpha=.09f)).testTag("confirm-remove-shelf")){DisplayText("移除",fontWeight=FontWeight.SemiBold)}
+    TextButton(onClick=remove,enabled=enabled,colors=ButtonDefaults.textButtonColors(contentColor=danger),
+     modifier=Modifier.heightIn(min=48.dp).clip(RoundedCornerShape(PaperSpec.SmallRadius)).background(danger.copy(alpha=.10f)).testTag("confirm-remove-shelf")){PaperSmallAction("移除")}
    }
   }
  }

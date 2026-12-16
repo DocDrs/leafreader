@@ -71,6 +71,8 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 ./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease assembleDebug assembleRelease
 ```
 
+纸墨界面测试包可用 `./gradlew -PleafreaderUiPreview=true assembleDebug` 构建，应用名「栖页·界面测试」，应用 ID `app.leafreader.uipreview`。它与正式版和旧预览版独立安装，不共享书架、会话或阅读记录，不需要卸载现有应用。
+
 Windows 使用 `gradlew.bat`。源码 release 默认未签名，使用自己的签名流程；官方发布证书私钥不在仓库中。自行构建通常不能覆盖已安装的官方同包名 APK，版本号增加不能解决签名不同。请用独立模拟器或测试机，不要为试源码而卸载现有应用。
 
 可选本机输入 `LEAFREADER_DEFAULT_BOOKHUB_ORIGIN` 仅在生成任务执行时读取，不包含任何真实值或示例真实地址。无输入仍为手填 HTTPS。仅接受无凭据、路径、query 或 fragment 的 HTTPS origin，错误不回显输入；设备已保存的地址和会话优先。带值构建须在无 Git 的隔离目录，使用独立临时 Gradle 用户目录，并加 `--no-configuration-cache --no-build-cache -Pkotlin.incremental=false -Pkotlin.compiler.execution.strategy=in-process`；不用 debug 日志或 Build Scan，不运行会记录目标的 UI 测试，编译后移除临时生成区。带值 APK 的地址可提取，不能公开发布。公开 Release 不设置此输入。

@@ -5,6 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+// An opt-in APK for UI acceptance. It cannot replace any installed production or older preview APK.
+val uiPreview = providers.gradleProperty("leafreaderUiPreview").map(String::toBoolean).orElse(false)
 val robolectricSdk by configurations.creating
 val robolectricCompileSdk by configurations.creating
 android {
@@ -18,8 +20,18 @@ android {
         versionCode = 1200
         versionName = "1.2.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["leafreaderLabel"] = "栖页"
     }
-    buildTypes { getByName("release") { isDebuggable = false } }
+    buildTypes {
+        getByName("release") { isDebuggable = false }
+        getByName("debug") {
+            if (uiPreview.get()) {
+                applicationIdSuffix = ".uipreview"
+                versionNameSuffix = "-ui-preview.1"
+                manifestPlaceholders["leafreaderLabel"] = "栖页·界面测试"
+            }
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }

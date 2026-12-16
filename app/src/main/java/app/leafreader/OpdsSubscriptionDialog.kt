@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
     var name by remember{mutableStateOf("")};var url by remember{mutableStateOf("")};var rights by remember{mutableStateOf(false)}
     val close={vm.cancelAddCatalog();dismiss()}
     SourceDialogScaffold("添加 OPDS 订阅","opds-add-dialog",close,actions={
-                Button(enabled=name.isNotBlank()&&url.isNotBlank()&&rights&&!state.addingCatalog,onClick={vm.addOpds(name,url,rights,dismiss)},modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("opds-add-confirm")){DisplayText("添加")}
+                Button(shape=androidx.compose.foundation.shape.RoundedCornerShape(PaperSpec.ButtonRadius), enabled=name.isNotBlank()&&url.isNotBlank()&&rights&&!state.addingCatalog,onClick={vm.addOpds(name,url,rights,dismiss)},modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("opds-add-confirm")){DisplayText("添加")}
     }) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(name,{name=it},label={DisplayText("名称")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("opds-name"))

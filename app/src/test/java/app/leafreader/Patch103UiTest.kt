@@ -44,7 +44,7 @@ class Patch103UiTest {
   val vault=MemorySessionVault()
   compose.runOnUiThread{vm=ReaderViewModel(compose.activity.application,sessionVault=vault,linkBookHubShelf=false);vm.selectTab("settings");compose.activity.setContent{MaterialTheme{ReaderApp(vm)}};vm.signOut()}
   compose.onNodeWithText("知道了").performClick()
-  compose.onNodeWithTag("offline-retention-note").assertDoesNotExist();compose.onNodeWithTag("settings-source").performClick();compose.onNodeWithText(OfflineRetention.NOTE).assertExists();compose.onNodeWithText("关闭").performClick()
+  compose.onNodeWithTag("offline-retention-note").assertDoesNotExist();compose.onNodeWithTag("settings-source").performClick();compose.onNodeWithText(OfflineRetention.NOTE).assertExists();compose.onNodeWithContentDescription("关闭").performClick()
   compose.runOnUiThread{val cold=ReaderViewModel(compose.activity.application,sessionVault=vault,linkBookHubShelf=false);cold.selectTab("settings");compose.activity.setContent{MaterialTheme{ReaderApp(cold)}}}
   compose.onNodeWithTag("offline-retention-note").assertDoesNotExist();assertEquals(OfflineRetention.NOTE,vm.ui.value.retentionNote)
   compose.onNodeWithTag("offline-management").performScrollTo().assertIsNotEnabled()

@@ -44,7 +44,7 @@ class Patch104UiTest {
   compose.waitUntil(10000){!vm.ui.value.shelfLoading && vm.ui.value.shelfBooks.isNotEmpty()};val a=vm.ui.value.shelfBooks.single()
   compose.onNodeWithTag("tab-shelf").performClick();node(a).performClick();compose.waitUntil(10000){reader()!=null};compose.runOnIdle{reader()!!.turn(1);reader()!!.performClick()}
   val position=vm.positionOf(a);assertTrue(position!!.offset>0)
-  compose.onNodeWithText("←  书架").performClick();compose.runOnIdle{vm.signOut()};compose.onNodeWithText("知道了").performClick();compose.onNodeWithTag("tab-shelf").performClick();node(a).assertExists()
+  compose.onNodeWithContentDescription("返回书架").performClick();compose.runOnIdle{vm.signOut()};compose.onNodeWithText("知道了").performClick();compose.onNodeWithTag("tab-shelf").performClick();node(a).assertExists()
   val before=calls.size;node(a).performClick();compose.waitUntil(10000){vm.ui.value.error!=null};assertEquals(before,calls.size);assertEquals(position,vm.positionOf(a));compose.onNodeWithText("返回书架").performClick()
   compose.runOnIdle{vm.connect("https://global-ui.fixture.invalid","b","fake")};compose.waitUntil(10000){!vm.ui.value.shelfLoading && vm.ui.value.shelfBooks.size==2};compose.onNodeWithTag("tab-shelf").performClick()
   val b=vm.ui.value.shelfBooks.single{it.sourceId==vm.store.sourceId};node(a).assertExists();node(b).assertExists();assertNull(vm.positionOf(b))

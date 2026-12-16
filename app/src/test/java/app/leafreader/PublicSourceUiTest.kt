@@ -55,7 +55,7 @@ class PublicSourceUiTest {
   start();val revision=vm.ui.value.connectionRevision
   compose.onNodeWithTag("tab-find").performClick();compose.onNodeWithTag("source-gutenberg").performClick();compose.onNodeWithTag("browse-gutenberg").performClick()
   await{!vm.ui.value.findLoading && vm.ui.value.books.size==20};shot("public-browse")
-  compose.onNodeWithTag("find-book-pg:1").performClick();compose.onNodeWithText("古登堡计划 · 公开源").assertIsDisplayed();compose.onNodeWithText("←  返回").performClick();assertFalse(public.calls.any{it.endsWith(".epub")})
+  compose.onNodeWithTag("find-book-pg:1").performClick();compose.onNodeWithText("古登堡计划 · 公开源").assertIsDisplayed();compose.onNodeWithContentDescription("返回").performClick();assertFalse(public.calls.any{it.endsWith(".epub")})
   compose.onNodeWithTag("add-shelf-pg:1").performClick();compose.onNodeWithTag("find-book-pg:1").assertDoesNotExist()
   compose.onNodeWithTag("tab-shelf").performClick();compose.onNodeWithTag("shelf-book-pg:1").performClick()
   await{vm.ui.value.chapter!=null && !vm.ui.value.loading};assertEquals("封面",vm.ui.value.chapter!!.title)

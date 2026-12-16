@@ -80,13 +80,14 @@ class BookHubAppFlowTest {
             compose.onNodeWithTag("find-search-input").performTextInput("灯")
             compose.onNodeWithTag("find-search-submit").performClick()
             compose.waitUntil(30000) { compose.onAllNodesWithTag("find-book-public:2").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("find-directory-public:2").performScrollTo().performClick()
+            compose.onNodeWithTag("find-book-public:2").performScrollTo().performClick()
+            compose.onNodeWithTag("detail-directory").performScrollTo().performClick()
             compose.waitUntil(30000) { compose.onAllNodesWithText("第二章　归岸").fetchSemanticsNodes().isNotEmpty() }
             compose.runOnIdle {
                 assertNull(vm.store.position("public:2")); assertEquals(0L, vm.store.lastEnteredAt("public:2"))
             }
             compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            compose.onNodeWithTag("find-read-public:2").performScrollTo().performClick()
+            compose.onNodeWithTag("detail-read").performScrollTo().performClick()
             compose.waitUntil(30000) { reader() != null }
             compose.runOnIdle { assertTrue(reader()!!.contentDescription.contains("第一章")); reader()!!.performClick() }
             compose.waitForIdle()
@@ -103,7 +104,7 @@ class BookHubAppFlowTest {
             compose.waitUntil(30000) { reader()?.contentDescription?.contains("第二章") == true }
             var position = 0
             compose.runOnIdle { reader()!!.turn(1); position = reader()!!.currentOffset; assertTrue(position > 0); reader()!!.performClick() }
-            compose.onNodeWithText("←  书架").performClick()
+            compose.onNodeWithContentDescription("返回书架").performClick()
             compose.onNodeWithTag("shelf-book-public:2").assertDoesNotExist()
             compose.onNodeWithTag("tab-find").performClick()
             compose.onNodeWithTag("add-shelf-public:2").performScrollTo().performClick()

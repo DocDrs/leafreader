@@ -41,7 +41,7 @@ class OfflineControlsTest {
         compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${book.id}").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("download-book-${book.id}").performScrollTo().performClick()
         compose.onNodeWithTag("download-wifi").assertIsSelected();compose.onNodeWithTag("download-metered").assertIsNotSelected().performClick()
-        compose.onNodeWithText("加入下载队列").performClick()
+        compose.onNodeWithTag("paper-download-confirm").performClick()
         compose.runOnIdle{assertTrue(runtime.request(runtime.key(book.sourceId,book.id))!!.allowMetered)}
         compose.onNodeWithTag("clear-download-${book.id}").performScrollTo().performClick()
         compose.onNodeWithText("清除缓存与进度").performClick()

@@ -78,16 +78,13 @@ class Glass1101UiTest {
   compose.onNodeWithTag("tab-settings").performClick()
   compose.waitUntil(15000){compose.waitForIdle();compose.onAllNodesWithText("正在统计本机占用…").fetchSemanticsNodes().isEmpty()}
   compose.onNodeWithTag("nav-refraction-toggle").performScrollTo();compose.waitForIdle()
-  // The new version footer makes this control no longer the last child. Bring it above the
-  // transparent navigation overlay with the same physical upward scroll a user performs.
-  compose.onNodeWithTag("settings-page").performTouchInput{swipe(androidx.compose.ui.geometry.Offset(width*.4f,height*.55f),androidx.compose.ui.geometry.Offset(width*.4f,height*.15f),300)}
   assertTrue(compose.onNodeWithTag("nav-refraction-toggle").assertIsDisplayed().fetchSemanticsNode().boundsInRoot.bottom<=compose.onNodeWithTag("floating-home-nav").fetchSemanticsNode().boundsInRoot.top)
   compose.onNodeWithTag("nav-refraction-toggle").performClick().assertIsOff();geometry(bottom=72)
   compose.onNodeWithTag("tab-shelf").performClick();val b=capture(compose.activity.window.decorView);save("full-width-small-large",b);b.recycle()
  }
  @Test fun menuAndMinimalConfirmationNeverContaminateTheActivityBackplate() {
   setup();insets(bottom=48);compose.startShelfManagement(vm,"local:1");val before=capture(compose.activity.window.decorView)
-  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()
+  compose.onNodeWithTag("shelf-batch-remove").performClick()
   compose.onNodeWithTag("remove-shelf-confirm").assert(SemanticsMatcher.expectValue(NavRenderBackend,"static"))
   compose.onNodeWithText("移出书架？").assertIsDisplayed();compose.onNodeWithText("取消").assertIsDisplayed();compose.onNodeWithText("移除",substring=false).assertIsDisplayed()
   val behindConfirm=capture(compose.activity.window.decorView);assertTrue(before.sameAs(behindConfirm))

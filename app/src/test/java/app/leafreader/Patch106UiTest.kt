@@ -69,7 +69,10 @@ class Patch106UiTest {
   setup(complete=false,failed=true,largeFont=true);open()
   compose.onNodeWithTag("download-status-${book.id}").performScrollTo().assertTextEquals("下载失败")
   val request=runtime.request(runtime.key(book.sourceId,book.id))!!
-  compose.onNodeWithTag("download-book-${book.id}").performScrollTo().assertIsDisplayed().assertTextContains("重试下载",substring=true).performClick()
+  // A long title at large text size can place this control below the fold.
+  // Scroll against its unmerged bounds, then require the visible, clickable button.
+  compose.onNodeWithTag("download-book-${book.id}",useUnmergedTree=true).performScrollTo()
+  compose.onNodeWithTag("download-book-${book.id}").assertIsDisplayed().assertTextContains("重试下载",substring=true).performClick()
   compose.onNodeWithTag("download-wifi").performScrollTo().assertIsSelected()
   compose.onNodeWithTag("download-metered").performScrollTo().assertIsDisplayed();compose.onNodeWithText("取消").performClick()
   assertEquals(request.nonce,runtime.request(request.key)!!.nonce)
@@ -77,7 +80,7 @@ class Patch106UiTest {
   compose.onNodeWithTag("clear-download-${book.id}").performScrollTo().performClick();compose.onNodeWithText("清除缓存与进度").performClick()
   compose.waitUntil(10000){runtime.cache(book.sourceId).status(book.id).saved==0};assertNull(vm.positionOf(book));assertTrue(vm.isOnShelf(book));assertEquals(0,w.calls.size)
   back();compose.startShelfManagement(vm,book.id)
-  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithText("取消").performClick();assertTrue(vm.isOnShelf(book));assertNull(vm.positionOf(book))
+  compose.onNodeWithTag("shelf-batch-remove").performClick();compose.onNodeWithText("取消").performClick();assertTrue(vm.isOnShelf(book));assertNull(vm.positionOf(book))
  }
  @Test fun systemBackAndVisibleBackKeepTheBookAndItsProgress() {
   setup();val position=vm.positionOf(book);open()

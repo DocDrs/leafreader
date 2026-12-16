@@ -6,6 +6,8 @@ data class ShelfUpdateRecord(val state:String="NONE",val attemptAt:Long=0,val su
 
 data class ShelfOperationRecord(val present:Boolean=true,val state:String="NONE",val at:Long=0,val reason:String="")
 
+internal data class ShelfReadingProgress(val chapterTitle:String,val percent:Double?)
+
 data class ReadingPosition(val chapterId: String, val offset: Int, val updatedAt: Long = System.currentTimeMillis(), val graphicId: String? = null)
 data class ReaderSettings(val fontSp: Float = 21f, val lineSpacing: Float = 1.55f, val palette: Int = 0,
     val paragraphSpacingDp: Float = 18f, val horizontalMarginDp: Float = 26f, val verticalMarginDp: Float = 25f) {
@@ -26,18 +28,40 @@ class ReadingStore(context: Context, val sourceId: String) {
         val chapter = prefs.getString("$bookId.chapter", null) ?: return null
         return ReadingPosition(chapter, prefs.getInt("$bookId.offset", 0).coerceAtLeast(0), prefs.getLong("$bookId.time", 0), prefs.getString("$bookId.graphic", null))
     }
-    fun save(bookId: String, chapterId: String, offset: Int, graphicId: String? = null) {
+    fun save(bookId: String, chapterId: String, offset: Int, graphicId: String? = null) { synchronized(prefs) {
         // Small atomic write: it must survive immediate process termination after a page turn.
-        prefs.edit().putString("$bookId.chapter", chapterId).putInt("$bookId.offset", offset.coerceAtLeast(0))
+        val old=position(bookId)
+        val edit=prefs.edit()
+        if(old?.chapterId!=chapterId || old?.offset!=offset.coerceAtLeast(0) || old?.graphicId!=graphicId)
+            edit.remove("$bookId.shelf-progress-v1")
+        edit.putString("$bookId.chapter", chapterId).putInt("$bookId.offset", offset.coerceAtLeast(0))
             .putString("$bookId.graphic", graphicId)
             .putInt("$bookId.history.$chapterId", offset.coerceAtLeast(0))
             .putLong("$bookId.time", System.currentTimeMillis()).putString("lastBook", bookId).commit()
+    } }
+
+    /** Presentation metadata may be refreshed without changing the reading position or recency. */
+    internal fun recordShelfProgress(bookId:String,chapterId:String,offset:Int,graphicId:String?,title:String,percent:Double?) = synchronized(prefs) {
+        val saved=position(bookId) ?: return@synchronized
+        if(cleanupPending(bookId) || saved.chapterId!=chapterId || saved.offset!=offset || saved.graphicId!=graphicId)return@synchronized
+        val key="$bookId.shelf-progress-v1"
+        val value=org.json.JSONObject().put("title",title.trim().take(600))
+            .put("percent",percent?.takeIf{it.isFinite() && it in 0.0..100.0} ?: org.json.JSONObject.NULL).toString()
+        if(prefs.getString(key,null)!=value)prefs.edit().putString(key,value).commit()
+    }
+
+    internal fun shelfProgress(bookId:String):ShelfReadingProgress? = synchronized(prefs) {
+        if(position(bookId)==null || cleanupPending(bookId))return@synchronized null
+        prefs.getString("$bookId.shelf-progress-v1",null)?.let { raw -> runCatching {
+            val j=org.json.JSONObject(raw)
+            ShelfReadingProgress(j.getString("title"),j.optDouble("percent").takeIf{it.isFinite() && it in 0.0..100.0})
+        }.getOrNull() }
     }
     /** Progress removal and optional hiding commit atomically before any file cleanup. */
     fun requestCleanup(bookId:String,hide:Boolean=false,remoteHide:Boolean=false,cleanupId:String?=null):Boolean = synchronized(prefs) {
         val edit=prefs.edit().putString("cleanup-pending-v1:$bookId",cleanupId?:java.util.UUID.randomUUID().toString())
             .putLong("$bookId.progress-cleared-v1",System.currentTimeMillis())
-        for(key in listOf("chapter","offset","time","graphic","entered"))edit.remove("$bookId.$key")
+        for(key in listOf("chapter","offset","time","graphic","entered","shelf-progress-v1"))edit.remove("$bookId.$key")
         for(key in prefs.all.keys)if(key.startsWith("$bookId.history.") || key.startsWith("recovery-$bookId-"))edit.remove(key)
         if(lastBook()==bookId)edit.remove("lastBook")
         if(recentBook()?.id==bookId)edit.remove("recentBook")

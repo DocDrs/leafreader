@@ -28,13 +28,13 @@ class AppFlowTest {
         return null
     }
     private fun reader(): NativeReaderView = findReader(compose.activity.window.decorView)!!
-    private fun snapshot(name: String) {
+    private fun snapshot(name: String,dialog:Boolean=false) {
         compose.runOnIdle {
-            val view = compose.activity.window.decorView
-            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            view.draw(Canvas(bitmap))
+            val view=compose.activity.window.decorView
+            val bitmap=if(dialog)capturePaperDialog(compose.activity) else
+                Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also{view.draw(Canvas(it))}
             val folder = File("build/robolectric-previews").apply { mkdirs() }
-            File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) };bitmap.recycle()
         }
     }
 
@@ -73,7 +73,9 @@ class AppFlowTest {
         compose.runOnIdle { reader().turn(1); saved = reader().currentOffset; assertTrue(saved > 0) }
         snapshot("03-reading")
         compose.runOnIdle { reader().performClick() }
-        compose.onNodeWithText("阅读设置").performClick()
+        snapshot("06-paper-reader-menu")
+        compose.onNodeWithText("字体版式").performClick()
+        snapshot("07-reader-layout-sheet",true)
         compose.onNodeWithText("A+").performClick()
         compose.onNodeWithContentDescription("行距").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(1.7f) }
         compose.onNodeWithContentDescription("段落间距").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(24f) }
@@ -84,13 +86,13 @@ class AppFlowTest {
         snapshot("04-reader-after-font-change")
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
-        compose.onNodeWithText("收起").performClick()
+        compose.onNodeWithContentDescription("收起阅读菜单").performClick()
         snapshot("05-kraft-reading")
         compose.activityRule.scenario.recreate()
         compose.waitUntil(30000) { findReader(compose.activity.window.decorView) != null }
         compose.runOnIdle { assertEquals(saved, reader().currentOffset) }
         compose.runOnIdle { reader().performClick() }
-        compose.onNodeWithText("←  书架").performClick()
+        compose.onNodeWithContentDescription("返回书架").performClick()
         compose.onNodeWithTag("tab-shelf").assertIsSelected()
         compose.onNodeWithTag("shelf-book-fixture-layout-2").performClick()
         compose.waitUntil(30000) { findReader(compose.activity.window.decorView) != null }

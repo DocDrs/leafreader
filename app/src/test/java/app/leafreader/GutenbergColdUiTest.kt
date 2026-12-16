@@ -51,7 +51,7 @@ class GutenbergColdUiTest {
    // Details also display simplified; the original Book model is unchanged.
    compose.onNodeWithTag("find-book-pg:24264").performClick()
    compose.onNodeWithText("红楼梦",useUnmergedTree=true).assertExists()
-   compose.onNodeWithText("←  返回").performClick()
+   compose.onNodeWithContentDescription("返回").performClick()
    compose.onNodeWithTag("find-search-clear").performClick();compose.onNodeWithTag("browse-gutenberg").performClick();compose.waitUntil(5000){compose.waitForIdle();!vm.ui.value.findLoading&&vm.ui.value.books.size==20}
    compose.onNodeWithTag("find-empty").assertDoesNotExist();assertTrue(vm.ui.value.hasMore)
   }finally{source.close()}

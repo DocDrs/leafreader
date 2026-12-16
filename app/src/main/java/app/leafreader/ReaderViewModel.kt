@@ -88,6 +88,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     private val cleanupRuntime by lazy { offlineRuntime?:OfflineDownloads(getApplication(),scheduleJobs=false) }
     private val cleanupJobs=mutableMapOf<String,Job>()
     private val bookOperations=java.util.concurrent.ConcurrentHashMap<String,Long>()
+    private val shelfCacheChecks=kotlinx.coroutines.sync.Semaphore(2)
     private val chapterChecks=kotlinx.coroutines.sync.Semaphore(2)
     private val membershipMutex=kotlinx.coroutines.sync.Mutex()
     private val membershipJobs=mutableMapOf<String,Job>()
@@ -143,7 +144,7 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         viewModelScope.launch {
             OfflineEvents.revision.collectLatest {
                 delay(100)
-                // Per-book integrity is checked only when its actions are opened, never across the shelf.
+                // Shelf cache badges re-read local state; BookHub integrity verification stays on its explicit paths.
                 state.update{it.copy(automaticWifi=globalDownloadPrefs.enabled(),automaticWifiOnly=globalDownloadPrefs.wifiOnly(),offline=offlineRuntime?.connection?.online==false,downloadRevision=it.downloadRevision+1)}
             }
         }
@@ -214,6 +215,15 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         return if(state.value.book?.key==book.key)activeReadingSource?:authorized else authorized
     }
     fun positionOf(book: Book) = storeFor(book).position(book.id)
+    internal fun shelfProgressOf(book:Book) = storeFor(book).shelfProgress(book.id)
+    internal fun recordShelfProgress(bookKey:String,readerRevision:Int,offset:Int,graphicId:String?,snapshot:app.leafreader.reader.ReadingProgressSnapshot) {
+        val current=state.value
+        val book=current.book?.takeIf{it.key==bookKey} ?: return
+        val chapter=current.chapter ?: return
+        if(current.loading || current.error!=null || current.revision!=readerRevision || current.offset!=offset || current.graphicId!=graphicId)return
+        val percent=snapshot.bookPercentExact?.let{if(snapshot.bookPercent==100)100.0 else it.coerceIn(0.0,99.99)}
+        storeFor(book).recordShelfProgress(book.id,chapter.id,offset,graphicId,chapter.title,percent)
+    }
     suspend fun shelfCover(book:Book):android.graphics.Bitmap? {
         if (isImportedBook(book)) return importedBooks.thumbnail(book.id)
         publicSource(book)?.let{return it.thumbnail(book.id)}
@@ -504,6 +514,27 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
         }
     }
     fun cleanupPending(book:Book)=storeFor(book).cleanupPending(book.id)
+    /** Visible list rows only. Never fetch network content or verify BookHub body hashes here. */
+    internal suspend fun shelfCacheBadge(book:Book):ShelfCacheBadge? {
+        shelfCacheChecks.acquire()
+        try {
+            if(cleanupPending(book) || book.key in state.value.clearingBooks)return null
+            if(isImportedBook(book))return ShelfCacheBadge.LOCAL.takeIf{importedBooks.hasCopy(book.id)}
+            val provider=publicSource(book)
+            val status=if(provider!=null) provider.status(book.id) else {
+                val runtime=offlineRuntime?:return null
+                if(!canManageOffline(book))return null
+                withContext(Dispatchers.IO){runtime.cache(book.sourceId).status(book.id)}
+            }
+            return when {
+                status.complete -> ShelfCacheBadge.COMPLETE
+                status.saved>0 -> ShelfCacheBadge.PARTIAL
+                else -> null
+            }
+        }catch(e:CancellationException){throw e}
+        catch(_:Exception){return null}
+        finally{shelfCacheChecks.release()}
+    }
     suspend fun inspectDownload(book:Book,chapterId:String?=null):OfflineStatus {
         publicSource(book)?.let{return it.status(book.id)}
         val runtime=offlineRuntime?:return OfflineStatus()

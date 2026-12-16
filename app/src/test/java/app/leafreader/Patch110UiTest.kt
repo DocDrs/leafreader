@@ -43,7 +43,7 @@ class Patch110UiTest {
  }
  @Test fun remoteRemovalConfirmationFailureRetryAndLocalCleanupAreExplicit() {
   setup();wire.failure=409
-  compose.onNodeWithTag("shelf-book-${b.id}").performTouchInput{longClick()};compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()
+  compose.onNodeWithTag("shelf-book-${b.id}").performTouchInput{longClick()};compose.onNodeWithTag("shelf-batch-remove").performClick()
   compose.onNodeWithText("移出书架？").assertExists();compose.onNodeWithText("同时清除本机下载和阅读进度").assertDoesNotExist();capture("01-remote-confirm",true)
   compose.onNodeWithTag("confirm-remove-shelf").performClick();await{vm.ui.value.notice!=null && !vm.membershipBusy(b)}
   compose.onNodeWithText("知道了").performClick();assertTrue(vm.isOnShelf(b));assertEquals(27,vm.positionOf(b)!!.offset)

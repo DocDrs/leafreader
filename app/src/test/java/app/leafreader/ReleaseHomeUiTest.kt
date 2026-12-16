@@ -88,7 +88,7 @@ class ReleaseHomeUiTest {
         await{!vm.ui.value.findLoading && vm.ui.value.books.size==1}
         compose.onNodeWithTag("find-book-public:1").assertDoesNotExist();compose.onNodeWithTag("find-book-public:4").assertIsDisplayed()
         await{compose.onAllNodesWithTag("shelf-real-cover-public:4",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()};snapshot("04-find-results")
-        compose.onNodeWithTag("find-directory-public:4").assertIsDisplayed();compose.onNodeWithTag("find-read-public:4").assertIsDisplayed()
+        compose.onNodeWithTag("find-book-public:4").performClick();compose.onNodeWithTag("detail-directory").assertExists();compose.onNodeWithTag("detail-read").assertExists();compose.onNodeWithTag("detail-back").performClick()
         compose.onNodeWithTag("add-shelf-public:4").performClick();compose.onNodeWithTag("find-book-public:4").assertDoesNotExist()
         compose.onNodeWithTag("find-load-more").performClick();await{!vm.ui.value.findLoading && vm.ui.value.books.any{it.id=="public:5"}}
         compose.onNodeWithTag("find-search-clear").performClick();compose.onNodeWithTag("find-unsubmitted").assertIsDisplayed();compose.onNodeWithTag("find-book-public:5").assertDoesNotExist()
@@ -141,7 +141,7 @@ class ReleaseHomeUiTest {
     @Test @Config(qualifiers="w320dp-h480dp-hdpi")
     fun largeFontSearchControlsAndManagementRemainReachableWithAccessibleSelectionAndBackExit() {
         setup(true);compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick()
-        compose.onNodeWithTag("shelf-batch-download").performScrollTo().assertIsDisplayed();snapshot("05-small-management")
+        compose.onNodeWithTag("shelf-batch-download").assertIsDisplayed();snapshot("05-small-management")
         compose.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()}
         compose.onNodeWithTag("shelf-selected-count").assertDoesNotExist()
         compose.onNodeWithTag("shelf-book-public:1").performSemanticsAction(SemanticsActions.OnLongClick){it()};compose.onNodeWithTag("shelf-manage-exit").performClick()
@@ -149,7 +149,7 @@ class ReleaseHomeUiTest {
         val input=compose.onNodeWithTag("find-search-input").fetchSemanticsNode().boundsInRoot
         val clear=compose.onNodeWithTag("find-search-clear").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val submit=compose.onNodeWithTag("find-search-submit").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        assertTrue(clear.left>=input.left && clear.right<=submit.left && submit.right<=input.right)
+        assertTrue(submit.left>=input.left && submit.right<=clear.left && clear.right<=input.right)
         snapshot("06-small-search");compose.onNodeWithTag("find-search-clear").performClick();compose.onNodeWithTag("find-unsubmitted").assertIsDisplayed()
     }
 }

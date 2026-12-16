@@ -36,11 +36,11 @@ class HomeRedesignUiTest {
         override suspend fun chapters(bookId:String)=listOf(ChapterRef("one","第一章"))
         override suspend fun chapter(bookId:String,chapterId:String)=Chapter(chapterId,"第一章",listOf("这段文字只用于验证本机界面与续读。".repeat(100)))
     }
-    private fun setup(source:Source) {
+    private fun setup(source:Source,catalogs:List<IndependentBookSource> = emptyList()) {
         compose.runOnUiThread {
             compose.activity.viewModelStore.clear()
             vm=androidx.lifecycle.ViewModelProvider(compose.activity,object:androidx.lifecycle.ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST") override fun<T:androidx.lifecycle.ViewModel>create(modelClass:Class<T>):T=ReaderViewModel(compose.activity.application,source,sessionVault=MemorySessionVault(),linkBookHubShelf=false) as T
+                @Suppress("UNCHECKED_CAST") override fun<T:androidx.lifecycle.ViewModel>create(modelClass:Class<T>):T=ReaderViewModel(compose.activity.application,source,sessionVault=MemorySessionVault(),linkBookHubShelf=false,independentSources=catalogs) as T
             })[ReaderViewModel::class.java]
             compose.activity.setContent{MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFA94435),background=Color(0xFFF7F3EB),surface=Color(0xFFF7F3EB),onBackground=Color(0xFF2F302A),onSurface=Color(0xFF2F302A),surfaceContainer=Color(0xFFF0EAE0))){ReaderApp(vm)}}
         }
@@ -64,7 +64,14 @@ class HomeRedesignUiTest {
         compose.onNodeWithText("刷新").assertDoesNotExist();compose.onNodeWithText("下载设置").assertDoesNotExist()
     }
     @Test fun emptyShelfSupportsPullAndAccessibleRefreshWithoutInventingBooks() {
-        val source=Source(0);setup(source);pull();await{source.calls==2 && !vm.ui.value.shelfLoading}
+        val source=Source(0);setup(source)
+        compose.onNodeWithTag("paper-empty-art").assertIsDisplayed()
+        compose.onNodeWithTag("shelf-layout").assertDoesNotExist()
+        val find=compose.onNodeWithTag("empty-shelf-find").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val import=compose.onNodeWithTag("empty-shelf-import").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertEquals(find.center.y,import.center.y,1f)
+        snapshot("13-empty-shelf")
+        pull();await{source.calls==2 && !vm.ui.value.shelfLoading}
         val actions=compose.onNodeWithTag("shelf-refresh").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         compose.runOnIdle{assertTrue(actions.single{it.label=="刷新书架"}.action())}
         await{source.calls==3 && !vm.ui.value.shelfLoading};compose.runOnIdle{assertTrue(vm.ui.value.shelfBooks.isEmpty())}
@@ -78,13 +85,13 @@ class HomeRedesignUiTest {
         compose.onNodeWithTag("shelf-book-home-5").assertIsDisplayed()
         compose.onNodeWithTag("tab-find").performClick();compose.onNodeWithText("来源").assertDoesNotExist()
         compose.onNodeWithTag("find-login").performClick();compose.onNodeWithTag("tab-settings").assertIsSelected()
-        compose.onNodeWithTag("settings-source").performClick();compose.onNodeWithTag("source-address-editor").assertIsDisplayed();compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithTag("settings-source").performClick();compose.onNodeWithTag("source-address-editor").assertIsDisplayed();compose.onNodeWithContentDescription("关闭").performClick()
         compose.activityRule.scenario.recreate();compose.onNodeWithTag("tab-settings").assertIsSelected()
         compose.onNodeWithTag("tab-shelf").performClick()
         compose.onNodeWithTag("shelf-list").performScrollToIndex(0)
         val book=vm.ui.value.shelfBooks.first{it.id=="home-0"}
         compose.onNodeWithTag("shelf-details-${book.key}").performTouchInput{click()}
-        compose.onNodeWithTag("book-details").assertIsDisplayed()
+        compose.onNodeWithTag("book-details").assertIsDisplayed();snapshot("04-details")
         compose.onNodeWithTag("detail-summary").assertTextEquals(book.description)
         compose.onNodeWithText(book.author).assertIsDisplayed()
         compose.onNodeWithTag("detail-directory").assertExists()
@@ -95,6 +102,15 @@ class HomeRedesignUiTest {
         compose.onNodeWithTag("shelf-book-home-0").performTouchInput{longClick()}
         compose.runOnIdle{assertEquals(setOf(book.key),vm.ui.value.shelfSelection);assertNull(vm.ui.value.book)}
         compose.onNodeWithTag("shelf-details-${book.key}").assertDoesNotExist()
+        val page=compose.onNodeWithTag("shelf-management-screen").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
+        assertEquals(root,page)
+        val footer=compose.onNodeWithTag("paper-batch-bar").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue(footer.center.y>page.height*.85f)
+        compose.onNodeWithTag("shelf-book-home-0").assertIsDisplayed().assertIsOn()
+        compose.onNodeWithTag("tab-shelf").assertDoesNotExist()
+        compose.onNodeWithTag("shelf-refresh").assertDoesNotExist()
+        snapshot("05-management")
         compose.onNodeWithTag("shelf-manage-exit").performClick()
         compose.onNodeWithTag("shelf-book-home-0").performClick();await{!vm.ui.value.loading && vm.ui.value.chapter!=null}
         compose.onNodeWithTag("tab-settings").assertDoesNotExist();compose.runOnIdle{vm.position(23);vm.backToShelf()}
@@ -110,7 +126,118 @@ class HomeRedesignUiTest {
         compose.onNodeWithTag("detail-summary").performScrollTo().assertTextEquals("书源未提供简介")
         compose.onNodeWithTag("detail-back").performScrollTo().performClick()
         compose.onNodeWithTag("tab-settings").performClick();compose.onNodeWithTag("automatic-wifi").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("settings-source").performScrollTo().performClick();compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithTag("settings-source").performScrollTo().performClick();compose.onNodeWithContentDescription("关闭").performClick()
         compose.onNodeWithTag("tab-settings").assertIsSelected()
     }
+    @Test fun paperGridKeepsDetailsAndExactLongPressWithoutOpeningReader(){
+        setup(Source(8))
+        val book=vm.ui.value.shelfBooks.first{it.id=="home-0"}
+        compose.onNodeWithTag("shelf-layout").performClick()
+        compose.onNodeWithContentDescription("列表视图").assertExists()
+        compose.onNodeWithTag("shelf-details-${book.key}").assertDoesNotExist()
+        compose.onNodeWithTag("grid-book-details-${book.key}").performClick()
+        compose.onNodeWithTag("detail-summary").assertTextEquals(book.description)
+        compose.onNodeWithTag("detail-back").performClick()
+        snapshot("06-grid")
+        compose.onNodeWithTag("shelf-book-home-0").performSemanticsAction(SemanticsActions.OnLongClick){it()}
+        compose.onNodeWithTag("paper-batch-bar").assertIsDisplayed()
+        compose.onNodeWithTag("tab-shelf").assertDoesNotExist()
+        compose.runOnIdle{assertEquals(setOf(book.key),vm.ui.value.shelfSelection);assertNull(vm.ui.value.book);assertNull(vm.positionOf(book))}
+        compose.onNodeWithTag("shelf-manage-exit").performClick()
+        compose.onNodeWithContentDescription("列表视图").assertExists()
+    }
+
+    private fun nativeReader(view:android.view.View=compose.activity.window.decorView):app.leafreader.reader.NativeReaderView? {
+        if(view is app.leafreader.reader.NativeReaderView)return view
+        if(view is android.view.ViewGroup) for(i in 0 until view.childCount) nativeReader(view.getChildAt(i))?.let{return it}
+        return null
+    }
+    @Test fun exactDisplayedProgressReachesBothShelfLayoutsAndOpeningDirectoryDoesNotWriteBookmark() {
+        setup(Source(2))
+        val book=vm.ui.value.shelfBooks.first()
+        val bar="shelf-progress-${book.key}"
+        compose.onNodeWithTag(bar,useUnmergedTree=true).assertDoesNotExist()
+        compose.onNodeWithTag("shelf-book-${book.id}").performClick()
+        await{nativeReader()?.pageCount?.let{it>1}==true && vm.shelfProgressOf(book)?.percent!=null}
+        var expected=""
+        compose.runOnIdle {
+            val reader=nativeReader()!!
+            val before=vm.shelfProgressOf(book)!!.percent!!
+            reader.turn(1)
+            assertTrue(vm.shelfProgressOf(book)!!.percent!!>before)
+            expected=reader.displayedProgress.compactBookLabel
+            reader.performClick()
+        }
+        compose.onNodeWithTag("reader-menu-progress-track").assertIsDisplayed()
+        snapshot("07-reader-tools")
+        val anchor=vm.positionOf(book)
+        compose.onNodeWithText("目录").performClick()
+        compose.onNodeWithTag("directory-screen").assertIsDisplayed()
+        compose.onNodeWithTag("native-reader").assertDoesNotExist()
+        await{compose.onAllNodesWithText("第一章").fetchSemanticsNodes().isNotEmpty()}
+        snapshot("08-full-directory")
+        compose.onNodeWithTag("directory-back").performClick()
+        assertEquals(anchor,vm.positionOf(book))
+        compose.runOnIdle{vm.backToShelf()}
+        compose.onNodeWithTag(bar,useUnmergedTree=true).assertIsDisplayed()
+        val label=compose.onNodeWithTag("shelf-progress-label-${book.key}",useUnmergedTree=true)
+            .assertTextEquals("$expected · 第一章").fetchSemanticsNode().boundsInRoot
+        val track=compose.onNodeWithTag(bar,useUnmergedTree=true).fetchSemanticsNode().boundsInRoot
+        assertTrue(track.right<label.left)
+        assertEquals(label.center.y,track.center.y,1f)
+        val density=compose.activity.resources.displayMetrics.density
+        assertTrue(track.width<=80*density+1)
+        snapshot("09-shelf-progress")
+        compose.onNodeWithTag("shelf-layout").performClick()
+        compose.onNodeWithTag(bar,useUnmergedTree=true).assertIsDisplayed()
+        compose.onNodeWithTag("shelf-progress-label-${book.key}",useUnmergedTree=true).assertDoesNotExist()
+        compose.onNodeWithText(expected,useUnmergedTree=true).assertDoesNotExist()
+        compose.onNodeWithText("第一章",useUnmergedTree=true).assertDoesNotExist()
+        snapshot("10-grid-progress")
+        assertEquals(vm.shelfProgressOf(book),ReadingStore(compose.activity,book.sourceId).shelfProgress(book.id))
+    }
+    @Test fun sourceBarStaysAboveSearchAndActuallySwitchesCatalog() {
+        fun catalog(sourceId:String, title:String, result:String)=object:IndependentBookSource {
+            override val id=sourceId
+            override val independentOffline=true
+            override val label=title
+            override suspend fun books()=listOf(Book("shared-id",result,"测试作者","测试简介","",1,0))
+            override suspend fun chapters(bookId:String)=listOf(ChapterRef("one","第一章"))
+            override suspend fun chapter(bookId:String,chapterId:String)=Chapter(chapterId,"第一章",listOf("测试正文"))
+            override suspend fun thumbnail(book:String):Bitmap?=null
+            override suspend fun status(book:String)=app.leafreader.offline.OfflineStatus()
+            override suspend fun clear(book:String)=Unit
+            override suspend fun download(book:String,allowMetered:Boolean)=Unit
+        }
+        setup(Source(1),listOf(catalog("fixture-one","公版目录","公版测试书"),catalog("fixture-two","备用目录","备用测试书")))
+        compose.onNodeWithTag("tab-find").performClick()
+        compose.onNodeWithTag("find-source-selector").assertIsDisplayed()
+        compose.onNodeWithTag("source-bookhub").assertIsSelected()
+        compose.onNodeWithTag("source-fixture-one").performClick().assertIsSelected()
+        compose.onNodeWithTag("find-search-input").performTextInput("测试");compose.onNodeWithTag("find-search-input").performImeAction()
+        await{vm.ui.value.books.singleOrNull()?.title=="公版测试书"}
+        compose.onAllNodesWithText("公版目录").assertCountEquals(1)
+        snapshot("11-multi-source")
+        compose.onNodeWithTag("source-fixture-two").performClick().assertIsSelected()
+        compose.onNodeWithTag("find-search-input").performTextInput("测试");compose.onNodeWithTag("find-search-input").performImeAction()
+        await{vm.ui.value.books.singleOrNull()?.title=="备用测试书"}
+        compose.onNodeWithText("公版测试书").assertDoesNotExist()
+    }
+    @Test @Config(qualifiers="w320dp-h480dp-xhdpi")
+    fun compactShelfHeaderIsOneRowAndSelectAllUsesDesignSmallType() {
+        setup(Source(2))
+        val names=listOf("shelf-title","shelf-book-count","shelf-layout","shelf-import-local")
+        val bounds=names.map{compose.onNodeWithTag(it,useUnmergedTree=true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot}
+        bounds.forEach { assertEquals(bounds[1].center.y,it.center.y,1f) }
+        assertTrue(bounds.zipWithNext().all{(left,right)->left.right<=right.left})
+        compose.onNodeWithTag("shelf-book-home-0").performTouchInput{longClick()}
+        val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        compose.onNodeWithText("全选当前列表",useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+        val style=layouts.single().layoutInput.style
+        assertEquals(androidx.compose.ui.unit.TextUnitType.Sp,style.fontSize.type)
+        assertEquals(13f,style.fontSize.value,0f)
+        assertEquals(androidx.compose.ui.text.font.FontWeight.SemiBold,style.fontWeight)
+        snapshot("12-batch-spec-small")
+    }
+
 }

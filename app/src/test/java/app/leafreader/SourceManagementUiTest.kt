@@ -58,14 +58,14 @@ class SourceManagementUiTest {
    val rights=tags.map{tag->compose.onNodeWithTag(tag).performScrollTo();compose.onNodeWithTag("$tag-arrow",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot.right}
    assertTrue(rights.all{kotlin.math.abs(it-rights.first())<1f})
    compose.onNodeWithTag("settings-source-${opds.id}").assertDoesNotExist();compose.onNodeWithTag("settings-source-${legado.id}").assertDoesNotExist();compose.waitUntil(10000){compose.waitForIdle();compose.onAllNodesWithTag("offline-total-bytes").fetchSemanticsNodes().isNotEmpty()};shot("settings-four-sources")
-   clickSetting("settings-source");compose.onNodeWithTag("source-address-editor").assertExists();compose.onNodeWithText("关闭").performClick()
+   clickSetting("settings-source");compose.onNodeWithTag("source-address-editor").assertExists();compose.onNodeWithContentDescription("关闭").performClick()
    clickSetting("settings-gutenberg");assertEquals(GutenbergSource.SOURCE,vm.ui.value.catalogId);assertEquals("find",vm.ui.value.topTab)
    compose.onNodeWithTag("tab-settings").performClick();clickSetting("settings-opds")
    compose.onNodeWithTag("source-manager-opds").assertIsDisplayed();compose.onNodeWithTag("settings-source-${opds.id}").assertExists();compose.onNodeWithTag("settings-source-${legado.id}").assertDoesNotExist();shot("opds-manager",true)
    compose.onNodeWithTag("settings-source-${opds.id}").performClick();assertEquals(opds.id,vm.ui.value.catalogId);compose.onNodeWithTag("tab-settings").performClick();clickSetting("settings-opds")
-   compose.onNodeWithTag("add-opds-subscription").performClick();compose.onNodeWithTag("opds-name").assertExists();compose.onNodeWithText("关闭").performClick()
+   compose.onNodeWithTag("add-opds-subscription").performClick();compose.onNodeWithTag("opds-name").assertExists();compose.onNodeWithContentDescription("关闭").performClick()
    clickSetting("settings-legado");compose.onNodeWithTag("source-manager-legado").assertIsDisplayed();compose.onNodeWithTag("settings-source-${legado.id}").assertExists();compose.onNodeWithTag("settings-source-${opds.id}").assertDoesNotExist()
-   compose.onNodeWithTag("import-legado").performClick();compose.onNodeWithTag("legado-json").assertExists();compose.onNodeWithText("关闭").performClick()
+   compose.onNodeWithTag("import-legado").performClick();compose.onNodeWithTag("legado-json").assertExists();compose.onNodeWithContentDescription("关闭").performClick()
    assertEquals(listOf(opds),OpdsSubscriptions(compose.activity.application).all());assertEquals(listOf(legado),LegadoSources(compose.activity.application).all());assertEquals(0,calls)
   }finally{gutenberg.close()}
  }
@@ -76,7 +76,7 @@ class SourceManagementUiTest {
     assertTrue(bounds.left>=0&&bounds.right<=compose.activity.window.decorView.width)
    }
    clickSetting("settings-opds");compose.onNodeWithTag("settings-source-${opds.id}").assertIsDisplayed();compose.onNodeWithTag("add-opds-subscription").assertIsDisplayed();shot("opds-narrow-large",true)
-   compose.onNodeWithText("关闭").performClick();clickSetting("settings-legado");compose.onNodeWithTag("settings-source-${legado.id}").assertIsDisplayed();compose.onNodeWithTag("import-legado").assertIsDisplayed();shot("legado-narrow-large",true)
+   compose.onNodeWithContentDescription("关闭").performClick();clickSetting("settings-legado");compose.onNodeWithTag("settings-source-${legado.id}").assertIsDisplayed();compose.onNodeWithTag("import-legado").assertIsDisplayed();shot("legado-narrow-large",true)
    assertEquals(0,calls)
   }finally{gutenberg.close()}
  }

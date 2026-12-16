@@ -59,11 +59,13 @@ class Patch113UiTest {
   await{!vm.ui.value.shelfLoading && vm.ui.value.shelfBooks.size==2}
   compose.runOnIdle{vm.store.save("compact:1","c",7)}
  }
- private fun open() {compose.onNodeWithTag("shelf-book-compact:1").performTouchInput{longClick()};compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()}
+ private fun open() {compose.onNodeWithTag("shelf-book-compact:1").performTouchInput{longClick()};compose.onNodeWithTag("shelf-batch-remove").performClick()}
  private fun texts(node:SemanticsNode):Set<String> = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map{it.text}.toSet()+node.children.flatMap{ following->texts(following)}
  private fun assertMinimal(maxHeightDp:Float) {
   val node=compose.onNodeWithTag("remove-shelf-confirm").fetchSemanticsNode()
-  assertEquals(setOf("移出书架？","取消","移除"),texts(node))
+  val selected=vm.ui.value.shelfBooks.filter{it.key in vm.ui.value.shelfSelection}.map{it.title}
+  val caption=selected.take(3).joinToString("、")+if(selected.size>3)" 等 ${selected.size} 本" else ""
+  assertEquals(setOf("移出书架？","取消","移除",caption),texts(node))
   compose.onNodeWithText("同时清除本机下载和阅读进度").assertDoesNotExist()
   compose.onNodeWithText("移除并同步").assertDoesNotExist()
   compose.onNodeWithText("取消").assertIsDisplayed();compose.onNodeWithTag("confirm-remove-shelf").assertIsDisplayed().assertIsEnabled()
@@ -77,13 +79,13 @@ class Patch113UiTest {
   dir.resolve("$name.json").writeText(JSONObject().put("width",v.width).put("height",v.height).put("density",v.resources.displayMetrics.density).put("fontScale",v.resources.configuration.fontScale).toString())
  }
  @Test fun singleAndBatchContainOnlyTitleAndActionsWithoutBodySpaceAndKeepCleanupBehavior() {
-  setup();open();assertMinimal(180f);capture("single");compose.onNodeWithText("取消").performClick()
+  setup();open();assertMinimal(220f);capture("single");compose.onNodeWithText("取消").performClick()
   assertEquals(2,vm.ui.value.shelfBooks.size);assertEquals(7,vm.store.position("compact:1")!!.offset)
-  compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-batch-remove").performClick();assertMinimal(180f);capture("batch")
+  compose.startShelfManagement(vm);compose.onNodeWithTag("shelf-select-all").performClick();compose.onNodeWithTag("shelf-batch-remove").performClick();assertMinimal(220f);capture("batch")
   compose.onNodeWithTag("confirm-remove-shelf").performClick();await{vm.ui.value.shelfBooks.isEmpty() && vm.ui.value.clearingBooks.isEmpty()};assertNull(vm.store.position("compact:1"))
  }
  @Test @Config(qualifiers="w320dp-h480dp-hdpi") fun narrowLargeFontDialogKeepsBothActionsAndBackDismissesWithoutRemoving() {
-  setup(1.6f);open();assertMinimal(240f);capture("narrow-large-font")
+  setup(1.6f);open();assertMinimal(274f);capture("narrow-large-font")
   compose.runOnIdle{(ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog).onBackPressedDispatcher.onBackPressed()}
   compose.onNodeWithTag("remove-shelf-confirm").assertDoesNotExist();assertEquals(2,vm.ui.value.shelfBooks.size);assertEquals(7,vm.store.position("compact:1")!!.offset)
  }
@@ -113,7 +115,7 @@ class Patch113UiTest {
   compose.onNodeWithTag("tab-find").performClick();compose.onNodeWithTag("tab-find").assertIsSelected();compose.onNodeWithTag("find-search-input").assertExists();compose.onNodeWithTag("tab-shelf").performClick()
   compose.openShelfDetails(vm,"public:1");await{compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
   compose.onNodeWithTag("download-book-public:1").assertDoesNotExist();captureView("details-light",compose.activity.window.decorView);compose.onNodeWithTag("detail-back").performScrollTo().performClick();compose.startShelfManagement(vm,"public:1")
-  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();assertMinimal(180f);capture("remove-glass")
+  compose.onNodeWithTag("shelf-batch-remove").performClick();assertMinimal(220f);capture("remove-glass")
   compose.onNodeWithText("取消").performClick();assertEquals(6,vm.ui.value.shelfBooks.size)
  }
  @Test @Config(qualifiers="w320dp-h480dp-hdpi") fun darkLargeFontSurfacesRemainReadableAndMoreActionsCanScroll() {
@@ -123,7 +125,7 @@ class Patch113UiTest {
   captureView("shelf-dark-large",compose.activity.window.decorView)
   compose.openShelfDetails(vm,"public:1");await{compose.onAllNodesWithText("完整缓存").fetchSemanticsNodes().isNotEmpty()}
   compose.onNodeWithTag("download-status-public:1").performScrollTo().assertIsDisplayed();captureView("details-dark-large",compose.activity.window.decorView);compose.onNodeWithTag("detail-back").performScrollTo().performClick();compose.startShelfManagement(vm,"public:1")
-  compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();assertMinimal(240f);capture("remove-dark-large")
+  compose.onNodeWithTag("shelf-batch-remove").performClick();assertMinimal(274f);capture("remove-dark-large")
   val layouts=mutableListOf<TextLayoutResult>();compose.onNodeWithText("移出书架？").performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
   assertEquals(1.6f,layouts.single().layoutInput.density.fontScale)
   val ink=layouts.single().layoutInput.style.color

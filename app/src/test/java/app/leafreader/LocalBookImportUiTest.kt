@@ -355,7 +355,7 @@ class LocalBookImportUiTest {
         downloads.assertTextEquals("下载与缓存：" + format(5*mib))
         local.assertTextEquals("本地导入：" + format(96*mib + epubSize))
         ImportedBooksSource(app).clear(pdfId)
-        compose.onNodeWithTag("offline-refresh-usage").performClick()
+        compose.onNodeWithTag("offline-refresh-usage").performScrollTo().performClick()
         await { compose.onAllNodesWithText("本地导入：" + format(epubSize)).fetchSemanticsNodes().isNotEmpty() }
         downloads.assertTextEquals("下载与缓存：" + format(5*mib))
         assertFalse(ownedPdf.exists())

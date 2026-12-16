@@ -26,7 +26,7 @@ class SignedOutStartupTest {
     }}
     @Test fun freshInstallHasNoBundledBooksAndOffersSourcesWithoutForcingLogin()=runBlocking {
         assertTrue(SignedOutBookSource().books().isEmpty())
-        compose.waitUntil(30000){compose.onAllNodesWithText("书架还是空的，可以找书或导入本地 EPUB、PDF。").fetchSemanticsNodes().isNotEmpty()}
+        compose.waitUntil(30000){compose.onAllNodesWithTag("empty-shelf-find").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("tab-shelf").assertIsSelected();compose.onAllNodes(hasTestTag("shelf-book-mountain-letter-v1")).assertCountEquals(0)
         snapshot("empty-shelf")
         compose.onNodeWithTag("empty-shelf-find").performClick();compose.onNodeWithTag("tab-find").assertIsSelected()
@@ -35,7 +35,7 @@ class SignedOutStartupTest {
         compose.onNodeWithTag("find-login").performClick();compose.onNodeWithTag("tab-settings").assertIsSelected()
         compose.onNodeWithTag("settings-source").performClick();compose.onNodeWithTag("source-address-editor").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("使用原创离线样书").assertDoesNotExist();compose.onNodeWithText("退出 BookHub，保留本机记录").assertDoesNotExist()
-        compose.onNodeWithText("关闭").performClick();compose.activityRule.scenario.recreate()
+        compose.onNodeWithContentDescription("关闭").performClick();compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("tab-settings").assertIsSelected();compose.onNodeWithTag("settings-source").assertIsDisplayed()
         Unit
     }

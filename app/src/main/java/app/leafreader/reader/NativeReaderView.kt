@@ -39,6 +39,11 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
     var onPosition: (Int) -> Unit = {}
     var onVisualPosition: (Int, String?) -> Unit = { offset, _ -> onPosition(offset) }
     var onPage: (Int, Int) -> Unit = { _, _ -> }
+    internal var onShelfProgress: ((Int,String?,ReadingProgressSnapshot)->Unit)?=null
+    internal fun emitShelfProgress() {
+        if(visualPages.isNotEmpty() && geometry!=null)
+            onShelfProgress?.invoke(anchor,graphicAnchor,displayedProgress)
+    }
     private val density = resources.displayMetrics.density
     private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val chrome = TextPaint(Paint.ANTI_ALIAS_FLAG)
@@ -216,6 +221,7 @@ class NativeReaderView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun reportPage() {
         onPage(if(pageCount>0)pageIndex+1 else 0,pageCount)
         updateDescription()
+        emitShelfProgress()
     }
     private fun updateDescription() {
         contentDescription = visualPages.getOrNull(pageIndex)?.let { p ->

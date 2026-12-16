@@ -157,12 +157,12 @@ class Patch101UiTest {
     }
     @Test fun singleRemoveRequiresConfirmationAndAccountSwitchInvalidatesOldConfirmation() {
         setup();val book=vm.ui.value.shelfBooks.first();val rev=vm.ui.value.connectionRevision
-        compose.startShelfManagement(vm,book.id);compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithText("取消").performClick();assertEquals(3,vm.ui.value.shelfBooks.size)
-        compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()
+        compose.startShelfManagement(vm,book.id);compose.onNodeWithTag("shelf-batch-remove").performClick();compose.onNodeWithText("取消").performClick();assertEquals(3,vm.ui.value.shelfBooks.size)
+        compose.onNodeWithTag("shelf-batch-remove").performClick()
         compose.runOnIdle{vm.connect("https://release.fixture.invalid","second-account","synthetic-password")}
         await{!vm.ui.value.connecting && vm.ui.value.connectionRevision!=rev};compose.onNodeWithTag("remove-shelf-confirm").assertDoesNotExist()
         compose.runOnIdle{vm.removeFromShelf(setOf(book.key),rev);assertTrue(ReadingStore(compose.activity,book.sourceId).hiddenShelfIds().isEmpty());assertEquals(6,vm.ui.value.shelfBooks.size)}
-        val current=vm.ui.value.shelfBooks.first{it.sourceId==vm.store.sourceId};compose.onNodeWithTag("tab-shelf").performClick();compose.startShelfManagement(current);compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithTag("confirm-remove-shelf").performClick()
+        val current=vm.ui.value.shelfBooks.first{it.sourceId==vm.store.sourceId};compose.onNodeWithTag("tab-shelf").performClick();compose.startShelfManagement(current);compose.onNodeWithTag("shelf-batch-remove").performClick();compose.onNodeWithTag("confirm-remove-shelf").performClick()
         await{vm.ui.value.shelfBooks.size==5};assertFalse(vm.ui.value.shelfBooks.any{it.key==current.key});assertTrue(ReadingStore(compose.activity,current.sourceId).hiddenShelfIds().contains(current.id))
     }
 }

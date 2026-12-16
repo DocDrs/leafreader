@@ -68,11 +68,11 @@ class SourceDialogSafetyUiTest {
  }
  private fun tap(tag:String){compose.onNodeWithTag(tag).performTouchInput{click()};compose.waitForIdle()}
  private fun open(tag:String){compose.showHomeSetting(tag).performTouchInput{click()};compose.waitForIdle()}
- private fun shot(name:String)=compose.runOnIdle{val v=decor();val b=Bitmap.createBitmap(v.width,v.height,Bitmap.Config.ARGB_8888);v.draw(Canvas(b));File("build/source119-previews").apply{mkdirs()}.resolve("$name.png").outputStream().use{b.compress(Bitmap.CompressFormat.PNG,100,it)};b.recycle()}
+ private fun shot(name:String)=compose.runOnIdle{val b=capturePaperDialog(compose.activity,platformDim=true);File("build/source119-previews").apply{mkdirs()}.resolve("$name.png").outputStream().use{b.compress(Bitmap.CompressFormat.PNG,100,it)};b.recycle()}
  @Test fun fourSettingsRoutesAndSecondaryFormsKeepReachableActionsWithNavigationBars() {
   start();try{
    ReadingStore(compose.activity,GutenbergSource.SOURCE).save("pg:999","kept-anchor",123)
-   open("settings-source");insets();action("confirm-source-target");compose.onNodeWithTag("source-address-editor").performTextInput("https://bookhub.fixture.invalid");tap("confirm-source-target");compose.onNodeWithTag("bookhub-login-submit").assertExists();tap("bookhub-source-dialog-close")
+   open("settings-source");insets();action("confirm-source-target");shot("bookhub-address-normal");compose.onNodeWithTag("source-address-editor").performTextInput("https://bookhub.fixture.invalid");tap("confirm-source-target");compose.onNodeWithTag("bookhub-login-submit").assertExists();compose.onNodeWithText("连接 BookHub").assertIsDisplayed();shot("bookhub-normal");tap("bookhub-source-dialog-close")
    open("settings-gutenberg");assertEquals("find",vm.ui.value.topTab);assertEquals(GutenbergSource.SOURCE,vm.ui.value.catalogId);compose.onNodeWithTag("tab-settings").performClick()
    open("settings-opds");insets();action("add-opds-subscription");shot("opds-manager-bars");tap("add-opds-subscription")
    insets();compose.onNodeWithTag("opds-name").performTextInput("新自写订阅");compose.onNodeWithTag("opds-url").performTextInput("https://opds.fixture.invalid/new");compose.onNodeWithTag("opds-rights").performScrollTo().performClick();action("opds-add-confirm");shot("opds-add-bars");tap("opds-add-confirm")

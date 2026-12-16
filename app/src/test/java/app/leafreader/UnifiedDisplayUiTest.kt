@@ -82,7 +82,7 @@ class UnifiedDisplayUiTest {
   await{!vm.ui.value.findLoading&&vm.ui.value.books.isNotEmpty()};assertEquals(listOf("红楼梦" to null,"紅樓夢" to null),calls);assertEquals("红楼梦",vm.ui.value.query)
   compose.onNodeWithTag("book-title-raw-1",useUnmergedTree=true).assertTextEquals("红楼梦")
   compose.runOnIdle{vm.loadMore()};await{!vm.ui.value.findLoading&&vm.ui.value.books.size==2};assertEquals("紅樓夢" to "游標:raw+2",calls.last())
-  compose.onNodeWithTag("find-book-raw-1").performClick();compose.onNodeWithText("红楼梦",useUnmergedTree=true).assertExists();compose.onNodeWithText("繁体简介").assertExists();compose.onNodeWithText("←  返回").performClick()
+  compose.onNodeWithTag("find-book-raw-1").performClick();compose.onNodeWithText("红楼梦",useUnmergedTree=true).assertExists();compose.onNodeWithText("繁体简介").assertExists();compose.onNodeWithContentDescription("返回").performClick()
   compose.onNodeWithTag("add-shelf-raw-1").performClick();compose.onNodeWithTag("tab-shelf").performClick();compose.onNodeWithTag("book-title-raw-1",useUnmergedTree=true).assertTextEquals("红楼梦")
   compose.onNodeWithTag("shelf-book-raw-1").performClick();await{!vm.ui.value.loading&&vm.ui.value.chapter!=null};assertEquals(rawAnchor,vm.ui.value.offset);assertEquals(rawChapter.text,vm.ui.value.chapter!!.text)
   compose.runOnIdle{assertTrue(reader()!!.currentLayout!!.layout.text.toString().contains("这是自写正文"));assertEquals(rawAnchor,reader()!!.currentOffset);vm.backToShelf()}

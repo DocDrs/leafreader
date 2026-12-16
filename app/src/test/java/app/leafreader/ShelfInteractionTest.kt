@@ -49,7 +49,7 @@ class ShelfInteractionTest {
         setup();val book=vm.ui.value.shelfBooks.single()
         val row=compose.onNodeWithTag("shelf-book-${book.id}")
         val text=row.fetchSemanticsNode().config[SemanticsProperties.Text].map{it.text}
-        assertEquals(listOf(book.title,book.author,book.description),text)
+        assertEquals(listOf(book.title,book.author,"尚未开始阅读"),text)
         compose.onNodeWithTag("download-status-${book.id}").assertDoesNotExist()
         compose.onNodeWithTag("shelf-directory-${book.id}").assertDoesNotExist()
         row.performTouchInput{longClick()}
@@ -58,6 +58,7 @@ class ShelfInteractionTest {
         compose.onNodeWithTag("shelf-manage-exit").performClick()
         compose.openShelfDetails(book)
         compose.onNodeWithTag("book-details").assertIsDisplayed()
+        compose.onNodeWithTag("detail-summary").assertTextEquals(book.description)
         compose.onNodeWithTag("download-status-${book.id}").performScrollTo().assertIsDisplayed()
         compose.runOnIdle{assertNull(vm.ui.value.book);assertNull(vm.store.position(book.id));assertEquals(0L,vm.store.lastEnteredAt(book.id))}
         compose.onNodeWithTag("detail-back").performScrollTo().performClick();row.performClick()
@@ -70,11 +71,56 @@ class ShelfInteractionTest {
         row.performClick();compose.waitUntil(15000){compose.waitForIdle();!vm.ui.value.loading && vm.ui.value.chapter!=null}
         compose.runOnIdle{assertEquals(17,vm.ui.value.offset);assertNull(vm.ui.value.error)}
     }
+    @Test @Config(qualifiers="w393dp-h851dp-xhdpi")
+    fun footerSitsAboveNavigationInsetAtTheBottomOfTheWindow() {
+        setup();val book=vm.ui.value.shelfBooks.single()
+        compose.openShelfDetails(book)
+        compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${book.id}").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("download-book-${book.id}").performScrollTo().performClick()
+        fun composeView(view:android.view.View):android.view.View? {
+            if(view.javaClass.name.endsWith("AndroidComposeView"))return view
+            if(view is android.view.ViewGroup)for(i in 0 until view.childCount)composeView(view.getChildAt(i))?.let{return it}
+            return null
+        }
+        val bottom=56
+        compose.runOnIdle {
+            val dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!
+            val owner=checkNotNull(composeView(dialog.decorView))
+            androidx.core.view.ViewCompat.dispatchApplyWindowInsets(owner,androidx.core.view.WindowInsetsCompat.Builder()
+                .setInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars(),androidx.core.graphics.Insets.of(0,0,0,bottom))
+                .setVisible(androidx.core.view.WindowInsetsCompat.Type.navigationBars(),true).build())
+        }
+        val sheet=compose.onNodeWithTag("paper-download-sheet",useUnmergedTree=true).fetchSemanticsNode()
+        val root=generateSequence(sheet){it.parent}.last().boundsInRoot
+        val footer=compose.onNodeWithTag("paper-download-footer").fetchSemanticsNode().boundsInRoot
+        assertEquals(root.bottom,sheet.boundsInRoot.bottom,1f)
+        assertEquals("Only the navigation inset can sit below the footer",bottom.toFloat(),root.bottom-footer.bottom,1f)
+        compose.onNodeWithTag("paper-download-confirm").assertIsDisplayed()
+        compose.onNodeWithTag("paper-download-dismiss").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("paper-download-sheet").assertDoesNotExist()
+    }
     @Test fun accessibleMenuUpdatesAfterCancelAndClosesOnAccountSwitchWithSameBookId() {
         setup();val a=vm.ui.value.shelfBooks.single()
         fun menu(target:Book=a)=compose.openShelfDetails(target)
         menu();compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${a.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${a.id}").performScrollTo().performClick()
-        compose.onNodeWithText("加入下载队列").performClick()
+        compose.onNodeWithTag("paper-download-confirm").assertIsDisplayed()
+        compose.onNodeWithTag("paper-download-dismiss").assertIsDisplayed()
+        val sheet=compose.onNodeWithTag("paper-download-sheet",useUnmergedTree=true).fetchSemanticsNode()
+        val footerNode=compose.onNodeWithTag("paper-download-footer",useUnmergedTree=true)
+        val footer=footerNode.fetchSemanticsNode().boundsInRoot
+        val root=generateSequence(sheet){it.parent}.last().boundsInRoot
+        val density=compose.activity.resources.displayMetrics.density
+        assertEquals("The sheet must reach the dialog viewport bottom",root.bottom,sheet.boundsInRoot.bottom,1f)
+        assertEquals("With no bottom inset the footer must reach the sheet bottom",sheet.boundsInRoot.bottom,footer.bottom,1f)
+        val confirm=compose.onNodeWithTag("paper-download-confirm").fetchSemanticsNode().boundsInRoot
+        assertTrue("Keep only the small button margin below the action",footer.bottom-confirm.bottom in 0f..(5*density+1))
+        compose.onNodeWithTag("paper-download-body").performTouchInput{swipeUp()}
+        assertEquals("Scrolling choices must not move the footer",footer,footerNode.fetchSemanticsNode().boundsInRoot)
+        compose.runOnIdle {
+            val b=capturePaperDialog(compose.activity)
+            java.io.File("build/paper-spec-previews").apply{mkdirs()}.resolve("download-sheet.png").outputStream().use{b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)};b.recycle()
+        }
+        compose.onNodeWithTag("paper-download-confirm").performClick()
         compose.onNodeWithTag("cancel-download-${a.id}").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(15000){compose.waitForIdle();runtime.request(runtime.key(a.sourceId,a.id))?.state=="CANCELLED"}
         compose.waitUntil(15000){compose.waitForIdle();compose.onAllNodesWithTag("download-book-${a.id}").fetchSemanticsNodes().isNotEmpty()}
@@ -84,7 +130,7 @@ class ShelfInteractionTest {
         compose.onNodeWithTag("book-details").assertDoesNotExist()
         val b=vm.ui.value.shelfBooks.single{it.sourceId==vm.store.sourceId};assertEquals(a.id,b.id);assertNotEquals(a.sourceId,b.sourceId)
         compose.onNodeWithTag("tab-shelf").performClick()
-        menu(b);compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${b.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${b.id}").performScrollTo().performClick();compose.onNodeWithText("加入下载队列").performClick()
+        menu(b);compose.waitUntil(10000){compose.onAllNodesWithTag("download-book-${b.id}").fetchSemanticsNodes().isNotEmpty()};compose.onNodeWithTag("download-book-${b.id}").performScrollTo().performClick();compose.onNodeWithTag("paper-download-confirm").performClick()
         compose.runOnIdle{assertEquals("CANCELLED",runtime.request(runtime.key(a.sourceId,a.id))!!.state);assertEquals("QUEUED",runtime.request(runtime.key(b.sourceId,b.id))!!.state);assertNull(vm.store.position(b.id))}
         compose.runOnIdle{vm.signOut()};compose.onNodeWithTag("book-details").assertDoesNotExist()
     }

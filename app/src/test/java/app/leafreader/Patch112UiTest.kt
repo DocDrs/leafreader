@@ -54,23 +54,25 @@ class Patch112UiTest {
  @Test fun realMotionFromInteriorLeftAndRightTurnsOnceAndPreservesTapsMenuAndResume() {
   localSetup();capture("01-reader");swipe(.22f,.12f);compose.runOnIdle{assertEquals(1,reader().currentPage);assertEquals(reader().currentOffset,vm.store.position("gesture")!!.offset)}
   swipe(.78f,.88f);compose.runOnIdle{assertEquals(0,reader().currentPage)};tap(.84f);compose.runOnIdle{assertEquals(1,reader().currentPage)};tap(.16f);compose.runOnIdle{assertEquals(0,reader().currentPage)}
-  tap(.5f);compose.onNodeWithText("阅读设置").assertExists();val old=reader().currentOffset;swipe(.65f,.4f);compose.runOnIdle{assertEquals(old,reader().currentOffset)};tap(.5f);compose.onNodeWithText("阅读设置").assertDoesNotExist()
+  tap(.5f);compose.onNodeWithText("字体版式").assertExists();val old=reader().currentOffset;swipe(.65f,.4f);compose.runOnIdle{assertEquals(old,reader().currentOffset)};tap(.5f);compose.onNodeWithText("字体版式").assertDoesNotExist()
   swipe(.65f,.45f);val saved=reader().currentOffset;compose.runOnIdle{vm.backToShelf()};compose.onNodeWithTag("shelf-book-gesture").performClick();await{find()!=null};compose.runOnIdle{assertEquals(saved,reader().currentOffset)}
  }
  @Test fun outerEdgesShortAndVerticalTouchSequencesNeverFlipOrOpenTheMenu() {
   localSetup();val before=reader().currentOffset
-  swipe(.002f,.4f);swipe(.998f,.6f);compose.onNodeWithText("阅读设置").assertDoesNotExist()
+  swipe(.002f,.4f);swipe(.998f,.6f);compose.onNodeWithText("字体版式").assertDoesNotExist()
   compose.onNodeWithTag("native-reader").performTouchInput{swipe(Offset(width*.5f,height*.6f),Offset(width*.51f,height*.3f),250)}
-  compose.onNodeWithText("阅读设置").assertDoesNotExist()
+  compose.onNodeWithText("字体版式").assertDoesNotExist()
   val short=android.view.ViewConfiguration.get(reader().context).scaledTouchSlop*1.25f
   compose.onNodeWithTag("native-reader").performTouchInput{swipe(Offset(width*.5f,height*.5f),Offset(width*.5f+short,height*.5f),180)}
-  compose.runOnIdle{assertEquals(before,reader().currentOffset);assertTrue(reader().systemGestureExclusionRects.isEmpty())};compose.onNodeWithText("阅读设置").assertDoesNotExist()
+  compose.runOnIdle{assertEquals(before,reader().currentOffset);assertTrue(reader().systemGestureExclusionRects.isEmpty())};compose.onNodeWithText("字体版式").assertDoesNotExist()
  }
  @Test fun swipeChapterBoundariesDirectoryScrollingAndSettingsUseSeparateInputs() {
   localSetup();compose.runOnIdle{repeat(reader().pageCount-1){reader().turn(1)}};swipe(.65f,.4f);await{vm.ui.value.chapter?.id=="c2" && !vm.ui.value.loading && find()!=null};compose.runOnIdle{assertEquals(0,reader().currentPage)}
   swipe(.35f,.6f);await{vm.ui.value.chapter?.id=="c1" && !vm.ui.value.loading && find()!=null};compose.runOnIdle{assertEquals(reader().pageCount-1,reader().currentPage)}
-  val old=reader().currentOffset;tap(.5f);compose.onNodeWithText("目录").performClick();compose.onNodeWithTag("directory-list").performTouchInput{swipeUp()};compose.runOnIdle{assertEquals(old,reader().currentOffset);assertEquals("c1",vm.ui.value.chapter!!.id)}
-  compose.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()};await{compose.onAllNodesWithTag("directory-list").fetchSemanticsNodes().isEmpty()};compose.onNodeWithText("阅读设置").performClick()
+  val old=reader().currentOffset;tap(.5f);compose.onNodeWithText("目录").performClick();compose.onNodeWithTag("directory-screen").assertIsDisplayed();compose.onNodeWithTag("native-reader").assertDoesNotExist()
+  compose.onNodeWithTag("directory-list").performTouchInput{swipeUp()};compose.runOnIdle{assertEquals(old,vm.ui.value.offset);assertEquals("c1",vm.ui.value.chapter!!.id)}
+  compose.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()};await{compose.onAllNodesWithTag("directory-list").fetchSemanticsNodes().isEmpty()};compose.onNodeWithText("字体版式").performClick()
+  compose.onNodeWithText("读得舒服一点").assertIsDisplayed()
   compose.onNodeWithContentDescription("行距").performScrollTo().performTouchInput{swipeLeft()};compose.runOnIdle{assertEquals(old,vm.store.position("gesture")!!.offset);assertEquals(old,reader().currentOffset)}
  }
  private lateinit var wire:ShelfSyncFixtures;private lateinit var runtime:ShelfSyncRuntime;private lateinit var books:List<Book>
@@ -82,7 +84,7 @@ class Patch112UiTest {
   }
   await{!vm.ui.value.shelfLoading}
  }
- private fun openRemove(id:String){compose.startShelfManagement(vm,id);compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick()}
+ private fun openRemove(id:String){compose.startShelfManagement(vm,id);compose.onNodeWithTag("shelf-batch-remove").performClick()}
  private fun assertShortRemove(){compose.onNodeWithText("移出书架？").assertExists();compose.onNodeWithText("同时清除本机下载和阅读进度").assertDoesNotExist();compose.onNodeWithText("移除").assertExists();compose.onNodeWithText("移除并同步").assertDoesNotExist();compose.onNodeWithText("移出并同步").assertDoesNotExist()}
  @Test fun singleAndBatchUseIdenticalShortConfirmationAndSignedOutRemovalIsLocalOnly() {
   connectedSetup();openRemove("public:1");assertShortRemove();capture("02-single-remove",true);compose.onNodeWithText("取消").performClick();assertEquals(0,wire.mutationCount)
@@ -92,7 +94,7 @@ class Patch112UiTest {
   connectedSetup();var once=true;wire.responseOverride={c->if(c.method=="DELETE" && once){once=false;wire.revisions["public:1"]=5;WireResponse(409,"{\"code\":\"REVISION_CONFLICT\"}".toByteArray())}else null}
   openRemove("public:1");compose.onNodeWithTag("confirm-remove-shelf").performClick();await{!vm.isOnShelf(books[0])};assertNull(vm.ui.value.notice);compose.onNodeWithTag("membership-retry").assertDoesNotExist()
   wire.responseOverride=null;wire.failure=401;openRemove("public:2");compose.onNodeWithTag("confirm-remove-shelf").performClick();await{!vm.bookHubConnected()};assertTrue(vm.isOnShelf(books[1]));assertEquals(31,vm.positionOf(books[1])!!.offset);assertNull(vm.ui.value.notice)
-  compose.onNodeWithTag("tab-settings").performClick();compose.onNodeWithText(vm.bookHubConnectionLabel()).assertExists();compose.onNodeWithTag("shelf-update-submit").assertDoesNotExist();compose.onNodeWithTag("membership-retry").assertDoesNotExist()
+  compose.onNodeWithTag("shelf-manage-exit").performClick();compose.onNodeWithTag("tab-settings").performClick();compose.onNodeWithText(vm.bookHubConnectionLabel()).assertExists();compose.onNodeWithTag("shelf-update-submit").assertDoesNotExist();compose.onNodeWithTag("membership-retry").assertDoesNotExist()
  }
  @Test fun loggedOutRemovalUsesTheSameLocalDialogAndNeverChangesTheRemoteShelf() {
   connectedSetup();compose.runOnIdle{vm.signOut();vm.dismissNotice()};compose.onNodeWithTag("tab-shelf").performClick();openRemove("public:1");assertShortRemove();compose.onNodeWithTag("confirm-remove-shelf").performClick();await{!vm.isOnShelf(books[0])};assertEquals(0,wire.mutationCount);assertTrue("public:1" in wire.members);assertNull(vm.positionOf(books[0]));assertEquals(31,vm.positionOf(books[1])!!.offset)

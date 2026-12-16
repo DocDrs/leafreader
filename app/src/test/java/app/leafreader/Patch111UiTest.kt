@@ -68,7 +68,7 @@ class Patch111UiTest {
  }
  @Test fun noDifferenceIsSilentAndOrdinaryFailureIsShortWithRetryAvailable() {
   setup(remote=setOf("public:2"));login();assertFalse(vm.ui.value.showShelfChoice);compose.onNodeWithTag("shelf-difference").assertDoesNotExist();assertNull(vm.ui.value.notice)
-  compose.onNodeWithTag("tab-shelf").performClick();w.failure=409;compose.onNodeWithTag("shelf-book-public:2").performTouchInput{longClick()};compose.onNodeWithTag("shelf-batch-remove").performScrollTo().performClick();compose.onNodeWithTag("confirm-remove-shelf").performClick();await{vm.ui.value.notice!=null && !vm.membershipBusy(w.book("public:2"))};compose.onNodeWithText("书架修订冲突，请重试").assertExists();capture("04-failure",true);assertEquals(37,vm.positionOf(w.book("public:2"))!!.offset)
+  compose.onNodeWithTag("tab-shelf").performClick();w.failure=409;compose.onNodeWithTag("shelf-book-public:2").performTouchInput{longClick()};compose.onNodeWithTag("shelf-batch-remove").performClick();compose.onNodeWithTag("confirm-remove-shelf").performClick();await{vm.ui.value.notice!=null && !vm.membershipBusy(w.book("public:2"))};compose.onNodeWithText("书架修订冲突，请重试").assertExists();capture("04-failure",true);assertEquals(37,vm.positionOf(w.book("public:2"))!!.offset)
   compose.onNodeWithText("知道了").performClick();compose.onNodeWithTag("shelf-book-public:2").performTouchInput{longClick()};compose.onNodeWithTag("membership-retry").assertDoesNotExist();w.failure=0;compose.runOnIdle{vm.retryShelfOperation(w.book("public:2"))};await{!vm.isOnShelf(w.book("public:2"))};assertNull(vm.ui.value.membershipFeedback)
  }
  @Test @Config(sdk=[34],qualifiers="w320dp-h640dp-hdpi") fun narrowLargeTextChoiceRemainsScrollableAndCanBeDismissed() {

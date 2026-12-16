@@ -27,14 +27,14 @@ class LeafReaderAccentPreferenceSmoke {
 
     @Test fun selectsPersistsAndRestoresClassicWithFullWidthNavigation() {
         settingsAtBottom()
-        compose.onNodeWithTag("home-accent-selector").assertIsDisplayed().assertTextEquals("经典").performClick()
+        compose.onNodeWithTag("home-accent-classic").assertIsDisplayed().assertIsSelected()
         compose.onNodeWithTag("home-accent-prism").performClick()
-        compose.onNodeWithTag("home-accent-selector").assertTextEquals("赛博棱镜")
+        compose.onNodeWithTag("home-accent-prism").assertIsSelected()
         val prefs = compose.activity.getSharedPreferences("visual-effects-v1", 0)
         compose.runOnIdle { assertEquals("prism", prefs.getString("home-accent", null)) }
         compose.activityRule.scenario.recreate()
         settingsAtBottom()
-        compose.onNodeWithTag("home-accent-selector").assertTextEquals("赛博棱镜")
+        compose.onNodeWithTag("home-accent-prism").assertIsSelected()
         val bar = compose.onNodeWithTag("floating-home-nav").fetchSemanticsNode().boundsInRoot
         assertEquals(0f, bar.left, 1f)
         assertEquals(compose.activity.window.decorView.width.toFloat(), bar.right, 1f)
@@ -42,11 +42,10 @@ class LeafReaderAccentPreferenceSmoke {
             compose.onNodeWithTag("tab-$it").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         }
         assertTrue(tabs.all { it.height >= compose.activity.resources.displayMetrics.density * 48f })
-        compose.onNodeWithTag("home-accent-selector").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(5000) { compose.onAllNodesWithTag("home-accent-classic").fetchSemanticsNodes().size == 1 }
         compose.onNodeWithTag("home-accent-classic").performClick()
         compose.runOnIdle { assertEquals("classic", prefs.getString("home-accent", null)) }
-        compose.onNodeWithTag("home-accent-selector").assertTextEquals("经典")
+        compose.onNodeWithTag("home-accent-classic").assertIsSelected()
         compose.onNodeWithTag("tab-find").performClick().assertIsSelected()
         compose.onNodeWithTag("tab-shelf").performClick().assertIsSelected()
     }
