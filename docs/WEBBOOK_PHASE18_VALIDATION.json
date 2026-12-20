@@ -1,0 +1,201 @@
+{
+  "productBase": "7be626b50e3abf52ded1bb922ed19aec6d1a8335",
+  "labBase": "b4be741e61fa7bb6a9edea253282765cff4dc486",
+  "rawDenominator": 951,
+  "textDefinitionDenominator": 743,
+  "nonTextRaw": 168,
+  "anomalousRaw": 18,
+  "rawStaticAccepted": 121,
+  "textDefinitionStaticAccepted": 116,
+  "canonicalStaticPlans": 113,
+  "newRawStatic": 0,
+  "lostPreviouslyAccepted": 0,
+  "controlledOriginalDefinitions": 17,
+  "appEntryDefinitionsThisRound": 2,
+  "originalParserEqualDefinitions": 17,
+  "baselineTextChainComplete": 15,
+  "baselineAllComparedStageOutputsEqual": 13,
+  "candidateTextChainComplete": 17,
+  "candidateAllComparedStageOutputsEqual": 17,
+  "newTextChains": 2,
+  "additionalCoverMetadataCorrections": 2,
+  "comparableSourceAndBookIdsUnchanged": 17,
+  "comparableChapterIdListsUnchanged": 15,
+  "originalDefinitionValuesChanged": false,
+  "remainingCandidateAudit": {
+    "previousRemaining": 53,
+    "categories": {
+      "DECLARED_CREDENTIALS_NOT_EXECUTED": 3,
+      "UNREVIEWED_PROGRAM_OR_HOOK": 25,
+      "REQUEST_OR_ID_CONTRACT_UNRESOLVED": 18,
+      "INCOMPLETE_CORE": 3
+    },
+    "overlappingGaps": {
+      "DECLARED_CREDENTIAL_HEADER": 3,
+      "HEADER_OUTSIDE_CURRENT_CONTRACT": 8,
+      "STAGE_SCRIPT_NOT_EXECUTED": 18,
+      "NAMED_SCRIPT_HOOK_UNREVIEWED": 1,
+      "EMBEDDED_REQUEST_MODE_UNSUPPORTED": 7,
+      "HEADER_DYNAMIC_OR_UNPARSED": 11,
+      "INCOMPLETE_CORE_DECLARATION": 4,
+      "UNMARKED_HOST_LIKE_RULE_UNREVIEWED": 2,
+      "REQUEST_OPTIONS_UNPARSED": 3,
+      "OTHER_TEMPLATE_UNREVIEWED": 9,
+      "REQUEST_CREDENTIAL_PARAMETER_UNREVIEWED": 1,
+      "REQUEST_HEADER_OUTSIDE_CONTRACT": 1
+    },
+    "selectedDefinitions": 4,
+    "selectedBodies": 2,
+    "fixedRawDenominator": 951,
+    "fixedTextDefinitionDenominator": 743,
+    "liveRequests": 0,
+    "remainingAfterReplay": 49
+  },
+  "tests": {
+    "Debug": {
+      "tests": 591,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 135,
+      "aggregateXmlSha256": "72027288b83e71e8df151747ca9377ca35705154c5e2cdfa83afda0790fdca3f"
+    },
+    "Release": {
+      "tests": 591,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 135,
+      "aggregateXmlSha256": "3dc18c737b59716fae37dc21edcd4bafe5a7762acc2cd6e429861c19f4de83f6"
+    }
+  },
+  "lint": {
+    "app:debug": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "app:release": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:debug": {
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:release": {
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:debug": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:release": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    }
+  },
+  "unreviewedProgramsExecuted": 0,
+  "productImportedJsVmGrantsAdded": 0,
+  "referenceReviewedPureBodiesExecuted": 2,
+  "productPureBodiesCompiledToExistingIr": 2,
+  "communityNetworkRequests": 0,
+  "liveReadableRate": null,
+  "wholeDefinitionRuntimeGrantsInProduct": 0,
+  "experimentalDefaultEnabled": false,
+  "apkAssembled": false,
+  "pushesOrTags": false,
+  "historicalMigrationOracle": {
+    "baselineOriginSourceSha256": "24c0d4978edd302f0233afd3b98cdea41aea11088abcfa55016ca8ad14438bdd",
+    "pinnedCommits": [
+      "b6621f2a853eeeddb9a30b1997897ebb165140d2",
+      "53d87f02c9bc770bee66e3e2bbb6e9cb5dc8ef98",
+      "5088d71bf7e57a6ceec89adcafc09a8752fa41ab"
+    ],
+    "expectedHistoricalRawCounts": [
+      86,
+      105,
+      119
+    ],
+    "expectedHistoricalUniqueCounts": [
+      81,
+      98,
+      111
+    ],
+    "expectedCountAssertionsChanged": false,
+    "canonicalJsonAndIdAssertionsChanged": false
+  },
+  "referenceManifest": {
+    "referenceSha256": "a853d9a3f0c6c164fefa15dfd7aae27afd320d78387bf4c126171e8cbf9f5776",
+    "packSha256": "df1c6a0e556a3caf1247e1c6d3d0cadf77c89b553e9824f296bea0807b75e9e5",
+    "helpers": {
+      "qa/Phase18Reference.kt": "cf5a176546a834a1918a34d1def153d909b3e5eba4c7d0213642a199ce5b493c",
+      "qa/Phase18ReferenceRhino.kt": "c93f61b65e94776d0c62030cec07715f5830381a74efd74b7f09a7dcfe20caba",
+      "qa/Phase18ValueOracle.kt": "e7dcb668bdd4b4763ec65f128d16d2855d3a4eacd5eba9ea92f7296708c79de9"
+    }
+  },
+  "limits": [
+    "Core metadata/stage comparison uses 15 exact original parser files with closed model/transport adapters; it is not an Android upstream application or independent live HTTP comparison.",
+    "Book model bridge corrected to carry search intro/cover/kind into details. Original rule fields and synthetic response bodies are unchanged.",
+    "Two reviewed pure original code bodies run only in a sealed hash-locked reference with scalar bindings. Product parses them into the pre-existing bounded IR, never executes their JS.",
+    "The prior/default static importer is unchanged. These experimental replay grants exist in tests only.",
+    "Four new definitions include two already-readable text chains with previously missing cover metadata; do not report four newly readable sources.",
+    "No live source permission or Android device execution was added; 90% has not been demonstrated."
+  ],
+  "hostTests": {
+    "tests": 25,
+    "failures": 0,
+    "skipped": 0
+  },
+  "instrumentationCompiled": 9,
+  "instrumentationExecuted": false,
+  "dexMerged": true,
+  "defaultBuild": {
+    "releaseCompiled": true,
+    "projects": [
+      ":",
+      ":app",
+      ":legado-core"
+    ],
+    "experimentalRuntimePresent": false,
+    "isolatedServicePresent": false,
+    "experimentalAssetsOrClassesPresent": false,
+    "bookHubDefaultEmpty": true
+  },
+  "vendorProof": {
+    "files": 22,
+    "compiledInputs": 20,
+    "hashMismatches": 0,
+    "noticeAndAssetCopyEqual": true,
+    "rootGplAndModuleNoticesUnchanged": true
+  },
+  "referenceCommentClarification": {
+    "commentsClarified": true,
+    "referenceBytecodeUnchanged": true,
+    "testedReferenceJsonUnchanged": true,
+    "referenceJsonSha256": "a853d9a3f0c6c164fefa15dfd7aae27afd320d78387bf4c126171e8cbf9f5776",
+    "referenceBytecodeSha256": "c61415eec13aa0770aaa206739cbb6ff2651fe6d0591d5f5639573565ba345df"
+  },
+  "privacyIndex": {
+    "leafreader-legado-next": {
+      "files": 446,
+      "hits": []
+    },
+    "leafreader-legado-lab": {
+      "files": 235,
+      "hits": []
+    }
+  },
+  "evidenceSha256": {
+    "phase18-full-final.log": "9c6430c2fa3dce7e4c332231a45f974d4ace2973c171ccc95e41632403afb489",
+    "phase18-before.log": "9afe7a4ed71b8f388c4b0b9cb874b3c2d7858ba051c0306b14dcf3b2e54a7b5b",
+    "phase18-default-checks.log": "5c44ca37e8c96272d45054879c14c29673235d6a2c620ee970e5663b8543ca7f",
+    "phase18-host-tests.log": "0c22fd0aacec71ee0948c3887b70df1aace2887c85faf646fc5d6f1855b4598b",
+    "phase18-original-reference-private.json": "a853d9a3f0c6c164fefa15dfd7aae27afd320d78387bf4c126171e8cbf9f5776"
+  },
+  "testedProductSources": {
+    "app/src/main/java/app/leafreader/data/PureExpression.kt": "f896f26e94d188aacc5442e4845981593a8079a1e276e2ee8fbbe01dcc78d2bd",
+    "legado-core/src/main/java/app/leafreader/legadocore/value/BoundedExpression.kt": "45714d2039e4c1992ef3e6c674274d078f005073c534176b3928d882dd89a78f",
+    "legado-core/src/main/java/app/leafreader/legadocore/value/StrictValueJson.kt": "86d03d6e22b6156bb26ce259631ec3f332a4b0e3129799c26c8dff6ffbe7a27a",
+    "legado-core/src/main/java/app/leafreader/legadocore/value/ExpressionFailure.kt": "68e60110f6b2108388f4cea4b9d23421c769549f307c58f025a0d580ab50ba9c",
+    "legado-webbook/src/main/java/Rhino.kt": "5b400fe9255610f866fe3e33f7ba759d5357087c60a8ef3f3e4f36af0b4fdcfa"
+  }
+}

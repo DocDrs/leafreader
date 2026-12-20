@@ -1,0 +1,20 @@
+[
+  {
+    "coordinate": "org.apache.commons:commons-lang3:3.17.0",
+    "sha256": "6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4",
+    "license": "Apache-2.0; original archive notice retained"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-text:1.13.1",
+    "sha256": "76434bd2dd778ab140d84b3c6ffa40c40fe6219909f5ed1d8b8977c5ae8e50c8",
+    "license": "Apache-2.0; original archive LICENSE and NOTICE retained"
+  },
+  {
+    "coordinate": "cn.hutool:hutool-core:5.8.22",
+    "sha256": "93912196a719b4c88c7f3b3e2cf0f490932d46f349061d5776ea22b4287a0fa3",
+    "license": "MulanPSL-2.0; full pinned original LICENSE retained",
+    "licenseUrl": "https://raw.githubusercontent.com/dromara/hutool/5.8.22/LICENSE",
+    "licenseSha256": "d7136cebc1c0c2a50e02013928fc283b8d69cb805a994e21e6a8cc3983f45131",
+    "use": "Official AnalyzeUrl PercentCodec/RFC3986 only, experimental module"
+  }
+]

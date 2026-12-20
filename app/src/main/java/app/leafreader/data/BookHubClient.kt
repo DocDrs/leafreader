@@ -56,7 +56,7 @@ class ServiceOrigin(value: String) {
     }
 }
 
-data class WireResponse(val status: Int, val bytes: ByteArray, val contentType: String? = null)
+data class WireResponse(val status: Int, val bytes: ByteArray, val contentType: String? = null, val finalUrl: String? = null)
 fun interface WireTransport { suspend fun execute(uri: URI, method: String, headers: Map<String, String>, body: ByteArray?, maxBytes: Int): WireResponse }
 interface StreamingWireTransport:WireTransport {
     suspend fun download(uri:URI,headers:Map<String,String>,file:File,maxBytes:Long,valid:()->Boolean,progress:(Long)->Unit):WireResponse

@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "productBase": "ea034fff46cfd53d7b0ddbe33fe580fcb97b882f",
+  "labBase": "9ef0cfdadd430d613cbbc1c70cfc0daf3d2144a2",
+  "scope": "local closed experimental integration; no APK, push, tag, Release or device operation",
+  "officialVersion": "3.26101819",
+  "officialCommit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "wholeStageWorker": {
+    "dispatcherAndParsersInServiceCode": true,
+    "scriptPrograms": "immutable self-authored compiled catalog only",
+    "parentResponsibilities": [
+      "anonymous exact-origin HTTPS",
+      "cache commit/recovery",
+      "native UI/progress"
+    ],
+    "defaultEnabled": false,
+    "fullGenericRuntimeAccepted": false
+  },
+  "fullTests": {
+    "Debug": {
+      "tests": 564,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 125
+    },
+    "Release": {
+      "tests": 564,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 125
+    }
+  },
+  "lint": {
+    "app:debug": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "app:release": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:debug": {},
+    "legado-core:release": {},
+    "legado-webbook:debug": {
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:release": {
+      "Warning:GradleDependency": 1
+    }
+  },
+  "hostTests": {
+    "tests": 21,
+    "failures": 0,
+    "skipped": 0
+  },
+  "standaloneControlledTests": {
+    "tests": 31,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "aggregateXmlSha256": "55b44b49a57e2a20fad9d15564ad72d81411be1048fbe8e5139db3a0b394a826",
+    "externalInitScripts": false
+  },
+  "instrumentation": {
+    "tests": 8,
+    "compiled": true,
+    "executed": false,
+    "realUIDOrSystemBinderProven": false,
+    "minSdk": 26,
+    "hostBindingModels": [
+      26,
+      34
+    ]
+  },
+  "build": {
+    "experimentalExternalDex": "passed",
+    "experimentalProjectLibraryDex": "passed",
+    "experimentalAppDex": "passed",
+    "experimentalReleaseAssets": "passed",
+    "defaultReleaseKotlin": "passed",
+    "defaultDebugManifestIncludesExperimentalService": false,
+    "defaultProjects": [
+      ":",
+      ":app",
+      ":legado-core"
+    ],
+    "defaultKernelInRuntimeFiles": false,
+    "experimentalProjects": [
+      ":",
+      ":app",
+      ":legado-core",
+      ":legado-webbook"
+    ],
+    "experimentalKernelInRuntimeFiles": true,
+    "mainJsoup": "1.18.3",
+    "sourceScopedJsoup": "1.23.2",
+    "experimentalCommonsText": "1.13.1",
+    "experimentalCommonsLang": "3.17.0"
+  },
+  "reuse": {
+    "vendorOriginals": 17,
+    "compiledOriginals": 16,
+    "originalHashMismatches": 0,
+    "reusedFirstPartyIsolationInputs": 7,
+    "firstPartyInputHashesMatch": true,
+    "licenseAssetFiles": 16,
+    "licenseAssetsIdentical": true,
+    "selfGoldenExcludedFromMainAssets": true
+  },
+  "protocol": {
+    "wireBytes": 49152,
+    "blockBytes": 8192,
+    "logicalEnvelopeBytes": 2097152,
+    "sourceResponseAndTextBytes": 524288,
+    "nestedCallbackChunks": "stop-and-wait with hash/identity/order checks",
+    "clientRotationAt": 120,
+    "sequenceMaximum": 128,
+    "fullStageWatchdogMilliseconds": 45000,
+    "actualSystemResourceEnforcementVerified": false
+  },
+  "cache": {
+    "priorFormalPathsAndReadingStoreKeysChanged": false,
+    "crossInstancePersistentBookEpoch": true,
+    "durablePendingClear": true,
+    "stageCommitJournalWithHashPreflightAndReplay": true,
+    "queuedProviderUsesRuntimeRegistry": true,
+    "oldCompleteV1Accepted": true,
+    "AppClearAlsoResetsProgress": true,
+    "AppRemovalAlsoClearsCopiesAndProgress": true,
+    "actualPowerLossOrOsProcessDeathTested": false
+  },
+  "fixedCorpus": {
+    "rawSlots": 951,
+    "deduplicatedTextDefinitions": 743,
+    "nonTextIntact": 168,
+    "anomalous": 18,
+    "acceptedRawRows": 120,
+    "coreFieldCompiledTextDefinitions": 115,
+    "canonicalPlans": 112,
+    "staticDeltaThisRound": 0,
+    "communityScriptsExecuted": 0,
+    "communityRequests": 0,
+    "liveReadableRate": "not measured",
+    "controlledFixturesInNumerator": 0
+  },
+  "reference": {
+    "selfAuthored": true,
+    "sha256": "da4ed3628a7eba8c2f5d0cfa0fe6d64df30cf354e8be2718e0f706ccea0a126a",
+    "fullOriginalAndroidAppExecuted": false
+  },
+  "logs": {
+    "phase14-full-verification.log": {
+      "bytes": 26060,
+      "sha256": "2068bc2f721aa91e737c6a9a347bddcee0f519bc114f6e298dc231bce2a328ce"
+    },
+    "phase14-standalone-tests.log": {
+      "bytes": 8839,
+      "sha256": "af6845e1317b8a198186bef5c25ffd67dbb339d1c999785517acc64ef2126870"
+    },
+    "phase14-host-tests.log": {
+      "bytes": 121,
+      "sha256": "98f59289793c727143aaa7cb1515d62df4f1c3f439f6df14d31ac4e82a3a8632"
+    },
+    "phase14-default-build.log": {
+      "bytes": 43768,
+      "sha256": "abb64f170fd405d783a095da4d708133e7fe42fcb214b7c93fb61d0ba22256d9"
+    },
+    "phase14-default-runtime2.log": {
+      "bytes": 627,
+      "sha256": "a77049b9e2163aef944593512b488cad91e530331dbc8b692f5a2932cf602112"
+    },
+    "phase14-experimental-runtime.log": {
+      "bytes": 1600,
+      "sha256": "f6bfdfb9d939eef7c93adf25b777dd49c2187e4febbcea37820f63f833b3f412"
+    },
+    "phase14-full-xml-hashes.json": {
+      "bytes": 257,
+      "sha256": "9e9bf564b09136abc05edee7f9fe6dd26bd13ad48e3c7e419c7229a6924957a3"
+    },
+    "phase14-final-focused.log": {
+      "bytes": 11372,
+      "sha256": "9d81791b8cdea77f5fbd54d2a26bc45ecaa83dfedcd9aa50a533a7e4b1143239"
+    }
+  },
+  "remaining": [
+    "Android OS UID/permissions, Binder lifecycle/concurrency, memory and performance are not device-tested",
+    "Full AnalyzeUrl options and shared JS global/crypto heaps remain incomplete",
+    "Only compiled own programs run; no four-pack runtime compatibility or live 90 percent acceptance",
+    "Experimental native cover/volume and complete search-pagination mapping remain pending",
+    "Kernel/NIO corresponding binary-source reconstruction remains unclosed"
+  ],
+  "validationNote": "Full suite ran with fixed external QA/oracle props; subsequent test-only portability branch and checksum-locked own golden resource passed all 31 affected controlled tests without external init scripts. Production logic did not change after the full run."
+}

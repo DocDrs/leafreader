@@ -34,7 +34,7 @@ data class ReaderState(
     val findError:String?=null,val loading: Boolean = false, val error: String? = null, val notice: String? = null,
     val localImportBusy:Boolean=false, val localImportFeedback:String?=null,
     val shelfRevision: Int = 0, val query: String = "", val nextCursor: String? = null, val hasMore: Boolean = false,
-    val catalogImportErrors:List<LegadoRejectedSource> = emptyList(),val catalogImportedCount:Int=0, val catalogNote:String?=null,val catalogSections:List<CatalogSection> = emptyList(),val catalogCanBack:Boolean=false,val addingCatalog:Boolean=false,val catalogAddError:String?=null,
+    val catalogImportErrors:List<LegadoRejectedSource> = emptyList(),val catalogImportAccepted:List<String> = emptyList(),val catalogImportNote:String?=null,val catalogImportedCount:Int=0, val catalogNote:String?=null,val catalogSections:List<CatalogSection> = emptyList(),val catalogCanBack:Boolean=false,val addingCatalog:Boolean=false,val catalogAddError:String?=null,
     val catalogId:String="bookhub", val catalogLabel:String="BookHub", val publicCatalog:Boolean=false, val catalogBrowsing:Boolean=false,
     val remote: Boolean = false, val sourceLabel: String = "BookHub · 未登录", val connecting: Boolean = false,
     val connectionError: String? = null, val connectionRevision: Int = 0,
@@ -51,13 +51,13 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     private var source: BookSource = SignedOutBookSource(),
     private val connectionGate: BookHubConnectionGate = BookHubConnectionGate(),
     private val sessionVault: SessionVault = EncryptedSessionVault(application), private val offlineRuntime:OfflineDownloads?=null,
-    independentSources:List<BookSource> = emptyList(), private val linkBookHubShelf:Boolean=true, private val automaticShelfSync:ShelfSyncRuntime?=null, private val opdsFactory:(OpdsSubscription)->OpdsSource={OpdsSource(application,it)}, private val legadoFactory:(LegadoDefinition)->LegadoSource={LegadoSource(application,it)}, private val automaticSourceDownloads:AutomaticSourceDownloads?=null, private val clock: () -> Long = { System.currentTimeMillis() }) : AndroidViewModel(application) {
+    independentSources:List<BookSource> = emptyList(), private val linkBookHubShelf:Boolean=true, private val automaticShelfSync:ShelfSyncRuntime?=null, private val opdsFactory:(OpdsSubscription)->OpdsSource={OpdsSource(application,it)}, private val legadoFactory:(LegadoDefinition)->IndependentBookSource={LegadoRuntimeRegistry.create(application,it)}, private val automaticSourceDownloads:AutomaticSourceDownloads?=null, private val legadoReview:(String,Boolean)->LegadoImportResult={s,r->LegadoRuntimeRegistry.review(s,r)}, private val clock: () -> Long = { System.currentTimeMillis() }) : AndroidViewModel(application) {
     private val localSource = source
     private val importedBooks = ImportedBooksSource(application)
     private val globalDownloadPrefs=GlobalDownloadPreferences(application)
     private val autoSources=automaticSourceDownloads?:AutomaticSourceDownloads.get(application)
     private val subscriptions=OpdsSubscriptions(application)
-    private val legadoRegistry=LegadoSources(application)
+    private val legadoRegistry=LegadoSources(application,legadoReview)
     private val independent=(independentSources+subscriptions.all().filter{it.retainedRights}.map{opdsFactory(it)}+legadoRegistry.all().map{legadoFactory(it)}).associateBy{it.id}.also{map->require(map.values.all{it.independentOffline && !it.id.startsWith("bookhub-v1-")})}.mapValues{(_,value)->if(value is IndependentBookSource)autoSources.register(value)else value}.toMutableMap()
     private val catalogPrefs=application.getSharedPreferences("find-source-v1",Application.MODE_PRIVATE)
     private var selectedCatalog=catalogPrefs.getString("selected","bookhub")?.takeIf{it=="bookhub" || it in independent}?:"bookhub"
@@ -309,8 +309,8 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     fun browsePublic(){if(state.value.publicCatalog){catalogPath=null;catalogHistory.clear();searchCatalog("",true)}}
     fun navigateCatalog(section:CatalogSection){if(!state.value.publicCatalog)return;catalogHistory+=catalogPath;catalogPath=section.href;searchCatalog("",true)}
     fun catalogBack(){if(catalogHistory.isEmpty())return;catalogPath=catalogHistory.removeAt(catalogHistory.lastIndex);searchCatalog("",true)}
-    fun clearCatalogImportResult(){state.update{it.copy(catalogImportErrors=emptyList(),catalogImportedCount=0,catalogAddError=null)}}
-    fun cancelAddCatalog(){addCatalogJob?.cancel();state.update{it.copy(addingCatalog=false,catalogAddError=null,catalogImportErrors=emptyList(),catalogImportedCount=0)}}
+    fun clearCatalogImportResult(){state.update{it.copy(catalogImportErrors=emptyList(),catalogImportAccepted=emptyList(),catalogImportNote=null,catalogImportedCount=0,catalogAddError=null)}}
+    fun cancelAddCatalog(){addCatalogJob?.cancel();state.update{it.copy(addingCatalog=false,catalogAddError=null,catalogImportErrors=emptyList(),catalogImportAccepted=emptyList(),catalogImportNote=null,catalogImportedCount=0)}}
     fun addOpds(name:String,url:String,rights:Boolean,done:()->Unit) {
         addCatalogJob?.cancel();state.update{it.copy(addingCatalog=true,catalogAddError=null)}
         addCatalogJob=viewModelScope.launch {try {
@@ -325,15 +325,17 @@ class ReaderViewModel @JvmOverloads constructor(application: Application,
     }
     override fun onCleared(){super.onCleared();independent.values.filterIsInstance<IndependentBookSource>().filterNot{autoSources.runningFor(it.id)}.forEach{it.close()}}
     fun importLegado(json:String,rights:Boolean,done:()->Unit) {
-        addCatalogJob?.cancel();state.update{it.copy(addingCatalog=true,catalogAddError=null,catalogImportErrors=emptyList(),catalogImportedCount=0)}
+        addCatalogJob?.cancel();state.update{it.copy(addingCatalog=true,catalogAddError=null,catalogImportErrors=emptyList(),catalogImportAccepted=emptyList(),catalogImportNote=null,catalogImportedCount=0)}
         addCatalogJob=viewModelScope.launch {try {
-            val result=withContext(Dispatchers.IO){LegadoRules.review(json,rights)}
-            val definitions=result.accepted
-            if(definitions.isEmpty()){state.update{it.copy(addingCatalog=false,catalogImportErrors=result.rejected,catalogImportedCount=0,catalogAddError=null)};return@launch}
+            val result=withContext(Dispatchers.IO){legadoReview(json,rights)}
+            val definitions=withContext(Dispatchers.IO){legadoRegistry.effective(result.accepted)}
+            val completeWithoutNotes=result.rejected.isEmpty()&&result.reviewed==1&&result.warnings.isEmpty()
+            val reviewNote="审核 ${result.reviewed} 条"+(if(result.recovered)" · 已隔离损坏条目"else "")+(if(result.duplicates>0)" · 重复 ${result.duplicates} 条"else "")
+            if(definitions.isEmpty()){state.update{it.copy(addingCatalog=false,catalogImportErrors=result.rejected,catalogImportedCount=0,catalogImportNote=reviewNote,catalogAddError=null)};return@launch}
             val providers=definitions.map(legadoFactory)
             withContext(Dispatchers.IO){check(legadoRegistry.save(definitions)){"来源未能保存"}}
             coroutineContext.ensureActive();providers.forEach{independent[it.id]=autoSources.register(it);shelfIndex.remember(it.id)};selectCatalog(providers.first().id)
-            state.update{it.copy(addingCatalog=false,topTab="find",shelfRevision=it.shelfRevision+1,catalogImportErrors=result.rejected,catalogImportedCount=if(result.rejected.isEmpty())0 else providers.size)};if(result.rejected.isEmpty())done()
+            state.update{it.copy(addingCatalog=false,topTab="find",shelfRevision=it.shelfRevision+1,catalogImportErrors=result.rejected,catalogImportAccepted=definitions.map{it.name+(if(it.warnings.isEmpty())""else " · "+it.warnings.joinToString("；"))},catalogImportNote=reviewNote,catalogImportedCount=if(completeWithoutNotes)0 else providers.size)};if(completeWithoutNotes)done()
         }catch(e:CancellationException){throw e}catch(e:Exception){state.update{it.copy(addingCatalog=false,catalogAddError=if(e is SourceProblem)e.message else "导入失败，请检查 JSON")}}}
     }
     fun catalogCanBrowse()=(findSource()as? IndependentBookSource)?.canBrowse!=false

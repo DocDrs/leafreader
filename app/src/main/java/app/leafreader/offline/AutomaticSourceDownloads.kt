@@ -32,7 +32,10 @@ class AutomaticSourceDownloads(context:Context,val connection:ConnectionState=An
     }
     init{scheduleMore()}
     fun register(source:IndependentBookSource):IndependentBookSource=providers.compute(source.id){_,old->
-        if(old!=null&&requests().any{it.source==source.id&&running.containsKey(it.key)})old else source
+        val policyChange=old!=null&&old.anonymousSessionPolicy!=source.anonymousSessionPolicy
+        if(policyChange){old?.close();source}
+        else if(old!=null&&requests().any{it.source==source.id&&running.containsKey(it.key)}){if(old!==source)source.close();old}
+        else{if(old!=null&&old!==source)old.close();source}
     }!!
     fun runningFor(id:String)=requests().any{it.source==id&&running.containsKey(it.key)}
     fun provider(id:String):IndependentBookSource? {
@@ -40,7 +43,7 @@ class AutomaticSourceDownloads(context:Context,val connection:ConnectionState=An
         val source=resolver?.invoke(id)?:when {
             id==GutenbergSource.SOURCE->GutenbergSource(app,network=connection)
             id.startsWith("opds-v1-")->OpdsSubscriptions(app).all().firstOrNull{it.id==id&&it.retainedRights}?.let{OpdsSource(app,it,connection)}
-            id.startsWith("legado-v1-")->LegadoSources(app).all().firstOrNull{it.id==id&&it.retainedRights}?.let{LegadoSource(app,it,connection)}
+            id.startsWith("legado-v1-")->LegadoSources(app).all().firstOrNull{it.id==id&&it.retainedRights}?.let{LegadoRuntimeRegistry.create(app as android.app.Application,it)}
             else->null
         }
         return source?.takeIf{it.id==id}?.let(::register)

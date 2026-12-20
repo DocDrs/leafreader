@@ -1,0 +1,88 @@
+{
+  "upstreamCommit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "oracle": "Separate pinned-original JVM selector worker; self-authored inputs only, no scripts or network",
+  "cases": [
+    {
+      "id": "reverse-index",
+      "document": "<p>甲</p><p>乙</p><p>丙</p>",
+      "rule": "tag.p[-1:0]@text",
+      "expected": [
+        "丙",
+        "乙",
+        "甲"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "interleave",
+      "document": "<b>甲</b><b>乙</b><i>一</i><i>二</i>",
+      "rule": "b@text%%i@text",
+      "expected": [
+        "甲",
+        "一",
+        "乙",
+        "二"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "selfclose-css",
+      "document": "<div id=body>前<a/>自写甲<br>自写乙<a/>尾</div>",
+      "rule": "#body@textNodes",
+      "expected": [
+        "前\n自写甲\n自写乙\n尾"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "selfclose-xpath",
+      "document": "<div id=body>前<a/>自写甲<br>自写乙<a/>尾</div>",
+      "rule": "//div[@id='body']/text()",
+      "expected": [
+        "前",
+        "自写甲",
+        "自写乙",
+        "尾"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "attribute-regex",
+      "document": "<meta property=category content=分类><meta property=status content=完结><meta property=ignore content=忽略>",
+      "rule": "[property~=category|status]@content",
+      "expected": [
+        "分类",
+        "完结"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "simple-json",
+      "document": "{\"items\":[{\"title\":\"甲\"},{\"title\":\"乙\"}]}",
+      "rule": "$.items[*].title",
+      "expected": [
+        "甲",
+        "乙"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "legacy-chain",
+      "document": "<div class=row><a href=chapter>正文</a></div>",
+      "rule": "class.row@tag.a@href",
+      "expected": [
+        "chapter"
+      ],
+      "selfAuthored": true
+    },
+    {
+      "id": "missing-fallback",
+      "document": "<i>备用</i>",
+      "rule": "b@text||i@text",
+      "expected": [
+        "备用"
+      ],
+      "selfAuthored": true
+    }
+  ]
+}

@@ -19,7 +19,7 @@ class LegadoSourceTest {
  private fun definition(f:LegadoFixtures,json:Boolean=false)=LegadoRules.parse(f.rules(json).toString(),true).single()
  @Test fun htmlRulesRealHttpDetailsTocContentPartialFullAndColdOffline()=runBlocking {
   val f=LegadoFixtures();try{
-   val d=definition(f);val source=LegadoSource(app,d,AlwaysOnline);assertTrue(source.browse().items.isEmpty());assertTrue(f.calls.isEmpty())
+   val d=definition(f);val source=LegadoSource(app,d,AlwaysOnline,AnonymousHttp(CatalogOrigin(d.origin)));assertTrue(source.browse().items.isEmpty());assertTrue(f.calls.isEmpty())
    val first=source.browse("自写");val book=first.items.single();assertTrue(first.hasMore);assertTrue(source.browse("自写",first.nextCursor).items.isEmpty())
    assertEquals("自写详情书",source.details(book).title);assertNotNull(source.thumbnail(book.id));val refs=source.chapters(book.id);assertEquals(2,refs.size)
    val chapter=source.chapter(book.id,refs[0].id);assertTrue(chapter.text.contains("段落保持独立"));assertFalse(chapter.text.contains("neverExecute"))
@@ -32,16 +32,16 @@ class LegadoSourceTest {
   }finally{f.server.shutdown()}
  }
  @Test fun jsonPathsFetchAllFourStagesAndKeepSourceNamespacesDistinct()=runBlocking {
-  val f=LegadoFixtures();try{val d=definition(f,true);val source=LegadoSource(app,d,AlwaysOnline);val b=source.browse("JSON").items.single();assertEquals("JSON 详情书",source.details(b).title);val refs=source.chapters(b.id);assertEquals(2,refs.size);assertTrue(source.chapter(b.id,refs[0].id).text.contains("第二段自写正文"))
+  val f=LegadoFixtures();try{val d=definition(f,true);val source=LegadoSource(app,d,AlwaysOnline,AnonymousHttp(CatalogOrigin(d.origin)));val b=source.browse("JSON").items.single();assertEquals("JSON 详情书",source.details(b).title);val refs=source.chapters(b.id);assertEquals(2,refs.size);assertTrue(source.chapter(b.id,refs[0].id).text.contains("第二段自写正文"))
    val other=LegadoRules.parse(f.rules(true).put("bookSourceName","另一个自写来源").toString(),true).single();assertNotEquals(d.id,other.id);ReadingStore(app,d.id).save(b.id,refs[0].id,73);assertNull(ReadingStore(app,other.id).position(b.id))
   }finally{f.server.shutdown()}
  }
  @Test fun scriptsCredentialsCustomRequestsAndUnsupportedRulesFailBeforePersistenceOrHttp() {
   val f=LegadoFixtures();try{
    val changes=listOf<(JSONObject)->Unit>(
-    {it.put("loginUrl","https://account.invalid/login")},{it.put("header","{Cookie: secret}")},{it.put("enabledCookieJar",true)},
-    {it.put("searchUrl","/find?q={{java.encodeURI(key)}}")},{it.getJSONObject("ruleContent").put("content","@js:java.ajax(baseUrl)")},
-    {it.getJSONObject("ruleSearch").put("bookList","//div")},{it.getJSONObject("ruleContent").put("replaceRegex","##unsafe")},
+    {it.put("loginUrl","https://account.invalid/login")},{it.put("header","{Cookie: secret}")},
+    {it.put("searchUrl","/find?q={{java.ajax(key)}}")},{it.getJSONObject("ruleContent").put("content","@js:java.ajax(baseUrl)")},
+    {it.getJSONObject("ruleSearch").put("bookList","//div[document('file:///blocked')]")},{it.getJSONObject("ruleContent").put("replaceRegex","(?<=unsafe)x##")},
     {it.getJSONObject("ruleSearch").put("name",".name:matches((a+)+)@text")},{it.put("searchUrl","/search,{\"method\":\"POST\"}")},
     {it.put("searchUrl","/search?token=secret&q={{key}}")},{it.put("bookSourceUrl","https://user:password@catalog.invalid")},{it.put("searchUrl","https://outside.invalid/find?q={{key}}")})
    for(change in changes){val j=f.rules();change(j);assertTrue(runCatching{LegadoRules.parse(j.toString(),true)}.exceptionOrNull()is SourceProblem)}
@@ -51,7 +51,7 @@ class LegadoSourceTest {
   }finally{f.server.shutdown()}
  }
  @Test fun authFailureIsExplicitAndDoesNotFabricateOrSaveAChapter()=runBlocking {
-  val f=LegadoFixtures();try{val source=LegadoSource(app,definition(f),AlwaysOnline);val b=source.browse("自写").items.single();val refs=source.chapters(b.id);source.chapter(b.id,refs[0].id);f.failChapter=401
+  val f=LegadoFixtures();try{val source=LegadoSource(app,definition(f),AlwaysOnline,AnonymousHttp(CatalogOrigin(f.base)));val b=source.browse("自写").items.single();val refs=source.chapters(b.id);source.chapter(b.id,refs[0].id);f.failChapter=401
    val failure=runCatching{source.chapter(b.id,refs[1].id)}.exceptionOrNull()as SourceProblem;assertEquals("LG_AUTH",failure.diagnostic);assertEquals(1,source.status(b.id).saved);assertEquals("未缓存",source.chapterStatus(b.id,refs[1].id));assertTrue(source.chapter(b.id,refs[0].id).text.isNotEmpty())
   }finally{f.server.shutdown()}
  }
@@ -64,7 +64,7 @@ class LegadoSourceTest {
   }finally{f.server.shutdown()}
  }
  @Test fun corruptionAndWifiNeverPretendCompleteOrRedownloadSilently()=runBlocking {
-  val f=LegadoFixtures();try{val d=definition(f);val source=LegadoSource(app,d,AlwaysOnline);val book=source.browse("自写").items.single();source.download(book.id);val refs=source.chapters(book.id)
+  val f=LegadoFixtures();try{val d=definition(f);val source=LegadoSource(app,d,AlwaysOnline,AnonymousHttp(CatalogOrigin(d.origin)));val book=source.browse("自写").items.single();source.download(book.id);val refs=source.chapters(book.id)
    val file=File(app.noBackupFilesDir,"legado-text-v1/${d.id}/${book.id.substringAfter(':')}/chapter-${digest(refs[0].id)}.json");file.appendText("damaged");val calls=f.calls.size
    assertFalse(source.status(book.id).complete);assertTrue(runCatching{source.chapter(book.id,refs[0].id)}.isFailure);assertEquals(calls,f.calls.size)
    val cellular=LegadoSource(app,d,object:ConnectionState{override val online=true;override val wifi=false});assertEquals("LG_WIFI",(runCatching{cellular.download(book.id)}.exceptionOrNull()as SourceProblem).diagnostic);assertEquals(calls,f.calls.size)
@@ -77,7 +77,7 @@ class LegadoSourceTest {
     assertTrue(runCatching{source.browse("self")}.exceptionOrNull()is SourceProblem)
    }
    assertTrue(LegadoSource(app,d,AlwaysOnline,WireTransport{_,_,_,_,_->WireResponse(200,"{\"books\":[]}".toByteArray())}).browse("self").items.isEmpty())
-   for(group in listOf("ruleToc","ruleContent")){val j=f.rules();j.getJSONObject(group).put(if(group=="ruleToc")"nextTocUrl"else"nextContentUrl","a.next@href");assertTrue(runCatching{LegadoRules.parse(j.toString(),true)}.isFailure)}
+   for(group in listOf("ruleToc","ruleContent")){val j=f.rules();j.getJSONObject(group).put(if(group=="ruleToc")"nextTocUrl"else"nextContentUrl","a.next@href");assertTrue(runCatching{LegadoRules.parse(j.toString(),true)}.isSuccess)}
   }finally{f.server.shutdown()}
  }
  @Test fun storedDefinitionValidationIsStrictAndIgnoresInertMetadata() {
@@ -101,7 +101,7 @@ class LegadoSourceTest {
  @Test fun mixedAndroidRulesReportNamesAndFieldsWithoutRejectingValidSources() {
   val f=LegadoFixtures();try{val good=f.rules().put("bookSourceName","有效源");val js=f.rules().put("bookSourceName","脚本源");js.getJSONObject("ruleContent").put("content","@js:java.ajax(baseUrl)")
    val old=f.rules().put("bookSourceName","旧式源");old.getJSONObject("ruleSearch").put("bookList","div.book@a@href")
-   val result=LegadoRules.review(JSONArray().put(good).put(js).put(old).toString(),true);assertEquals(listOf("有效源"),result.accepted.map{it.name});assertEquals(listOf("脚本源","旧式源"),result.rejected.map{it.name});assertTrue(result.rejected[0].reason.contains("ruleContent.content")&&result.rejected[0].reason.contains("JS"));assertTrue(result.rejected[1].reason.contains("ruleSearch.bookList")&&result.rejected[1].reason.contains("多级 @"));assertTrue(f.calls.isEmpty())
+   val result=LegadoRules.review(JSONArray().put(good).put(js).put(old).toString(),true);assertEquals(listOf("有效源"),result.accepted.map{it.name});assertEquals(listOf("脚本源","旧式源"),result.rejected.map{it.name});assertTrue(result.rejected[0].reason.contains("ruleContent.content")&&result.rejected[0].reason.contains("JS"));assertTrue(result.rejected[1].reason.contains("ruleSearch.bookList")&&result.rejected[1].reason.contains("列表"));assertTrue(f.calls.isEmpty())
    assertTrue(LegadoSources(app).save(result.accepted));assertEquals(1,LegadoSources(app).all().size)
   }finally{f.server.shutdown()}
  }

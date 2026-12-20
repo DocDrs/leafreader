@@ -25,7 +25,7 @@ class GlobalDownloadPreferences(context:Context) {
 
 /** Byte inventory only, never opens book/account metadata or validates every resource hash. Called on IO. */
 object GlobalOfflineUsage {
-    fun roots(context:Context)=listOf("offline-v1","gutenberg-public-v1","independent-epub-v1","legado-text-v1","cover-thumbs-v1").map{File(context.noBackupFilesDir,it)}
+    fun roots(context:Context)=listOf("offline-v1","gutenberg-public-v1","independent-epub-v1","legado-text-v1","legado-webbook-experiment-v1","cover-thumbs-v1").map{File(context.noBackupFilesDir,it)}
     fun bytes(roots:List<File>):Long {
         var total=0L;val stack=java.util.ArrayDeque<File>();roots.forEach{if(it.exists())stack.add(it)}
         while(stack.isNotEmpty()) {

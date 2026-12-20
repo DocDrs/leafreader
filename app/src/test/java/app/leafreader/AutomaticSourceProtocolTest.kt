@@ -28,7 +28,7 @@ class AutomaticSourceProtocolTest {
    assertTrue(bytes.size<=cap);WireResponse(200,bytes)
   })
   val rules=LegadoFixtures();rules.traditional=true
-  val definition=LegadoRules.parse(rules.rules().toString(),true).single();val legado=LegadoSource(app,definition,network)
+  val definition=LegadoRules.parse(rules.rules().toString(),true).single();val legado=LegadoSource(app,definition,network,AnonymousHttp(CatalogOrigin(definition.origin)))
   try {
    val pgBook=pg.browse("自写").items.first();val opdsBook=opds.browse("").items.single();val legadoBook=legado.browse("中文 + 自写").items.single()
    val pairs=listOf(pg to pgBook,opds to opdsBook,legado to legadoBook)

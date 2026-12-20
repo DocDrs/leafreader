@@ -7,6 +7,9 @@ plugins {
 }
 // An opt-in APK for UI acceptance. It cannot replace any installed production or older preview APK.
 val uiPreview = providers.gradleProperty("leafreaderUiPreview").map(String::toBoolean).orElse(false)
+val ordinaryWebBookPreview = providers.gradleProperty("ordinaryWebBookPreview").orNull == "true"
+val isolatedUpgradeTest = providers.gradleProperty("isolatedUpgradeTest").orNull == "true"
+require(!ordinaryWebBookPreview || ((uiPreview.get() || isolatedUpgradeTest) && providers.gradleProperty("experimentalWebBook").orNull == "true"))
 val robolectricSdk by configurations.creating
 val robolectricCompileSdk by configurations.creating
 android {
@@ -15,6 +18,7 @@ android {
     buildToolsVersion = "35.0.0"
     defaultConfig {
         applicationId = "app.leafreader"
+        manifestPlaceholders["leafreaderApplication"] = "android.app.Application"
         minSdk = 26
         targetSdk = 35
         versionCode = 1200
@@ -25,6 +29,7 @@ android {
     buildTypes {
         getByName("release") { isDebuggable = false }
         getByName("debug") {
+            if (ordinaryWebBookPreview) manifestPlaceholders["leafreaderApplication"] = "app.leafreader.data.DeclarativeWebBookPreviewApplication"
             if (uiPreview.get()) {
                 applicationIdSuffix = ".uipreview"
                 versionNameSuffix = "-ui-preview.1"
@@ -32,13 +37,14 @@ android {
             }
         }
     }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17; isCoreLibraryDesugaringEnabled = true }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     testOptions { unitTests.isIncludeAndroidResources = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
     robolectricCompileSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
@@ -49,6 +55,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jsoup:jsoup:1.18.3")
+    implementation(project(":legado-core"))
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.re2j:re2j:1.9")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
@@ -56,6 +65,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 val prepareRobolectricSdk by tasks.registering(Sync::class) {
@@ -98,3 +108,20 @@ val generateBookHubDefault by tasks.registering {
 }
 android.sourceSets.getByName("main").java.srcDir(bookHubDefaultSources)
 tasks.named("preBuild") { dependsOn(generateBookHubDefault) }
+
+// Unreleased fixed-engine integration. Off for normal builds; no imported script engine is enabled.
+if(providers.gradleProperty("experimentalWebBook").orNull=="true") {
+ dependencies.add("implementation",project(":legado-webbook"))
+ val sdk26=configurations.create("robolectricLegacySdk")
+ dependencies.add(sdk26.name,"org.robolectric:android-all-instrumented:8.0.0_r4-robolectric-r1-i7")
+ tasks.named<Sync>("prepareRobolectricSdk"){from(sdk26)}
+ dependencies.add("androidTestImplementation","androidx.test:runner:1.5.0")
+ dependencies.add("androidTestImplementation","androidx.test.ext:junit:1.1.5")
+ dependencies.add("androidTestImplementation",dependencies.platform("androidx.compose:compose-bom:2024.12.01"))
+ dependencies.add("androidTestImplementation","androidx.compose.ui:ui-test-junit4")
+ android.sourceSets.getByName("androidTest").java.srcDir("src/engineExperimentAndroidTest/java")
+ android.sourceSets.getByName("androidTest").assets.srcDir("src/engineExperimentAndroidTest/assets")
+ android.sourceSets.getByName("main").java.srcDir("src/engineExperiment/java")
+ android.sourceSets.getByName("test").java.srcDir("src/engineExperimentTest/java")
+ android.sourceSets.getByName("test").resources.srcDir("src/engineExperimentTest/resources")
+}

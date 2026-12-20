@@ -1,0 +1,39 @@
+{
+  "repository": "https://github.com/LegadoTeam/legado",
+  "tag": "3.26101819",
+  "commit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "license": "GPL-3.0",
+  "files": [
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByJSoup.kt",
+      "sha256": "9889421f76a8fda62b0b874e70d0535f2b781b59a9c84fa797af695a9f8cccfa",
+      "upstreamPath": "app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeByJSoup.kt",
+      "modified": false
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByJSonPath.kt",
+      "sha256": "ee5ee9ebc95b4f5d6e2d459d6f727fccd10a6bd6a36ce872547f6cee5684109d",
+      "upstreamPath": "app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeByJSonPath.kt",
+      "modified": false
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByXPath.kt",
+      "sha256": "b6ee22cc3242313f8d5e3758dc93ff06891eeec7b3ab9ee9267ebac11145d842",
+      "upstreamPath": "app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeByXPath.kt",
+      "modified": false
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/RuleAnalyzer.kt",
+      "sha256": "74ab0152bce9d5e014cc69d9c6974cbb093d8353200f1452066f7d05102265a7",
+      "upstreamPath": "app/src/main/java/io/legado/app/model/analyzeRule/RuleAnalyzer.kt",
+      "modified": false
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/SourceHtmlParser.kt",
+      "sha256": "252630eef2545dc71b3c30905accc93dc834b78bfff2f207769e2aabfd3ed19a",
+      "upstreamPath": "app/src/main/java/io/legado/app/model/analyzeRule/SourceHtmlParser.kt",
+      "modified": false
+    }
+  ],
+  "buildAdaptation": "Imports rewritten to an isolated jsoup namespace in generated files; vendor originals unchanged"
+}

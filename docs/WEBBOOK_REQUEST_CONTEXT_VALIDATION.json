@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "productBase": "06b0bc33f5a50949ab3f274747b0d8a7fd9e2018",
+  "labBase": "f3dcaa305c583dd9590c23d93a146d53059d4a70",
+  "officialVersion": "3.26101819",
+  "officialCommit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "defaultEnabled": false,
+  "newCacheFacilities": false,
+  "scope": "local experimental source-only work; no APK, tag, push, Release or device operation",
+  "originalInputs": 22,
+  "compiledOriginalInputs": 20,
+  "adaptations": "16 previous files, original AnalyzeUrl selected parsing methods, NetworkUtils encoding predicates, network-option scalar parsers and bounded original ScriptBindings; full vendor originals untouched",
+  "focusedTests": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includedInFinalAffected39": true,
+    "environment": "Robolectric API34; actual ReaderApp; controlled local TLS; not Android OS Binder proof"
+  },
+  "hostTests": {
+    "tests": 21,
+    "failures": 0,
+    "skipped": 0
+  },
+  "independentReference": {
+    "selfAuthored": true,
+    "bytes": 564,
+    "sha256": "e15987b9ed354866046500a11aae33b50367baa0b45355dc42baedefe55a1819",
+    "method": "Separately compile pinned selected parsing/binding source, no product generator/exporter; limited pure adapters shared; not original Android App",
+    "httpRequests": 0,
+    "communityScripts": 0
+  },
+  "static": {
+    "rawDenominator": 951,
+    "textDefinitionDenominator": 743,
+    "rawCategories": {
+      "LIFECYCLE_OR_NORMAL_REQUEST_CONTRACT": 190,
+      "UNRESOLVED_LIBRARY_OR_PROGRAM": 121,
+      "UNREVIEWED_HOST_OR_EXTERNAL_PERMISSION": 282,
+      "PURE_COMPUTATION_OR_SELECTOR_IR_GAP": 52,
+      "PURE_IR_CORE_CANDIDATE": 120,
+      "ANOMALOUS": 18,
+      "NON_TEXT": 168
+    },
+    "textDefinitionCategories": {
+      "LIFECYCLE_OR_NORMAL_REQUEST_CONTRACT": 182,
+      "UNRESOLVED_LIBRARY_OR_PROGRAM": 115,
+      "UNREVIEWED_HOST_OR_EXTERNAL_PERMISSION": 279,
+      "PURE_COMPUTATION_OR_SELECTOR_IR_GAP": 52,
+      "PURE_IR_CORE_CANDIDATE": 115
+    },
+    "defaultStaticImportedRaw": 120,
+    "defaultStaticCoreDefinitions": 115,
+    "newWholeDefinitions": 0,
+    "newRawGrants": 0,
+    "controlledSelfFixturesNotCorpus": true,
+    "communityScriptsExecuted": 0,
+    "communityHttpRequests": 0,
+    "onlineReadableRate": null,
+    "textDefinitionRequestFlags": {
+      "KNOWN_OPTION_NAMES_ONLY": 203,
+      "TEMPLATE_REQUIRES_EXACT_PROGRAM_REVIEW": 727,
+      "OPTIONS_NEED_DYNAMIC_OR_LENIENT_PARSER": 38,
+      "UNSUPPORTED_REQUEST_OPTION_NAMES": 25,
+      "LIBRARY_CONTENT_REQUIRES_REVIEW_OR_RUNTIME_SUPPORT": 25,
+      "RULE_CONTEXT_REQUIRED": 71,
+      "STRUCTURED_JSON_BODY_DECLARED": 1
+    },
+    "hardBoundary": "Only compiled approved self-authored programs/whole definitions have runtime grants. Syntax and option-name matches are not end-to-end or whole-source support. Function/closure heap, remote libraries, custom host requests and arbitrary crypto remain outside validated subset."
+  },
+  "unverified": [
+    "Real Android isolated UID/Binder/GPU/OS lifecycle and memory limits",
+    "Real authorized source server end-to-end readability",
+    "Full shared function/closure/crypto heap semantics",
+    "Remote libraries and unsafe hosts remain disabled",
+    "Independent fixed kernel binary-source reconstruction and NIO desugar exact source mapping"
+  ],
+  "verificationStatus": "complete for this bounded local experiment; not generic runtime / 90 percent acceptance",
+  "fullTests": {
+    "Debug": {
+      "tests": 571,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 127,
+      "aggregateXmlSha256": "aa37f56efd54b28954eafc8f4838442c871f0dc08d56d21f030c1fb8dd89227a"
+    },
+    "Release": {
+      "tests": 571,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 127,
+      "aggregateXmlSha256": "311d0160379e4607358e7e773c2cb68c5cc74b500caff00a84a9f0d5f99be565"
+    }
+  },
+  "lint": {
+    "app:debug": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "app:release": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:debug": {},
+    "legado-core:release": {},
+    "legado-webbook:debug": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:release": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    }
+  },
+  "instrumentation": {
+    "tests": 8,
+    "compiled": true,
+    "executed": false
+  },
+  "dex": {
+    "external": true,
+    "libraries": true,
+    "app": true,
+    "apkBuilt": false
+  },
+  "licenseAssets": {
+    "files": 17,
+    "mergedBytesEqual": true
+  },
+  "defaultBuild": {
+    "releaseKotlin": true,
+    "projects": [
+      ":",
+      ":app",
+      ":legado-core"
+    ],
+    "experimentalModuleKernelHutoolAbsent": true,
+    "experimentalAppClassesAbsent": true,
+    "manifestServiceAbsent": true,
+    "manifestSha256": "6a03b339ab5b7f28fa96ddd4429c641ccf991542ad0fdfa0de62295c5909596b",
+    "runtimeInventorySha256": "985a3abb9be89ecad3ae9104c7ff287713a43bf2edad222231f58289d34333d3",
+    "experimentalAssetsAbsent": {
+      "debug": true,
+      "release": true
+    },
+    "generatedBookHubDefaultEmpty": true
+  },
+  "wholeStageReference": {
+    "bytes": 6418,
+    "sha256": "d31f1cd173c7558f1cff9d99189f002976968192c459031dd6cd514532afe90d",
+    "selfAuthored": true,
+    "sameResponseStages": [
+      "BookList",
+      "BookInfo",
+      "BookChapterList",
+      "BookContent"
+    ],
+    "sourceInputsVerified": 15,
+    "scope": "Manual original four-stage dispatch of identical response bodies; data-only self-program callback; query-only/option helper shared adapter; not real upstream Android app or HTTP dispatcher; first book compared, product separately forks books/sources"
+  },
+  "fullTestScope": "Full Debug/Release 571 each passed before final source-level static-header adapter. Added exact whole-response assertions then passed standalone Debug 557 / Release 7. After final header/typed-body guard, all 39 affected engine tests passed Debug and Release; lint/dex/instrumentation compilation rerun passed.",
+  "postGoldenTests": {
+    "Debug": {
+      "tests": 557,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 115
+    },
+    "Release": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "finalAffectedTests": {
+    "Debug": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 8,
+      "aggregateXmlSha256": "8bf0bed5e304f8adbbb16afe01a74e17e2afeb1e4ee66acdcf489bff615700d6"
+    },
+    "Release": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 8,
+      "aggregateXmlSha256": "8e3e74c194f6adca23f07e051b4c999045562057f3269eeba047962a9d0c28ed"
+    }
+  },
+  "securityScan": {
+    "scope": "all staged source bytes and paths, no skip",
+    "knownPrivateOriginHits": 0,
+    "credentialPatternHits": 0,
+    "forbiddenBinaryHits": 0
+  }
+}

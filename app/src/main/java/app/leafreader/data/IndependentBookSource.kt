@@ -7,6 +7,7 @@ import app.leafreader.offline.OfflineStatus
 interface IndependentBookSource:BookSource {
     fun close() {}
     fun trimDownloadMemory() {}
+    val anonymousSessionPolicy:Boolean? get()=null
     val label:String
     val canBrowse:Boolean get()=true
     val supportsAutomaticDownload:Boolean get()=false

@@ -1,0 +1,25 @@
+{
+  "owner": "Self-authored rules and HTML; no community source or copyrighted book",
+  "definition": {
+    "bookSourceName": "自写重复项对照",
+    "bookSourceUrl": "https://self-fixture.invalid/",
+    "searchUrl": "/search?q={{key}}",
+    "ruleSearch": {
+      "bookList": ".item",
+      "name": "a@text",
+      "author": "i@text",
+      "bookUrl": "a@href"
+    },
+    "ruleBookInfo": {},
+    "ruleToc": {
+      "chapterList": "a.chapter",
+      "chapterName": "text",
+      "chapterUrl": "href"
+    },
+    "ruleContent": {
+      "content": "#body@html"
+    }
+  },
+  "body": "<div class=\"item\">自写宣传行</div><div class=\"item\"><a href=\"/book\">自写首本</a><i>首位作者</i></div><div class=\"item\"><a href=\"https://self-fixture.invalid/book\">重复项不得覆盖首条</a><i>重复作者</i></div>",
+  "secondBook": "<div class=\"item\"><a href=\"/second\">自写次本</a><i>第二作者</i></div>"
+}

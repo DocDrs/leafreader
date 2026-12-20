@@ -1,0 +1,668 @@
+{
+  "productBase": "841b2057dfcfe74bb8d197e1e02c54320a3bceb3",
+  "labBase": "457f30298679f5703cda9271f5bae452e0b83357",
+  "rawDenominator": 951,
+  "textDefinitionDenominator": 743,
+  "nonTextRaw": 168,
+  "anomalousRaw": 18,
+  "rawStaticAccepted": 129,
+  "textDefinitionStaticAccepted": 124,
+  "canonicalStaticPlans": 121,
+  "newRawStatic": 2,
+  "lostPreviouslyAccepted": 0,
+  "defaultMeasuredDefinitions": 6,
+  "defaultBeforeReadable": 3,
+  "defaultAfterReadable": 6,
+  "defaultAppEntryDefinitions": 6,
+  "newDefaultTextChains": 3,
+  "experimentalControlledDefinitions": 23,
+  "newExperimentalTextChains": 0,
+  "selfAuthoredDuplicateCase": {
+    "before": {
+      "fixtureSha256": "ced6fc16fd98f860f832e00502134866ac3cb3d028aefbc09f45cc6dc0d10548",
+      "nativeCount": 0,
+      "nativeError": "LG_DUPLICATE",
+      "kernelCount": 2,
+      "modelUrlEqual": false,
+      "kernelRequests": 0
+    },
+    "after": {
+      "fixtureSha256": "ced6fc16fd98f860f832e00502134866ac3cb3d028aefbc09f45cc6dc0d10548",
+      "nativeCount": 1,
+      "nativeError": "",
+      "kernelCount": 1,
+      "modelUrlEqual": true,
+      "kernelRequests": 0
+    },
+    "original": {
+      "normalCount": 1,
+      "normalFirstName": "自写首本",
+      "normalFirstAuthor": "首位作者",
+      "reverseCount": 2,
+      "reverseNames": [
+        "自写次本",
+        "自写首本"
+      ],
+      "noNetworkTransportInstalled": true,
+      "unknownProgramsExecuted": 0,
+      "fixtureSha256": "ced6fc16fd98f860f832e00502134866ac3cb3d028aefbc09f45cc6dc0d10548",
+      "pinnedCommit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+      "originalSearchBookGitBlob": "2b327b6d793f86ded504abe293711f25c0285c35",
+      "originalSearchBookSha256": "a18ca4a97402e014b2786108fa1355c2f98eb48e92545b1b38f4f00e48ed99f8",
+      "originalEqualityMethodsSha256": "f150d5dfceab9156b722f2e4cd830b1b976a5b0b2be5e4ca8e4bb5b85f74cabb",
+      "scope": "Unchanged original BookList/parser with closed model/transport. Exact original two equality methods; not Android Room/Parcelable model.",
+      "communityRequests": 0
+    },
+    "app": {
+      "appEntry": true,
+      "onlyFirstMetadata": true,
+      "addedResultHidden": true,
+      "repeatSearchNotAddable": true,
+      "requests": 2
+    },
+    "countedInCorpus": false
+  },
+  "crossOriginRejected": 1,
+  "unchangedDefaultSourceIdsCompared": 4,
+  "unchangedDefaultBookIdsCompared": 3,
+  "unchangedDefaultChapterListsCompared": 3,
+  "unchangedExperimentalSourceAndBodyComparisons": 23,
+  "unchangedExperimentalBookAndChapterLists": 23,
+  "defaultBefore": [
+    {
+      "slot": "19c3e9625dd65edc:152",
+      "knownLimitation": "DEFAULT_SELECTOR_IMPORT",
+      "firstDivergence": "IMPORT",
+      "importReasons": [
+        "不兼容规则：ruleContent.content：XPath 扩展函数不支持"
+      ],
+      "requests": 0
+    },
+    {
+      "slot": "19c3e9625dd65edc:158",
+      "import": true,
+      "sourceIdHash": "d084add83adf3dceb8041b2b41581b3087583d87d431087b2310bbb0a0792f9c",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:d2112fb1014193bdb463fe1823857a33761b9d5bdfe8378d328d1830f19cb2f8",
+      "chapterIds": [
+        "lgc:312f510ce16af761:e746b130418b36fa109c2eadcb0b5072",
+        "lgc:312f510ce16af761:481ca9c7f5668c5b600a1c3107998505"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 4
+    },
+    {
+      "slot": "f2d2f1006307a9af:54",
+      "import": true,
+      "sourceIdHash": "609ca6535f5178880c18ac735494bce3ae22930c35b36dca3cc851a0a5f6c194",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:a8ab7a6d279d49dc7fa7ece141c7793ab00daa66dc4fcd9b4029b408a8980fa9",
+      "chapterIds": [
+        "lgc:210c0ae478dc2468:be09b8fdd4ef8e3ab9f3209edf01e3f1",
+        "lgc:210c0ae478dc2468:a20a7828c5d982ba03bc9f078cca76fc"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 5
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:110",
+      "import": true,
+      "sourceIdHash": "e87dcb019509249e59f92a148ab10977bae2d3ea0edebaa85eb195bce0fb9286",
+      "firstDivergence": "SEARCH",
+      "failureKind": "LG_FIELDS",
+      "knownLimitation": "DEFAULT_EMPTY_RESULT_ROW",
+      "oldPositionPreserved": true,
+      "requests": 1
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:94",
+      "import": true,
+      "sourceIdHash": "6ffd502708fb3e32d0dd4f705508f0f2ce4544ad1f17ef90b1c44fcb9979719b",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:c1df44ff03e73fe1d7cb15a59c5ca15550d728fed35ae9dea7ad01e3ad73735a",
+      "chapterIds": [
+        "lgc:8ff52ed1ef88996f:c6e0dd89745246e1eba4c7d13ae0d7fa",
+        "lgc:8ff52ed1ef88996f:7a8e5ed3e5266ecdf2b0fef1a43092da"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 5
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:148",
+      "knownLimitation": "DEFAULT_SELECTOR_IMPORT",
+      "firstDivergence": "IMPORT",
+      "importReasons": [
+        "不兼容规则：ruleToc.chapterList：列表不支持正则属性步骤"
+      ],
+      "requests": 0
+    }
+  ],
+  "defaultAfter": [
+    {
+      "slot": "19c3e9625dd65edc:152",
+      "import": true,
+      "sourceIdHash": "5298a0a9ab007ef017ea98ce323e89eb5e0a697e2195471cda3864e042c7a186",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:3c929ee29cd04eda9d7451c07ccd7e6ce47f270a4bf015e3d2aeba323c557430",
+      "chapterIds": [
+        "lgc:22316a37230b7ac9:6f713ce487277efc2550d8e8ff4541f4",
+        "lgc:22316a37230b7ac9:ad6c4b1706cabf096e2d81bd7e85c36d"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 6
+    },
+    {
+      "slot": "19c3e9625dd65edc:158",
+      "import": true,
+      "sourceIdHash": "d084add83adf3dceb8041b2b41581b3087583d87d431087b2310bbb0a0792f9c",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:d2112fb1014193bdb463fe1823857a33761b9d5bdfe8378d328d1830f19cb2f8",
+      "chapterIds": [
+        "lgc:312f510ce16af761:e746b130418b36fa109c2eadcb0b5072",
+        "lgc:312f510ce16af761:481ca9c7f5668c5b600a1c3107998505"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 4
+    },
+    {
+      "slot": "f2d2f1006307a9af:54",
+      "import": true,
+      "sourceIdHash": "609ca6535f5178880c18ac735494bce3ae22930c35b36dca3cc851a0a5f6c194",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:a8ab7a6d279d49dc7fa7ece141c7793ab00daa66dc4fcd9b4029b408a8980fa9",
+      "chapterIds": [
+        "lgc:210c0ae478dc2468:be09b8fdd4ef8e3ab9f3209edf01e3f1",
+        "lgc:210c0ae478dc2468:a20a7828c5d982ba03bc9f078cca76fc"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 5
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:110",
+      "import": true,
+      "sourceIdHash": "e87dcb019509249e59f92a148ab10977bae2d3ea0edebaa85eb195bce0fb9286",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:7595cb0edd54f0da866ad2dfa3e02974bdb0343e265f17cf23d599dc711f9fa4",
+      "chapterIds": [
+        "lgc:aaca3c31713ffa66:faa92dc9ffa4f216d037e5dec462a42e",
+        "lgc:aaca3c31713ffa66:36f0c6f8ef19504fed1ba24fb2d4be74"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 5
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:94",
+      "import": true,
+      "sourceIdHash": "6ffd502708fb3e32d0dd4f705508f0f2ce4544ad1f17ef90b1c44fcb9979719b",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:c1df44ff03e73fe1d7cb15a59c5ca15550d728fed35ae9dea7ad01e3ad73735a",
+      "chapterIds": [
+        "lgc:8ff52ed1ef88996f:c6e0dd89745246e1eba4c7d13ae0d7fa",
+        "lgc:8ff52ed1ef88996f:7a8e5ed3e5266ecdf2b0fef1a43092da"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 5
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:148",
+      "import": true,
+      "sourceIdHash": "7e01cdb870ee8b6aaaebc79dd8d001386c4968d38517a4722bb373e65fc2456c",
+      "search": true,
+      "literalPlusPreserved": true,
+      "toc": true,
+      "content": true,
+      "bodyWhitespaceNormalizedEqual": true,
+      "bodyByteEqual": false,
+      "bookId": "lg:0bc86afe37407990a3b884c100da199b5edf5e6f40830add7c117da9f16a87bc",
+      "chapterIds": [
+        "lgc:c99c2488dd4387f1:ae4718d88f7bd7b7c2cbf4c17485dd80",
+        "lgc:c99c2488dd4387f1:cb2ff31ac3b6565a8a87357b46cf22d2"
+      ],
+      "chapterTitlesEqual": true,
+      "download": true,
+      "offline": true,
+      "firstDivergence": null,
+      "requests": 6
+    }
+  ],
+  "defaultAppAfter": [
+    {
+      "slot": "19c3e9625dd65edc:152",
+      "import": true,
+      "search": true,
+      "addedResultHidden": true,
+      "nativeReader": true,
+      "offlineResume": true,
+      "firstDivergence": null,
+      "requests": 5
+    },
+    {
+      "slot": "19c3e9625dd65edc:158",
+      "import": true,
+      "search": true,
+      "addedResultHidden": true,
+      "nativeReader": true,
+      "offlineResume": true,
+      "firstDivergence": null,
+      "requests": 3
+    },
+    {
+      "slot": "f2d2f1006307a9af:54",
+      "import": true,
+      "search": true,
+      "addedResultHidden": true,
+      "nativeReader": true,
+      "offlineResume": true,
+      "firstDivergence": null,
+      "requests": 4
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:110",
+      "import": true,
+      "search": true,
+      "addedResultHidden": true,
+      "nativeReader": true,
+      "offlineResume": true,
+      "firstDivergence": null,
+      "requests": 4
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:94",
+      "import": true,
+      "search": true,
+      "addedResultHidden": true,
+      "nativeReader": true,
+      "offlineResume": true,
+      "firstDivergence": null,
+      "requests": 4
+    },
+    {
+      "slot": "c3fec8fd9b0bed6e:148",
+      "import": true,
+      "search": true,
+      "addedResultHidden": true,
+      "nativeReader": true,
+      "offlineResume": true,
+      "firstDivergence": null,
+      "requests": 5
+    }
+  ],
+  "remainingRequestAudit": {
+    "requestDefinitions": 12,
+    "newSafeDeclarativeCandidates": 0,
+    "boundary": "No execution, network, credentials, browser, cleartext, multi-origin grant or guessed correction added. Inline pure programs are future audited-script work, not already-supported declaration data.",
+    "rows": [
+      {
+        "slot": "65b9fe5497d652d0:105",
+        "definitionKey": "c16b25d7898a61171af79f9c707c817682c1f124732db96b28f847e3a1f44e9f",
+        "definitionSha256": "f17ca09517c9c91511160fb59b6b571d4bcefdc49a1fe38a6faa6f26abf4b17b",
+        "condition": "BROWSER_REQUIRED",
+        "evidence": "Consumed book URL explicitly requests webView=true; no anonymous HTTP-equivalence evidence.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:7",
+        "definitionKey": "66db6b59fc71c09519ae6add53d381b56ace9d65fbda41d45a1138e722c43962",
+        "definitionSha256": "89f675a7749aead07046881bb60b406f38bda9cf5877b95a0559d3a632cc5149",
+        "condition": "DEVICE_UA_SCRIPT",
+        "evidence": "Header calls getWebViewUA; device/browser host remains unavailable.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:55",
+        "definitionKey": "2cfe0adea461c75adc8cd3e9c06fb6ec6ccc7dbda6be67d1cfcfd49f34d67347",
+        "definitionSha256": "954b28ed2e23fa5e000125f5574d82b3136fb211511297b5d859aaf22b5a3090",
+        "condition": "DYNAMIC_AND_APP_HEADER",
+        "evidence": "Dynamic source callback plus an app-specific requested-with header, outside current anonymous data contract.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:58",
+        "definitionKey": "181cc548bd23e50a16573d52001e74c1f86de50cecb89789333a65477f97ef1c",
+        "definitionSha256": "72271a3ab940f5904950921c176121472f5e01b0c826c38d319202081ff757a8",
+        "condition": "INLINE_HEADER_PROGRAM",
+        "evidence": "Header is an IIFE program, not declarative data; no new script review or VM activation in this round.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:59",
+        "definitionKey": "8edbe2f5fc1b9156b9b2ecdf07cf2f5d0b55dc813d606c708e6312beb0fcbdd7",
+        "definitionSha256": "701ab6f3d4b40dac39f89b0ff8e21a2ab794758b718a43123e6022f778d4f9d9",
+        "condition": "INLINE_HEADER_PROGRAM",
+        "evidence": "Header is an IIFE program, not declarative data; no new script review or VM activation in this round.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:137",
+        "definitionKey": "3f63770891f3411db0764aef15c20f2b4f69b3f1b3ac90bbfae1e79953c521f0",
+        "definitionSha256": "772b4d28bd5998d6dc0a7f365a3e13404cda79ca4d8eb6a42ae1847520901a24",
+        "condition": "DYNAMIC_HOP_HEADER",
+        "evidence": "Dynamic header also sets hop-by-hop Keep-Alive; cannot silently discard semantics.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:148",
+        "definitionKey": "4577ec52d5cdd62cdd29c097becc9c81b3c456bbd43704bbcfacfc088f14df92",
+        "definitionSha256": "84fb1a74fc1618ae5d2a093f1cc35095cc9a65c8bffd64ca6b9c134e3646ca5c",
+        "condition": "UNMARKED_HOST_LIKE_TOC",
+        "evidence": "TOC field contains unmarked host-like text; no reliable declarative endpoint mapping.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:188",
+        "definitionKey": "527457c520c9b76796e01b2e864146eafc1a467ac066e1104e4b108128686e6d",
+        "definitionSha256": "2c12d9548450557ad3d5a1e5debc62abb60fb9c193b58af461b4af5325b4defc",
+        "condition": "MALFORMED_REQUEST_OPTIONS",
+        "evidence": "Options contain malformed key/value syntax; intended body/method cannot be safely inferred.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "19c3e9625dd65edc:220",
+        "definitionKey": "bb86a67cea3a513d1ea46ce80d4caa4da0aa9cc3ec8a6686e0566c3eee7c607a",
+        "definitionSha256": "37e1b6d82cc79fa4d565a6efded500176c09cbfe69ed430aaf001af205c7c31a",
+        "condition": "CROSS_ORIGIN_SEARCH",
+        "evidence": "Search origin differs from source; existing zero-wire policy rejection retained.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "c3fec8fd9b0bed6e:63",
+        "definitionKey": "071c2d7f3ea5529407e9367c815c199a13238b231c18e4bc944c0371e8c315f9",
+        "definitionSha256": "3cec8d9fba2659b6943d0ec8e68dea5340b2cda585efdfe2374d96cd5365e7b2",
+        "condition": "BROWSER_REQUIRED",
+        "evidence": "Consumed chapter URL explicitly requests webView=true.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "c3fec8fd9b0bed6e:83",
+        "definitionKey": "5d20297dcc5325174b98d738175b17995a4f0590d5f87e2c524748594984e5ad",
+        "definitionSha256": "2ab1b015c20570a1ba1121678e483d5114dab3c5b535f233984fb54b8b772336",
+        "condition": "CREDENTIAL_NAMED_PARAMETER",
+        "evidence": "Search includes credential-named parameter; no permission to reinterpret it as harmless data.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      },
+      {
+        "slot": "c3fec8fd9b0bed6e:115",
+        "definitionKey": "21a58239d372502ef9d15938c486c3101cc4bd5287c18dc04da26ee2aa58afca",
+        "definitionSha256": "e1ed2b4ef699639d1f4f54f9f0b67e12df11bbd416e3438fa4356a4cf5572031",
+        "condition": "BROWSER_AND_DYNAMIC_HEADER",
+        "evidence": "Consumed chapter URL requests webView=true, and source header is dynamic.",
+        "originalRuleChanged": false,
+        "programExecuted": false,
+        "sourceHttpRequests": 0,
+        "runtimeSupportClaimed": false
+      }
+    ]
+  },
+  "remainingCandidateCounts": {
+    "unauditedPrograms": 25,
+    "credentialDefinitions": 3,
+    "incompleteCore": 3,
+    "requestContracts": 12
+  },
+  "tests": {
+    "Debug": {
+      "tests": 607,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 142,
+      "aggregateXmlSha256": "8d5efbee38416bf963d8244ff6bc485009c98e01e849de82b3f2addb5bf5e163"
+    },
+    "Release": {
+      "tests": 607,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 142,
+      "aggregateXmlSha256": "e076c08965758b9f4b81f0a4ab6de9fdc2a10eb14db7e56c8a5ddb3d67e2e62e"
+    }
+  },
+  "lint": {
+    "app:debug": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "app:release": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:debug": {
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:release": {
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:debug": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:release": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    }
+  },
+  "historicalMigrationOracle": {
+    "baselineOriginSourceSha256": "24c0d4978edd302f0233afd3b98cdea41aea11088abcfa55016ca8ad14438bdd",
+    "pinnedCommits": [
+      "b6621f2a853eeeddb9a30b1997897ebb165140d2",
+      "53d87f02c9bc770bee66e3e2bbb6e9cb5dc8ef98",
+      "5088d71bf7e57a6ceec89adcafc09a8752fa41ab"
+    ],
+    "expectedHistoricalRawCounts": [
+      86,
+      105,
+      119
+    ],
+    "expectedHistoricalUniqueCounts": [
+      81,
+      98,
+      111
+    ],
+    "expectedCountAssertionsChanged": false,
+    "canonicalJsonAndIdAssertionsChanged": false
+  },
+  "originalReferenceManifest": {
+    "referenceSha256": "039307fcdac6983dc2c505ea5186658fa88f9b8f73e8b406bb482741916581fb",
+    "packSha256": "c86142b15faaad2686eb36d2e31266cfa56cb6c16172219734e00dcd927a5b1a",
+    "helpers": {
+      "qa/Phase19Reference.kt": "aeff6d16ab9ac61e45461676161a5d988b312b2503a35c79dd98b11a16f87fc9",
+      "qa/Phase19ReferenceRhino.kt": "8332c1f782eb7405c8c8d51157dc12cd6afb5a4f090d0b7d45ca152b3ed3f823",
+      "qa/Phase18ValueOracle.kt": "e7dcb668bdd4b4763ec65f128d16d2855d3a4eacd5eba9ea92f7296708c79de9",
+      "qa/Phase19RequestOracle.kt": "94bac49e431dcb70ca6e5bb0a691f54b9bdc50015ca7b315842a6d27a452c1f4",
+      "gpl-core/src/TextUtils.kt": "7048f67aa7a8538b6e2e73a1b2b08e796f01357afc7c9a5402a60a49fcf61b68"
+    }
+  },
+  "originalReferenceReusedUnchanged": true,
+  "communityNetworkRequests": 0,
+  "unreviewedProgramsExecuted": 0,
+  "experimentalDefaultEnabled": false,
+  "wholeDefinitionRuntimeGrantsInProduct": 0,
+  "liveReadableRate": null,
+  "apkAssembled": false,
+  "pushedOrReleased": false,
+  "limits": [
+    "Default chain comparison preserves exact chapter titles and all non-whitespace body characters. Original BookContent indents and the existing native paragraph formatter are not byte-identical; no formatter change was made.",
+    "Six default definitions are controlled replays, not a percentage of live sources. The 23 experimental originals remain a separate overlapping set.",
+    "Reference is the unchanged independently extracted pinned original parser/request implementation with closed model/transport hosts, not the full original Android App.",
+    "Twelve remaining requests have no new candidate within the current declarative policy. Two inline header IIFEs are possible future explicit reviewed-program work, not inherently impossible sources.",
+    "No Android system/device or authorized live community endpoint was exercised. Default build stays closed to the experimental engine; 90% remains unproved."
+  ],
+  "modelIdentityProof": {
+    "originalGitBlob": "2b327b6d793f86ded504abe293711f25c0285c35",
+    "originalSha256": "a18ca4a97402e014b2786108fa1355c2f98eb48e92545b1b38f4f00e48ed99f8",
+    "equalityMethodsTextEqual": true,
+    "fullAndroidModelCompiled": false,
+    "vendorReferenceFiles": 24,
+    "compiledOriginalInputs": 21
+  },
+  "testedProductSources": {
+    "app/src/main/java/app/leafreader/data/GplRule.kt": "9fa037592be723d0ae50b520271e1afc029b29846fed73aeb0d7515604719fd1",
+    "app/src/main/java/app/leafreader/data/LegadoSource.kt": "1ade37e2f7c74b40d2d7fc10d6fa2952b43676b0bb847fbc9dbefea5a75b7c0c",
+    "legado-core/src/main/java/io/legado/app/model/analyzeRule/PinnedSelectors.kt": "548bbf1fe7871c892966ee5d770f2edbee3de5d8b4aec464a396b77b7f996753",
+    "app/src/test/java/app/leafreader/GplNativeCompatibilityTest.kt": "779d501b37e62efd695dd9c4eb8f0f1a9380b31b652035e856dd0e30952b5a18",
+    "legado-core/NOTICE.md": "f77c870dfb1c271553939effe0eeecb8bb7056b062c6015da58119eeac7ee968",
+    "legado-core/src/main/assets/licenses/legado-core/NOTICE.md": "f77c870dfb1c271553939effe0eeecb8bb7056b062c6015da58119eeac7ee968",
+    "legado-webbook/src/main/java/Entities.kt": "c3193488b37dedfd81209a4e9925a4adf6f14819a084b344086bddb7dafb9956",
+    "legado-webbook/provenance.json": "5bfdfc0bf9e88aa0d974e9d9ef102711a0ee2e12df9780a7cfaa94b1c26ee60a",
+    "legado-webbook/NOTICE.md": "1d7f09ae91124232c863de7c8272afd43559314f8b56a9f777a0cb6a6060c512",
+    "legado-webbook/src/main/assets/licenses/legado-webbook/NOTICE.md": "1d7f09ae91124232c863de7c8272afd43559314f8b56a9f777a0cb6a6060c512",
+    "app/src/engineExperimentTest/java/app/leafreader/PinnedSearchIdentityTest.kt": "e5e2de830ccd513ba36b80b49c46a4ff3f94da1a44bd2f7d9b3d73d11f64b8d1",
+    "app/src/test/resources/phase20-duplicate-search.json": "ced6fc16fd98f860f832e00502134866ac3cb3d028aefbc09f45cc6dc0d10548",
+    "legado-webbook/vendor/app/src/main/java/io/legado/app/data/entities/SearchBook.kt": "a18ca4a97402e014b2786108fa1355c2f98eb48e92545b1b38f4f00e48ed99f8"
+  },
+  "evidenceSha256": {
+    "reports/phase20-before.log": "6a778b966054fff4cedb9684a7df752c71864dd3b512e812dc1c9baff72f0cc2",
+    "reports/phase20-full.log": "8f9b1f9924415f2e2b9498b0519afb855879027339cbeb43a092b2cff678e329",
+    "reports/phase20-before/default-runtime-results.json": "fc541adeb33f6e7b37ef3a1a3ebc0f2e1390d40ed8f811db6e4cf85d69c30d4b",
+    "reports/phase20-default-full/default-runtime-results.json": "ffd79496a789a499155ed86d7941c984d08bec9ed3006ace2ea03cc8b58a5436",
+    "reports/phase20-default-full/app-replay-results.json": "422073484f0c547e6dff3d19cb34e8b2e5344622360a3fabf9c28c55ab088035",
+    "reports/phase20-host-tests.log": "f98a467abe876079c997a8a072ec4195df2fd17d59e2baa31a4092a2d49f2ae7",
+    "reports/phase20-default-checks.log": "e1cf05dd0c47dbe23c06f33c52cfdd20150d7168af9f190c996fa2b2b0595d10"
+  },
+  "defaultBuild": {
+    "releaseCompiled": true,
+    "projects": [
+      ":",
+      ":app",
+      ":legado-core"
+    ],
+    "experimentalRuntimePresent": false,
+    "isolatedServicePresent": false,
+    "experimentalAssetsOrClassesPresent": false,
+    "bookHubDefaultEmpty": true
+  },
+  "hostTests": {
+    "tests": 25,
+    "failures": 0,
+    "skipped": 0
+  },
+  "instrumentationCompiled": 9,
+  "instrumentationExecuted": false,
+  "dexMerged": true,
+  "vendorProof": {
+    "legado-core": {
+      "files": 5,
+      "hashMismatches": 0
+    },
+    "legado-webbook": {
+      "files": 24,
+      "hashMismatches": 0
+    }
+  },
+  "coreNoticeUpdatedAndPackaged": true,
+  "rootGplUnchanged": true,
+  "webBookModelNoticeUpdated": true,
+  "privacyIndex": {
+    "leafreader-legado-next": {
+      "files": 459,
+      "hits": []
+    },
+    "leafreader-legado-lab": {
+      "files": 268,
+      "hits": []
+    }
+  },
+  "qaHelperSha256": {
+    "qa-phase20-app/DefaultAppReplayTest.kt": "c882e595157373c6c4e827b9471e095b921c9dd6550595e2197baefc55842b5f",
+    "qa-phase20-app/DefaultRuntimeReplayTest.kt": "55485df6fc26e68a0dc5610ed906c95f135fb7bf9f18026dbfdab278a89316ff",
+    "qa-phase20-app/Input.kt": "e31a56bf461015c9fbdceb740e0c5ea1f418fcc2711c136743e8dea7a4d1467b"
+  },
+  "webBookNoticeInReleaseLibraryAssets": true
+}

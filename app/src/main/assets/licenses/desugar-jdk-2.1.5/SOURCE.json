@@ -1,0 +1,26 @@
+{
+  "artifact": "desugar_jdk_libs_nio:2.1.5",
+  "licenseEvidence": "Official Maven POM declares GPL-2.0 with Classpath Exception",
+  "licenseTexts": [
+    {
+      "path": "LICENSE",
+      "gitBlob": "8b400c7ab81b7b18baff3f81d597f5e511883134",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "source": "https://github.com/google/desugar_jdk_libs/blob/master/LICENSE"
+    }
+  ],
+  "releaseTagMapping": "All 10 advertised official tag refs checked on 2026-12-02; no 2.1.5 tag. Exact release source commit remains unverified.",
+  "sourceClassifierProbe": {
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/desugar_jdk_libs_nio/2.1.5/desugar_jdk_libs_nio-2.1.5-sources.jar",
+    "status": 404,
+    "checked": "2026-12-02"
+  },
+  "correspondingSourceStatus": "Official SCM URL and artifact/POM hashes retained; not yet an exact-version corresponding-source mapping. Do not claim public binary release audit complete.",
+  "preparationReference": {
+    "commit": "73170c345e6a762fc6a1f0301bb15218850023ef",
+    "url": "https://github.com/google/desugar_jdk_libs/commit/73170c345e6a762fc6a1f0301bb15218850023ef",
+    "role": "Reported 2.1.5 release preparation for standard //:maven_release_jdk11; not NIO/minimal",
+    "binaryProvenanceVerified": false,
+    "limitation": "Installed artifact is com.android.tools:desugar_jdk_libs_nio:2.1.5; its POM has no source revision. A preparation commit is not proof of the source of this binary."
+  }
+}

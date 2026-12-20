@@ -82,7 +82,7 @@ class LegadoImportUiTest {
    assertEquals(1,vm.ui.value.catalogImportedCount);assertEquals(listOf("有效基础源"),LegadoSources(compose.activity).all().map{it.name});assertTrue(fixture.calls.isEmpty())
    compose.onNodeWithTag("legado-import-summary").performScrollTo().assertTextContains("已导入 1",substring=true)
    compose.onNodeWithTag("legado-rejection-0").performScrollTo().assertTextContains("需要 JS 的源",substring=true).assertTextContains("ruleContent.content",substring=true).assertTextContains("JS",substring=true)
-   compose.onNodeWithTag("legado-rejection-1").performScrollTo().assertTextContains("旧式多级源",substring=true).assertTextContains("ruleSearch.bookList",substring=true).assertTextContains("多级 @",substring=true)
+   compose.onNodeWithTag("legado-rejection-1").performScrollTo().assertTextContains("旧式多级源",substring=true).assertTextContains("ruleSearch.bookList",substring=true).assertTextContains("列表需元素选择器",substring=true)
    shot("mixed");compose.onNodeWithTag("legado-import-confirm").assertTextEquals("完成").performClick();assertEquals("有效基础源",vm.ui.value.catalogLabel)
    val query="中文 + 测试";compose.onNodeWithTag("find-search-input").performTextInput(query);compose.onNodeWithTag("find-search-input").performImeAction();await{!vm.ui.value.findLoading&&vm.ui.value.books.isNotEmpty()}
    val request=fixture.server.takeRequest(2,java.util.concurrent.TimeUnit.SECONDS)!!;assertEquals(query,request.requestUrl!!.queryParameter("q"));assertTrue(request.path!!.contains("%2B"))

@@ -31,7 +31,7 @@ EPUB 使用原生排版；PDF 保留原版式，支持双指缩放和拖动。�
 - 阅读底栏保留「几/几 · 12.34%」：百分比从原算法的实际比例保留两位，未知为「—」，未完成不四舍五入成 100.00%。整数计算、是否按章节估算、原始锚点和同步协议不变；两位小数不表示新增全书篇幅信息。
 - 在书源中并列 BookHub、古登堡计划、OPDS 订阅与导入的基础规则来源。BookHub 使用原账号；古登堡无需登录，找书页可选源、浏览中文书目或按书名/作者片段检索。切换找书来源不退出 BookHub，不触发登录书架差异比较。
 - 所有已加入书籍保存在同一个本机书架，身份与进度包含来源；公开书仅在本机加入/移出，不写入 BookHub。已上架书会从可添加结果中隐藏。
-- 设置可选择本地 JSON 或主动粘贴导入 Legado 基础声明式规则，找书选择该来源后走搜索、详情、目录、原生正文与按章离线续读。仅支持 CSS / 简单 JSON 路径、UTF-8 GET；不执行 JS/WebView/登录，不导入 Cookie/账户/凭据，不内置小说源。混合导入保留有效项，非兼容项按来源、字段与原因列出；目标为安卓版现代嵌套规则 JSON，详情见 [基础规则与限制](docs/LEGADO_BASIC.md)。
+- 设置可选择本地 JSON 或粘贴 Legado 规则；导入不联网，通过规则审核后可搜索、查看详情和目录、进入正文并离线续读。常规构建使用保留旧数据的声明式运行路径，并复用固定版本的 Legado GPL 选择器；不执行任意书源脚本，不接管 BookHub 会话。整链 WebBook 与 Android 进程隔离仍在验证，不计为已发布的兼容能力。见 [Legado 接入说明](docs/LEGADO_ENGINE.md)。
 - 新增真正的 OPDS 1 订阅：设置 → 书源 → OPDS 订阅 → 添加 OPDS 订阅，填入自己的公开/自有免登录 HTTPS 目录并确认离线保留权。支持导航、发现的 OpenSearch、服务端 next 分页、同域 EPUB/封面获取和冷启动离线续读。已核实的公开示例 Wolne Lektury 可填入，仍需用户主动添加；不支持账号、Cookie、借阅/购买或跨域获取。详见 [OPDS 记录](docs/OPDS_SUBSCRIPTIONS.md)。
 - 古登堡中文找书不再等待联网目录：随应用仅带 443 项书号、书名、作者的元数据快照（2026-11-25），不带正文、封面或离线样书。首次安装/断网即可搜索、浏览，支持常见简繁字和孔子、曹雪芹等常见作者别名；原书标题和 ID 不改。本机结果标注快照来源。已有较新机读目录仍优先，用户找书时过期目录在后台至多每日尝试一次更新，成功后七天内复用，失败保留本机书目，不把故障当空目录。官方 OPDS 的 503 / Retry-After 21600 不绕过、不频繁重试，中文入口保持同项目官方 CSV 后备。
 - 古登堡/OPDS 书第一次阅读或明确下载时才取得完整 EPUB，校验后保存应用私有/no-backup 目录；保留封面、正文、图片和原书许可文件。完整副本无需 BookHub 会话即可离线重开。书架封面优先来自已有 EPUB 的明确封面标记，否则从该书官方元数据声明的单封面加载，不为缩图下载整本。
@@ -90,3 +90,18 @@ Robolectric API 34 使用真实 ReaderApp 入口验证公开源切换、检索/�
 当前未建立可用设备或模拟器路径，未验证手机实装、设备 GPU、物理系统手势、系统杀进程或 pm install -r；未访问真实 BookHub 账号。相同签名与存储兼容回归不能替代设备实装。
 
 第三方许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [licenses](licenses/)。沿用原公开仓策略，本项目代码暂未添加新的开源许可证；第三方声明仅适用于各自组件。源码树不含 APK、签名材料、凭据、实际服务地址、私人审计或原版 BookHub 源码。
+
+
+## Legado experimental branch
+
+This branch publishes the experimental source, not a release APK. The experimental app startup is debug-only and is off by default. For a separate test install, opt in with
+`-PexperimentalWebBook=true -PordinaryWebBookPreview=true -PleafreaderUiPreview=true`
+when building `assembleDebug`. The test package uses a separate application ID. Set
+`LEAFREADER_LEGADO_KERNEL_JAR` to the pinned upstream kernel artifact specified by
+[its source and license notice](legado-webbook/src/main/assets/licenses/legado-webbook/htmlunit-core-js-5.3.0-legado.4/SOURCE.md).
+On Windows, `LEAFREADER_BUILD_PYTHON` can point to the Python executable.
+
+Source in this experiment is published under [GPL-3.0](LICENSE); separate upstream notices
+and licenses are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+No private BookHub address, private test corpus, or signing material is part of this branch.
+Device checks are experimental; full source compatibility and production in-place upgrade are not certified.

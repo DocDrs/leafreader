@@ -1,6 +1,10 @@
 package app.leafreader
 
 import android.app.Application
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import app.leafreader.data.*
 import app.leafreader.offline.*
@@ -26,20 +30,29 @@ class Patch104Test {
  private fun gate(w:WireTransport)=BookHubConnectionGate(LoginOriginVerifier{},{BookHubClient(it,w)})
  @Test fun migrationReadsHistoricalNamespacesWithoutRewritingThemAndKeepsHiddenAndAnchors()=runTest {
   Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+  val owners=mutableListOf<ViewModelStore>();val lifetimes=mutableListOf<Job>()
+  fun tracked(vm:ReaderViewModel):ReaderViewModel {
+   val owner=ViewModelStore();owners+=owner
+   @Suppress("UNCHECKED_CAST") val held=ViewModelProvider(owner,object:ViewModelProvider.Factory{override fun<T:ViewModel>create(modelClass:Class<T>):T=vm as T})[ReaderViewModel::class.java]
+   lifetimes+=held.viewModelScope.coroutineContext[Job]!!;return held
+  }
   try {
    val a=ReadingStore(app,owner("a"));val b=ReadingStore(app,owner("b"))
    a.addToShelf(book("public:1",a.sourceId));b.addToShelf(book("public:1",b.sourceId));a.addToShelf(book("public:2",a.sourceId));a.hideFromShelf(setOf("public:2"));b.addToShelf(book("public:2",b.sourceId))
    a.save("public:1","old-a",13,"image-a");b.save("public:1","old-b",27);a.markEntered(book("public:1",a.sourceId),200);b.markEntered(book("public:1",b.sourceId),100)
    val dir=File(app.applicationInfo.dataDir,"shared_prefs");val before=listOf(a,b).associate{it.sourceId to File(dir,"reader-${it.sourceId}.xml").readBytes()}
-   val vm=ReaderViewModel(app,sessionVault=MemorySessionVault(),linkBookHubShelf=false);vm.ui.first{!it.shelfLoading}
+   val vm=tracked(ReaderViewModel(app,sessionVault=MemorySessionVault(),linkBookHubShelf=false));vm.ui.first{!it.shelfLoading}
    assertEquals(listOf(a.sourceId+"|public:1",b.sourceId+"|public:1",b.sourceId+"|public:2"),vm.ui.value.shelfBooks.map{it.key})
    assertEquals("image-a",vm.positionOf(vm.ui.value.shelfBooks.first())!!.graphicId)
    for((id,bytes) in before)assertArrayEquals(bytes,File(dir,"reader-$id.xml").readBytes())
    vm.signOut();vm.dismissNotice();assertEquals(3,vm.ui.value.shelfBooks.size)
    val hide=vm.ui.value.shelfBooks.last();vm.removeFromShelf(setOf(hide.key),vm.ui.value.connectionRevision)
-   val cold=ReaderViewModel(app,sessionVault=MemorySessionVault(),linkBookHubShelf=false);cold.ui.first{!it.shelfLoading};assertEquals(2,cold.ui.value.shelfBooks.size);assertFalse(cold.ui.value.shelfBooks.any{it.key==hide.key})
+   val cold=tracked(ReaderViewModel(app,sessionVault=MemorySessionVault(),linkBookHubShelf=false));cold.ui.first{!it.shelfLoading};assertEquals(2,cold.ui.value.shelfBooks.size);assertFalse(cold.ui.value.shelfBooks.any{it.key==hide.key})
    assertEquals(13,a.position("public:1")!!.offset);assertEquals(27,b.position("public:1")!!.offset)
-  }finally{Dispatchers.resetMain()}
+  }finally{
+   // Real cleanup runs on IO. Finish/cancel both lifetimes before replacing their Main dispatcher.
+   try{withContext(NonCancellable){owners.forEach{it.clear()};lifetimes.forEach{it.join()}}}finally{Dispatchers.resetMain()}
+  }
  }
  @Test fun accountSwitchRetainsBothBooksFiltersSearchByOwnerAndNeverRequestsOldBookFromNewSource()=runTest {
   Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))

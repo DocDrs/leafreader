@@ -1,0 +1,190 @@
+{
+  "phase": 16,
+  "date": "2026-12-02",
+  "productBase": "ae515801bd1655625fec80cf64675f33b109144c",
+  "labBase": "1561c1679fcc3f192dfdb6bfc5fadd0a8fa95d73",
+  "fixedUpstream": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "suite": {
+    "tests": {
+      "Debug": {
+        "tests": 579,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classes": 130,
+        "aggregateXmlSha256": "7d6d5edf1988b1b1ce35b80d6367d29ed4b5169494af5230f4db555cb1f7fd8c"
+      },
+      "Release": {
+        "tests": 579,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classes": 130,
+        "aggregateXmlSha256": "f80d6090fb23ee2ed41b1438940e0fb653217049523343fcfc348b22ca398af6"
+      }
+    },
+    "lint": {
+      "app:debug": {
+        "Warning:InlinedApi": 1,
+        "Warning:GradleDependency": 1
+      },
+      "app:release": {
+        "Warning:InlinedApi": 1,
+        "Warning:GradleDependency": 1
+      },
+      "legado-core:debug": {},
+      "legado-core:release": {},
+      "legado-webbook:debug": {
+        "Warning:DefaultLocale": 1,
+        "Warning:GradleDependency": 1
+      },
+      "legado-webbook:release": {
+        "Warning:DefaultLocale": 1,
+        "Warning:GradleDependency": 1
+      }
+    }
+  },
+  "hostSelfAuthoredTests": {
+    "tests": 25,
+    "failures": 0,
+    "skipped": 0,
+    "includesBoundaryParserTests": 4
+  },
+  "instrumentation": {
+    "compiled": true,
+    "tests": 9,
+    "isolationClassTests": 8,
+    "appEntryClassTests": 1,
+    "executed": false
+  },
+  "dexCompiled": true,
+  "apkAssembled": false,
+  "pushed": false,
+  "defaultBuild": {
+    "defaultProjects": [
+      ":",
+      ":app",
+      ":legado-core"
+    ],
+    "experimentalVmOrHutoolInRuntime": false,
+    "isolatedServiceInManifest": false,
+    "experimentalLicenseAssetsPresent": false,
+    "experimentalReleaseClassesPresent": false,
+    "compiledBookHubDefaultEmpty": true,
+    "vendorFiles": 22,
+    "compiledOriginalInputs": 20,
+    "vendorHashMismatches": 0,
+    "resolvedJsoup": [
+      "org.jsoup:jsoup:1.18.3"
+    ]
+  },
+  "sourceHtmlRuntime": {
+    "ordinaryMavenJsoup": [
+      "org.jsoup:jsoup:1.18.3"
+    ],
+    "scopedSourceHtmlFiles": [
+      {
+        "name": "scoped-JsoupXpath-2.5.3.jar",
+        "bytes": 129082,
+        "sha256": "3b8778d3677e8c4439381ff08aea68efd0c3ff0d61aeb8db642ccc3baa220c41",
+        "referencesScopedJsoup": true,
+        "definesUnrelocatedOrgJsoupClasses": false
+      },
+      {
+        "name": "scoped-jsoup-1.23.2.jar",
+        "bytes": 545438,
+        "sha256": "3d0b7c551632a10e2bef215def52daba3c39db975a36261c6fdef987409aa704",
+        "referencesScopedJsoup": true,
+        "definesUnrelocatedOrgJsoupClasses": false
+      }
+    ]
+  },
+  "oracle": {
+    "selfAuthored": true,
+    "bytes": 14853,
+    "sha256": "81093c7089f00c9fbe8d0998017d8dab21b42e0d72c5b40cb4e57c7a57395284",
+    "books": 2,
+    "fourPinnedParsingStages": true,
+    "productCodecUsed": false,
+    "originalAndroidAppRun": false,
+    "httpRequests": 0
+  },
+  "corpus": {
+    "frozenSha256": "8d4bc7c13a783f4f469dbc4d03a4dc055607a8942af168d2fbea2adf48c974f6",
+    "rawDenominator": 951,
+    "textDefinitionDenominator": 743,
+    "rawCategories": {
+      "NO_KNOWN_AST_HOST_GAP_NOT_APPROVED": 67,
+      "MISSING_HOST_OR_LIBRARY_CONTRACT": 272,
+      "UNRESOLVED_POLICY_SYNTAX_SHAPE_OR_STATE": 306,
+      "EXISTING_STATIC_PLANS": 120,
+      "ANOMALOUS": 18,
+      "NON_TEXT": 168
+    },
+    "textDefinitionCategories": {
+      "NO_KNOWN_AST_HOST_GAP_NOT_APPROVED": 66,
+      "MISSING_HOST_OR_LIBRARY_CONTRACT": 267,
+      "UNRESOLVED_POLICY_SYNTAX_SHAPE_OR_STATE": 295,
+      "EXISTING_STATIC_PLANS": 115
+    },
+    "textDefinitionMultiGaps": {
+      "GENERAL_HOST_REQUEST": 134,
+      "UNIMPLEMENTED_HOST_API": 242,
+      "DECLARED_OPTIONAL_AUTH_HOOK_UNREVIEWED": 151,
+      "UNRESOLVED_GLOBAL": 241,
+      "REQUEST_MODE_REQUIRES_REVIEW": 31,
+      "HOST_ALIAS_UNREVIEWED": 35,
+      "HOST_OR_AUTHORITY": 139,
+      "THIS_BINDING_UNREVIEWED": 19,
+      "GRAMMAR_OR_LIMIT": 71,
+      "TARGET_POLICY_REVIEW": 257,
+      "POSSIBLE_DOM_RESULT_BRIDGE": 22
+    },
+    "textDefinitionFeatures": {
+      "COMPUTED_CALL": 248,
+      "OBJECT_LITERAL": 155,
+      "FUNCTION_OR_CLOSURE": 120,
+      "LOCAL_CALL": 53,
+      "ARRAY_LITERAL": 112
+    },
+    "parsedFragments": 2496,
+    "totalFragments": 2611,
+    "existingStaticRaw": 120,
+    "existingStaticText": 115,
+    "newWholeRuntimeApprovals": 0,
+    "newCommunityExecutions": 0,
+    "newCommunityRequests": 0,
+    "liveReadableRate": null,
+    "allUnapprovedOutputShapesAndBoundsUnverified": true,
+    "notes": [
+      "No-known-AST-gap is a prioritization queue, not a statement that a whole source is supported. It does not prove all selectors, shapes, branch dependencies, boundedness, request policy or runtime state fit.",
+      "Unknown programs are not granted execution. Whole experimental execution still requires an exact reviewed canonical definition and exact reviewed program/library hashes.",
+      "Optional login/cover hooks are declarations, not evidence that a public source actually requires credentials. Target review is not evidence that a site is unauthorized.",
+      "All string rules inside the four operational groups are inspected, including optional metadata. A flagged field is not proof it is on every successful core path; categories do not prove a source is impossible.",
+      "Actual new controlled chain is the self-authored structured-object pipeline, not a corpus source. No live source or device was tested.",
+      "API26-28 one-shot binding resets opaque closures between stages. API29+ retained connection remains device-unverified."
+    ]
+  },
+  "lostPreviouslyAcceptedRawRecords": 0,
+  "canonicalExistingPlans": 112,
+  "privateIndexScan": {
+    "knownPrivateOriginHits": 0,
+    "credentialPatternHits": 0,
+    "forbiddenArtifacts": 0
+  },
+  "limitations": [
+    "Robolectric and host Binder driver are not Android OS isolation proof. No physical device/emulator or live community source used.",
+    "Library closures survive only the current retained source/book/connection scope; API26-28 one-shot binding resets them between stages.",
+    "JSON values do not carry functions, aliases, accessors, custom prototypes or DOM/Java hosts; separate envelope/document limits may reject highly escaped data before raw 512KiB.",
+    "Exact reviewed definition/program/library grants remain mandatory. General host HTTP, remote libraries, browser/account/files and arbitrary host APIs remain unavailable.",
+    "90% not reached. AST categories and controlled self pipelines are not live-source readable rates.",
+    "Independent kernel binary source rebuild and exact NIO desugar source mapping remain open release evidence."
+  ],
+  "localEvidenceSha256": {
+    "phase16-full-checks.log": "b33f8fb251388589e150a3f7eca28d18c1db9520c1cbf69d288a299135838dda",
+    "phase16-default-checks.log": "d7a9f116eac44e000e29ee2fe15b402a2b0b550bb4074e21de669741e9b0fbd2",
+    "phase16-experimental-inventory.log": "aee41a77cb0d51a0bdb25494a8449da556d69e393a0bda2e2be55dcb3fcfa8a9",
+    "phase16-reference-final.log": "3e3d5b8f12e14611b6d03575b645558d6e41566ab93ab6008a12799e16b86f74",
+    "phase16-host-tests.log": "ff24abb10033da7c279c5d3b25782cf1c5789f118a9686cae1b879b1250e4283"
+  }
+}

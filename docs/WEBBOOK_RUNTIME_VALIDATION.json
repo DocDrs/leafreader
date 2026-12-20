@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "local experimental WebBook product integration; no package or publication",
+  "productBase": "f006e20076b2ed71954107a4dfbee08dbbe0fe81",
+  "labBase": "86b0a71b308f929a599d08be84ad5b31ab337ca5",
+  "officialVersion": "3.26101819",
+  "officialCommit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "tests": {
+    "Debug": {
+      "tests": 538,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testClasses": 121,
+      "environment": "Host JDK17 unit suite; new App-entry tests use Robolectric API34, not an Android system device"
+    },
+    "Release": {
+      "tests": 538,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testClasses": 121,
+      "environment": "Host JDK17 unit suite; new App-entry tests use Robolectric API34, not an Android system device"
+    }
+  },
+  "hostTests": {
+    "tests": 21,
+    "failures": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "app:debug": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "app:release": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:debug": {},
+    "legado-core:release": {},
+    "legado-webbook:debug": {
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:release": {
+      "Warning:GradleDependency": 1
+    }
+  },
+  "vendor": {
+    "originals": 17,
+    "compiledOriginals": 16,
+    "sha256Mismatches": 0
+  },
+  "experimentalLicenseAssets": {
+    "files": 15,
+    "missingOrDifferent": 0
+  },
+  "build": {
+    "experimentalDebugExternalDex": "passed",
+    "experimentalReleaseAssets": "passed",
+    "defaultReleaseKotlin": "passed",
+    "defaultGraphIncludesExperimentalModule": false,
+    "defaultGraphIncludesScriptKernel": false,
+    "mainJsoup": "1.18.3",
+    "sourceHtmlScopedJsoup": "1.23.2",
+    "experimentalCommonsText": "1.13.1",
+    "experimentalCommonsLang": "3.17.0",
+    "defaultCommonsLang": "3.12.0"
+  },
+  "fixedCorpus": {
+    "rawSlots": 951,
+    "nonTextIntact": 168,
+    "anomalous": 18,
+    "deduplicatedTextDefinitions": 743,
+    "acceptedRawRows": 120,
+    "coreFieldCompiledTextDefinitions": 115,
+    "canonicalPlans": 112,
+    "changeThisRound": 0,
+    "unknownCommunityScriptsExecuted": 0,
+    "communityLiveRequests": 0,
+    "actualCommunityReadableRate": "not measured",
+    "controlledFixtureSourcesAddedToNumerator": 0
+  },
+  "controlledAssertions": [
+    "ReaderApp settings import via default runtime registry, find, add shelf, native page, rebuild VM/provider, offline exact resume",
+    "self-authored scripts, pure library, source/book/chapter/local state, Base64, bounded fixture callback, body pagination",
+    "same body/name/toc against independently compiled official four-stage oracle with restricted self-authored callback adapter",
+    "real local TLS anonymous cookies across four stages and independent source identities",
+    "unknown script/library grants, changed full definition, wrong reply identity and excessive JSON nesting refused; prior progress retained",
+    "prior 81-plan, later plan baselines, source IDs and offline anchor regressions retained"
+  ],
+  "reference": {
+    "selfAuthoredOnly": true,
+    "bytes": 7545,
+    "sha256": "da4ed3628a7eba8c2f5d0cfa0fe6d64df30cf354e8be2718e0f706ccea0a126a",
+    "oracleScope": "official four stages with closed first-party adapters; not original Android app/host equivalence"
+  },
+  "logs": {
+    "phase13-final-verified.log": {
+      "bytes": 25475,
+      "sha256": "c673ac6b928963d233b3364feafd1755539459cd2256dc451d594f5a1c213cd8"
+    },
+    "phase13-default-build.log": {
+      "bytes": 43433,
+      "sha256": "7339dbd0ce56c971fe5500ffcfc332f07d374798c1c4c72c0cd64f6556d3a024"
+    },
+    "phase13-host-tests.log": {
+      "bytes": 121,
+      "sha256": "147dfd0b4355f8e93eb050c42340b3b80357fa046f654fe2f775ef0693e78c27"
+    },
+    "phase13-experimental-dependencies.log": {
+      "bytes": 41122,
+      "sha256": "c7086df9db823fbaab611bac2632d44fe02794312914b5a17329f56b97faaf20"
+    },
+    "phase13-assets-final.log": {
+      "bytes": 1542,
+      "sha256": "82b61645e519032c815c38425e1fa2f8ffbc1cedf2a6815e553c8eb4e73fae38"
+    },
+    "phase13-reference.log": {
+      "bytes": 272,
+      "sha256": "9294c9296682fbeeb4cbca23bb143c76093573c77e254813b03a194781e7b058"
+    }
+  },
+  "remaining": [
+    "No generic Android ScriptPort implementation or isolated UID proof; default path closed",
+    "Full AnalyzeUrl, advanced request options, richer host projections and shared JS heap not integrated",
+    "Experimental disk adapter needs common download storage, cross-instance generation fencing, content state/version persistence and search pagination/cover integration",
+    "Kernel binary/source reconstruction and exact NIO desugar source mapping not closed",
+    "No Android system device, install, real account, community site, APK, tag, push or Release"
+  ]
+}

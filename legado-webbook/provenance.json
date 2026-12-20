@@ -1,0 +1,136 @@
+{
+  "repository": "https://github.com/LegadoTeam/legado",
+  "tag": "3.26101819",
+  "commit": "a7d37f1707a70a459ad708f4fe79341d1e42d716",
+  "license": "GPL-3.0",
+  "files": [
+    {
+      "file": "vendor/io/legado/app/utils/HtmlFormatter.kt",
+      "sha256": "760ff7a6cad39aae273fb80f846c7eaf1d18a2abd6664c6a421d0bed071c366a",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/constant/AppPattern.kt",
+      "sha256": "ddf4dd291c8f6f092783673a8f7ed81af6e8eb6fc02271c42220baa00a5b1ae8",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/webBook/BookContent.kt",
+      "sha256": "b1a685ca969174ecc83886cde3a37ba7155f828ccbfe7507d87d02fb53c8dc07",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/webBook/BookChapterList.kt",
+      "sha256": "69158e22bfe73e0a585b49d84f44c3164fe4526dba9f547f5ffb3eade58fe253",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/webBook/BookList.kt",
+      "sha256": "c61c495972c900cc5702e5d9c4aa56413ce9928a885df3b96f11d6e8084f1051",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/webBook/BookInfo.kt",
+      "sha256": "2a0c1dfc8918c3e5086a8bc16b9b5d6d65c791cdbd791d6b69d9619bdae50540",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeRule.kt",
+      "sha256": "5441d6d00064059519add3e5a81d85b1776f575bd0e5d30f3b5763d90af9e8a9",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByRegex.kt",
+      "sha256": "b3d8e3266516415ecd0709cca952965704898682ef61179ddff383ef27e0c321",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByXPath.kt",
+      "sha256": "b6ee22cc3242313f8d5e3758dc93ff06891eeec7b3ab9ee9267ebac11145d842",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByJSonPath.kt",
+      "sha256": "ee5ee9ebc95b4f5d6e2d459d6f727fccd10a6bd6a36ce872547f6cee5684109d",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/SourceHtmlParser.kt",
+      "sha256": "252630eef2545dc71b3c30905accc93dc834b78bfff2f207769e2aabfd3ed19a",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/RuleData.kt",
+      "sha256": "ff9a0782fb27dfa69f8e914d2738afd6a14cbe77b6fe0d646c4c091f652fd311",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/RuleAnalyzer.kt",
+      "sha256": "74ab0152bce9d5e014cc69d9c6974cbb093d8353200f1452066f7d05102265a7",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeByJSoup.kt",
+      "sha256": "9889421f76a8fda62b0b874e70d0535f2b781b59a9c84fa797af695a9f8cccfa",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/RuleDataInterface.kt",
+      "sha256": "4cec4e15b2769f9e1daf03e933a8198d5650a6053f023d499bee3e856ad4db56",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/webBook/WebBook.kt",
+      "sha256": "403ca42d5abd2e1bdf39e66a86762731b834c749d2feffd777424c4a03475f92",
+      "compile": true
+    },
+    {
+      "file": "vendor/io/legado/app/model/analyzeRule/AnalyzeUrl.kt",
+      "sha256": "f7ba074137c8e3a847dc7bbf9465c7fd9318646c5670c144300e7959fb931a9b",
+      "compile": true,
+      "adaptation": "Original parsing, URL/option/template/encoding and put/get methods compiled; native HTTP/browser/file/media methods excluded; bounded descriptor export and DTO hooks added; URLEncoder charset-name overload preserves bytes on API26."
+    },
+    {
+      "file": "vendor/app/src/main/java/io/legado/app/utils/NetworkUtils.kt",
+      "sha256": "4309414b51161896e589132e025476d0e79d174844a1cf4cf132867dfe132442",
+      "compile": true,
+      "adaptation": "Pinned encoding methods"
+    },
+    {
+      "file": "vendor/app/src/main/java/io/legado/app/model/SharedJsScope.kt",
+      "sha256": "9bb5bc9d4e39bd788a68605f04287f4079b7dbb1c75510aba24b8cdacd97016e",
+      "compile": false,
+      "adaptation": "audit-only shared scope and source-key reference"
+    },
+    {
+      "file": "vendor/app/src/main/java/io/legado/app/help/source/BaseSourceExtensions.kt",
+      "sha256": "96f90ee5e8919a6763cd7fa9c9bbaa08f7c279e437828f607bff0389f56dccce",
+      "compile": false,
+      "adaptation": "audit-only shared scope and source-key reference"
+    },
+    {
+      "file": "vendor/modules/rhino/src/main/java/com/script/ScriptBindings.kt",
+      "sha256": "21ef4a04db05695463af9051f7c5457f67654c5c1d354f048e626fc295926b9c",
+      "compile": true,
+      "adaptation": "Bounded shared binding clone"
+    },
+    {
+      "file": "vendor/app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeUrlNetworkOptions.kt",
+      "sha256": "70294faebd20121e8d264dabcb7295aaf3c7c805084a7a758809fb27c2adb20e",
+      "compile": true,
+      "adaptation": "Only original timeout/boolean scalar parsers; network/DNS/client functions not compiled."
+    },
+    {
+      "file": "vendor/app/src/main/java/io/legado/app/data/entities/BaseSource.kt",
+      "sha256": "080160e06a23fdfc7f4dbe5975a370473eee5d13ad0638b46aa2075276516243",
+      "compile": true,
+      "adaptation": "Only getHeaderMap anonymous parser/fallback body; scripts, login, device and global stores are not compiled."
+    },
+    {
+      "file": "vendor/app/src/main/java/io/legado/app/data/entities/SearchBook.kt",
+      "sha256": "a18ca4a97402e014b2786108fa1355c2f98eb48e92545b1b38f4f00e48ed99f8",
+      "compile": false,
+      "usage": "Reference-only complete original model; equals/hashCode adapted in the closed Entities host. Room/Parcelable and other Android model methods are not compiled."
+    }
+  ]
+}

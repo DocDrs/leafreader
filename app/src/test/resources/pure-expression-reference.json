@@ -1,0 +1,107 @@
+[
+  {
+    "code": "result.trim().split('|').map(x => x.trim()).filter(x => x.length > 0).join('\\n')",
+    "input": " 甲 | |乙 ",
+    "expected": "甲\n乙"
+  },
+  {
+    "code": "result.replace(/(甲)(乙)/g,'$2$1')",
+    "input": "甲乙甲乙",
+    "expected": "乙甲乙甲"
+  },
+  {
+    "code": "result.replace('甲','$$$&')",
+    "input": "甲乙",
+    "expected": "$甲乙"
+  },
+  {
+    "code": "JSON.stringify(result.split('|'))",
+    "input": "甲||",
+    "expected": "[\"甲\",\"\",\"\"]"
+  },
+  {
+    "code": "result.substring(4,1)",
+    "input": "abcd",
+    "expected": "bcd"
+  },
+  {
+    "code": "result.slice(-3,-1)",
+    "input": "abcd",
+    "expected": "bc"
+  },
+  {
+    "code": "result.slice(1,2)",
+    "input": "😀",
+    "expected": "\ude00"
+  },
+  {
+    "code": "encodeURIComponent(result)",
+    "input": "中文 + 测试",
+    "expected": "%E4%B8%AD%E6%96%87%20%2B%20%E6%B5%8B%E8%AF%95"
+  },
+  {
+    "code": "decodeURIComponent(result)",
+    "input": "%2B+%20%E4%B8%AD",
+    "expected": "++ 中"
+  },
+  {
+    "code": "JSON.stringify(result.match(/(\\d+)-(\\d+)/))",
+    "input": "12-34",
+    "expected": "[\"12-34\",\"12\",\"34\"]"
+  },
+  {
+    "code": "JSON.stringify(result.match(/\\d+/g))",
+    "input": "12-34",
+    "expected": "[\"12\",\"34\"]"
+  },
+  {
+    "code": "var a=result.split(','); var b=a.reverse(); a.join(',')+'|'+b.join(',')",
+    "input": "a,b",
+    "expected": "b,a|b,a"
+  },
+  {
+    "code": "JSON.stringify(JSON.parse(result).data.map((x,i) => ({title:x.title,url:'/chapter/'+(i+1)})))",
+    "input": "{\"data\":[{\"title\":\"第一章\"},{\"title\":\"第二章\"}]}",
+    "expected": "[{\"title\":\"第一章\",\"url\":\"/chapter/1\"},{\"title\":\"第二章\",\"url\":\"/chapter/2\"}]"
+  },
+  {
+    "code": "JSON.parse(result).data[0].n == 1 ? 'yes' : 'no'",
+    "input": "{\"data\":[{\"n\":1}]}",
+    "expected": "yes"
+  },
+  {
+    "code": "JSON.stringify(result.split(null))",
+    "input": "anullbnull",
+    "expected": "[\"a\",\"b\",\"\"]"
+  },
+  {
+    "code": "result.split(',').join(null)",
+    "input": "a,b",
+    "expected": "anullb"
+  },
+  {
+    "code": "result.substring(1,null)",
+    "input": "abcd",
+    "expected": "a"
+  },
+  {
+    "code": "result.slice(1,null)",
+    "input": "abcd",
+    "expected": ""
+  },
+  {
+    "code": "result.trim()",
+    "input": " hello﻿",
+    "expected": "hello"
+  },
+  {
+    "code": "JSON.stringify(result)",
+    "input": "</script>\"\\\n 😀",
+    "expected": "\"</script>\\\"\\\\\\n 😀\""
+  },
+  {
+    "code": "JSON.stringify(JSON.parse(result))",
+    "input": "{\"id\":1234567890123,\"n\":0.000001}",
+    "expected": "{\"id\":1234567890123,\"n\":0.000001}"
+  }
+]

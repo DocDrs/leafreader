@@ -1,0 +1,208 @@
+{
+  "productBase": "18a4a5e57ed242c78858ec149918d28e014bf4b5",
+  "labBase": "e5213a00ff26d98fdc1531cb06bd3d3f410e8bf5",
+  "frozenSha256": "8d4bc7c13a783f4f469dbc4d03a4dc055607a8942af168d2fbea2adf48c974f6",
+  "rawDenominator": 951,
+  "textDefinitionDenominator": 743,
+  "rawStaticAccepted": 121,
+  "textDefinitionStaticAccepted": 116,
+  "canonicalStaticPlans": 113,
+  "newRawStatic": 1,
+  "lostPreviouslyAccepted": 0,
+  "candidateAudit": {
+    "frozenSha256": "8d4bc7c13a783f4f469dbc4d03a4dc055607a8942af168d2fbea2adf48c974f6",
+    "rawDenominator": 951,
+    "textDefinitionDenominator": 743,
+    "candidateDefinitions": 66,
+    "candidateRawRecords": 67,
+    "categories": {
+      "DECLARED_CREDENTIALS_NOT_EXECUTED": 3,
+      "UNREVIEWED_PROGRAM_OR_HOOK": 29,
+      "REQUEST_OR_ID_CONTRACT_UNRESOLVED": 18,
+      "STATIC_REVIEWABLE_NOT_RUNTIME_VERIFIED": 13,
+      "INCOMPLETE_CORE": 3
+    },
+    "multiGaps": {
+      "DECLARED_CREDENTIAL_HEADER": 3,
+      "HEADER_OUTSIDE_CURRENT_CONTRACT": 8,
+      "STAGE_SCRIPT_NOT_EXECUTED": 22,
+      "NAMED_SCRIPT_HOOK_UNREVIEWED": 1,
+      "EMBEDDED_REQUEST_MODE_UNSUPPORTED": 7,
+      "HEADER_DYNAMIC_OR_UNPARSED": 11,
+      "INCOMPLETE_CORE_DECLARATION": 4,
+      "UNMARKED_HOST_LIKE_RULE_UNREVIEWED": 2,
+      "REQUEST_OPTIONS_UNPARSED": 3,
+      "OTHER_TEMPLATE_UNREVIEWED": 9,
+      "REQUEST_CREDENTIAL_PARAMETER_UNREVIEWED": 1,
+      "REQUEST_HEADER_OUTSIDE_CONTRACT": 1
+    },
+    "requiredCapabilities": {
+      "DECLARATIVE_REQUEST_OPTIONS": 19,
+      "DECLARATIVE_SELECTORS": 66,
+      "FIXED_ANONYMOUS_HEADERS": 21,
+      "REGEX_CLEANUP": 53,
+      "REVIEWED_PRIMITIVE_TEMPLATE": 59,
+      "SAME_ORIGIN_PAGINATION": 24,
+      "SELECTOR_TEMPLATE": 18,
+      "RULE_LOCAL_STATE": 7,
+      "READONLY_CLEANUP_METADATA": 2
+    },
+    "unreviewedScriptsExecuted": 0,
+    "communityNetworkRequests": 0,
+    "runtimeGrantsAdded": 0,
+    "notes": [
+      "Category is static triage, not readability. Credential declarations may be unused but are never tried.",
+      "Named *Js fields, headers and request options are explicitly inspected in addition to phase16 AST findings.",
+      "Original rules and addresses remain only in private workspace files. No rule/source is uploaded or published."
+    ]
+  },
+  "controlledOriginalDefinitions": 13,
+  "controlledRawRecordsDirectlyTested": 13,
+  "appEntryDefinitions": 4,
+  "originalParserEqualDefinitions": 13,
+  "casesWithKeywordForwarded": 11,
+  "fixedCatalogRequestsNotKeywordSearch": 2,
+  "networkMode": "in-memory exact paths + ordered decoded query key/value pairs; no socket client",
+  "unknownStageScriptsExecuted": 0,
+  "unreviewedProgramsExecuted": 0,
+  "reviewedTemplatePrograms": [
+    "key",
+    "page",
+    "encodeURIComponent(key)"
+  ],
+  "typedReadOnlyMetadata": [
+    "title",
+    "chapter.title",
+    "book.name",
+    "book.author"
+  ],
+  "communityNetworkRequests": 0,
+  "liveReadableRate": null,
+  "communityWholeRuntimeGrantsInProduct": 0,
+  "experimentalDefaultEnabled": false,
+  "apkAssembled": false,
+  "pushesOrTags": false,
+  "tests": {
+    "Debug": {
+      "tests": 586,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 134,
+      "aggregateXmlSha256": "5c4d9114318584d09ab751e03db4f06ee87d1893ac1ca284b39d5e72adf7a600"
+    },
+    "Release": {
+      "tests": 586,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 134,
+      "aggregateXmlSha256": "a59409f02b43b8cf3fdfa78c79a215350699cba9d34f0c23a63753aae3491faf"
+    }
+  },
+  "lint": {
+    "app:debug": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "app:release": {
+      "Warning:InlinedApi": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-core:debug": {},
+    "legado-core:release": {},
+    "legado-webbook:debug": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    },
+    "legado-webbook:release": {
+      "Warning:DefaultLocale": 1,
+      "Warning:GradleDependency": 1
+    }
+  },
+  "instrumentationCompiled": 9,
+  "instrumentationExecuted": false,
+  "historicalMigrationOracle": {
+    "baselineOriginSourceSha256": "24c0d4978edd302f0233afd3b98cdea41aea11088abcfa55016ca8ad14438bdd",
+    "pinnedCommits": [
+      "b6621f2a853eeeddb9a30b1997897ebb165140d2",
+      "53d87f02c9bc770bee66e3e2bbb6e9cb5dc8ef98",
+      "5088d71bf7e57a6ceec89adcafc09a8752fa41ab"
+    ],
+    "expectedHistoricalRawCounts": [
+      86,
+      105,
+      119
+    ],
+    "expectedHistoricalUniqueCounts": [
+      81,
+      98,
+      111
+    ],
+    "expectedCountAssertionsChanged": false,
+    "canonicalJsonAndIdAssertionsChanged": false
+  },
+  "notes": [
+    "All 66 prior candidates remain in audit; 13 are controlled original-rule replays, 53 remain unverified or blocked. No denominator was removed.",
+    "Some optional metadata, cover/export/discovery behaviours and unseen response branches are not validated; this is core text-chain replay, not full live-source approval.",
+    "Two fixed catalog sources do not forward the query, matching the original declared searchUrl; do not count them as proven keyword searches.",
+    "Canonical JSON/IDs for historical accepted plans are asserted unchanged using a frozen historical origin helper. Storage schemas and paths unchanged.",
+    "No original rules, server addresses or fixture source books are included in committed reports."
+  ],
+  "sameInputsBeforeAfter": {
+    "baseline": "18a4a5e57ed242c78858ec149918d28e014bf4b5",
+    "fixturePackSha256": "7822ce93aebc9fc449039cbc4ac7af3dc51e494cc1dff94e6a836fdf09854259",
+    "originalDefinitionValuesChanged": false,
+    "baselineComplete": 8,
+    "candidateComplete": 13,
+    "failuresResolved": 5,
+    "beforeFailureStages": {
+      "SEARCH": 2,
+      "SOURCE_CONSTRUCTOR": 2,
+      "CONTENT": 1
+    },
+    "comparableBookAndSourceIdsUnchanged": 9,
+    "comparableChapterIdListsUnchanged": 9,
+    "candidateFiveProductionFilesRestoredExactly": true
+  },
+  "postRestorationEntryTests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "controlledOriginalDefinitions": 13,
+    "appEntryDefinitions": 4,
+    "originalParserEqualDefinitions": 13
+  },
+  "hostTests": {
+    "tests": 25,
+    "failures": 0,
+    "skipped": 0
+  },
+  "defaultBuild": {
+    "releaseCompiled": true,
+    "projects": [
+      ":",
+      ":app",
+      ":legado-core"
+    ],
+    "experimentalRuntimePresent": false,
+    "isolatedServicePresent": false,
+    "experimentalAssetsOrClassesPresent": false,
+    "bookHubDefaultEmpty": true
+  },
+  "vendorProof": {
+    "files": 22,
+    "compiledInputs": 20,
+    "hashMismatches": 0,
+    "noticeAndAssetCopyEqual": true
+  },
+  "evidenceSha256": {
+    "phase17-full-final.log": "5ec02cc0a53eab85bcb80df18f337eac2430dd79e7678b444972787780e79d35",
+    "phase17-before.log": "3806410e9291b2abecd7ac4d89676ae2dfb9139ad967403b78715bfed7bb6a5f",
+    "phase17-final-entry.log": "f3b2a5f9c9b8e208f99a726bc9895d8ba4ede040c269bfd9ca89f7857b814f98",
+    "phase17-default-checks.log": "3fd6dfbf24fcc96dd6138bb273011f4814fb5f2cfef838ca37281d9f323de82f",
+    "phase17-host-tests.log": "0c9fcaddd6cddfea94d6cb9b9899ae36e002783b87c6cd17416a167bfcea67ba",
+    "phase17-original-reference-private.json": "ba9f896f390a025b23e3db608dcbd7bad90755391cc2e1abf09217b0b6f5a719"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "origin": "first-party leafreader-legado-lab",
+  "commit": "9ef0cfdadd430d613cbbc1c70cfc0daf3d2144a2",
+  "files": [
+    {
+      "input": "lab/android/Protocol.java",
+      "sha256": "e4e38f407fd86fc1ebcce93f9e8994ea27933b96f09af153d8331b0cfab258c3"
+    },
+    {
+      "input": "lab/android/ResourceChunks.java",
+      "sha256": "2a129c3176b5077b6fd8e4c9f924fe24c41e4df452e9e1bb023fd5e1a3764df3"
+    },
+    {
+      "input": "lab/android/IsolationIdentity.java",
+      "sha256": "0efce2d18bc1256837a16246a4212ca2889db64689dac3495bc641c856b106d3"
+    },
+    {
+      "input": "lab/android/Kernel.java",
+      "sha256": "564ab6815f23f346675efec0fc28ca4aa53f3f0a6e7082d8b0af1937c02ca964"
+    },
+    {
+      "input": "lab/android/IsolatedEngineService.java",
+      "sha256": "62da3cf448aa19017d60208b419f2a7d996ae8567a33816b36975b0917f2a113"
+    },
+    {
+      "input": "app/leafreader/lab/BinderEngineTransport.kt",
+      "sha256": "93c508895c61bcbe58e63b347705787d349b00f0f6b5e631227c013eac359747"
+    },
+    {
+      "input": "app/leafreader/lab/ResourceExchange.kt",
+      "sha256": "b19b5628246a8008604f344dd26568b49beebe333e1aee102e542f5f80648031"
+    }
+  ],
+  "adaptations": [
+    "package relocation",
+    "WEBBOOK fixed-program payload stage",
+    "2 MiB logical JSON envelope; 8 KiB chunks; source/body remains 512 KiB",
+    "existing Binder lifecycle, watchdog, UID checks and rejection logic retained",
+    "whole WebBook stage worker with parent-owned anonymous request callback",
+    "bounded nested callback resource acknowledgements",
+    "pre-parse depth validation and client rotation before sequence exhaustion",
+    "own compiled program catalog only; no arbitrary code evaluation entry"
+  ]
+}
