@@ -149,10 +149,13 @@ class OfflineStore(private val root:File,val owner:String,private val freeSpace:
         if(!isCurrent(id,epoch))return@synchronized false
         owner(true)
         val v=data.getString("contentVersion");val safe=JSONObject(sanitize(data)).put("_cacheEpoch",epoch).toString()
+        // Never commit a manifest that the bounded reader cannot load on the next launch.
+        val safeBytes=safe.toByteArray()
+        if(safeBytes.size>8*1024*1024)throw SourceProblem(FailureKind.UNSUPPORTED,"离线阅读清单超过 8 MiB 大小限制，原离线副本和进度已保留",diagnostic="BH_OFFLINE_MANIFEST_SIZE")
         val previous=json(File(version(id,v),"manifest.json"))?.takeIf{it.optLong("_cacheEpoch",-1)==epoch}
         if(previous==null && version(id,v).exists())version(id,v).deleteRecursively()
         if(previous!=null && identity(previous)!=identity(JSONObject(safe)))throw SourceProblem(FailureKind.VERSION,"服务清单变化但内容版本未更新，旧离线副本已保留",diagnostic="BH_OFFLINE_VERSION")
-        checkSpace(safe.length.toLong());atomic(File(version(id,v),"manifest.json"),safe.toByteArray())
+        checkSpace(safeBytes.size.toLong());atomic(File(version(id,v),"manifest.json"),safeBytes)
         atomic(File(book(id),"active.json"),JSONObject().put("version",v).toString().toByteArray());true
     }
     fun manifest(id:String,chapterId:String?=null):JSONObject?=synchronized(lock) {

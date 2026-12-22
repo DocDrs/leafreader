@@ -62,6 +62,20 @@ interface StreamingWireTransport:WireTransport {
     suspend fun download(uri:URI,headers:Map<String,String>,file:File,maxBytes:Long,valid:()->Boolean,progress:(Long)->Unit):WireResponse
 }
 
+// A long book can have thousands of signed resource URLs in a single access manifest.
+internal const val BOOKHUB_ACCESS_MAX_BYTES = 8 * 1024 * 1024
+private const val BOOKHUB_API_MAX_BYTES = 2 * 1024 * 1024
+private const val BOOKHUB_TEXT_MAX_BYTES = 4 * 1024 * 1024
+private fun isBookAccessPath(path: String) = Regex("^/api/v1/books/[^/]+/access$").matches(path)
+private fun responseTooLarge(uri: URI, maxBytes: Int): Nothing {
+    val (label, code) = when {
+        isBookAccessPath(uri.path) -> "阅读清单" to "BH_ACCESS_SIZE"
+        maxBytes == BOOKHUB_TEXT_MAX_BYTES && uri.path.startsWith("/api/v1/books/") -> "正文资源" to "BH_RESOURCE_SIZE"
+        else -> "服务响应" to "BH_RESPONSE_SIZE"
+    }
+    throw SourceProblem(FailureKind.UNSUPPORTED, "${label}超过 ${maxBytes / (1024 * 1024)} MiB 大小限制，原进度已保留", diagnostic = code)
+}
+
 class UrlConnectionTransport : StreamingWireTransport {
     override suspend fun execute(uri: URI, method: String, headers: Map<String, String>, body: ByteArray?, maxBytes: Int): WireResponse = withContext(Dispatchers.IO) {
         val c = uri.toURL().openConnection() as HttpURLConnection
@@ -83,7 +97,7 @@ class UrlConnectionTransport : StreamingWireTransport {
                 }
                 output.toByteArray()
             } ?: ByteArray(0))
-            if (c.contentLengthLong > maxBytes) protocol("章节或响应过大，本版暂不能处理")
+            if (c.contentLengthLong > maxBytes) responseTooLarge(uri, maxBytes)
             val output = java.io.ByteArrayOutputStream()
             c.inputStream.use { input ->
                 val buffer = ByteArray(8192)
@@ -91,7 +105,7 @@ class UrlConnectionTransport : StreamingWireTransport {
                     checkDownloadPolicy()
                     val count = input.read(buffer); if (count < 0) break
                     checkDownloadPolicy()
-                    if (output.size() + count > maxBytes) protocol("章节或响应过大，本版暂不能处理")
+                    if (output.size() + count > maxBytes) responseTooLarge(uri, maxBytes)
                     output.write(buffer, 0, count)
                 }
             }
@@ -260,7 +274,9 @@ class BookHubClient(val origin: ServiceOrigin, private val transport: WireTransp
         val headers = mutableMapOf("Accept" to "application/json")
         if (body != null) headers["Content-Type"] = "application/json; charset=utf-8"
         if (token != null) headers["Authorization"] = "Bearer $token"
-        val response = transport.execute(origin.resolve("/api/v1$path"), method, headers, body?.toString()?.toByteArray(), 2 * 1024 * 1024)
+        val uri = origin.resolve("/api/v1$path")
+        val limit = if (method == "GET" && isBookAccessPath(uri.path)) BOOKHUB_ACCESS_MAX_BYTES else BOOKHUB_API_MAX_BYTES
+        val response = transport.execute(uri, method, headers, body?.toString()?.toByteArray(), limit)
         status(response)
         return try {
             val envelope = JSONObject(utf8(response.bytes))
@@ -271,7 +287,7 @@ class BookHubClient(val origin: ServiceOrigin, private val transport: WireTransp
     suspend fun resource(path: String, expectedFormat: String? = null): String {
         // Resources use their server-issued ticket; never forward the account Bearer to a URL from a manifest.
         val epoch = sessionEpoch
-        val response = transport.execute(origin.resolve(path, resource = true), "GET", mapOf("Accept" to "text/plain, application/xhtml+xml, text/html"), null, 4 * 1024 * 1024)
+        val response = transport.execute(origin.resolve(path, resource = true), "GET", mapOf("Accept" to "text/plain, application/xhtml+xml, text/html"), null, BOOKHUB_TEXT_MAX_BYTES)
         checkEpoch(epoch); coroutineContext.ensureActive()
         status(response)
         if (response.status != 200) throw SourceProblem(FailureKind.PROTOCOL, "正文未返回完整内容，旧进度已保留", diagnostic = "BH_RESOURCE_PARTIAL")
@@ -305,7 +321,7 @@ class BookHubClient(val origin: ServiceOrigin, private val transport: WireTransp
     }
     /** Observed single-cover contract. Passive thumbnail reads never log in, refresh or revoke a session. */
     internal suspend fun coverVersion(bookId:String):String {
-        val r=passiveCoverRequest(bookId,"access",2*1024*1024,"application/json")
+        val r=passiveCoverRequest(bookId,"access",BOOKHUB_ACCESS_MAX_BYTES,"application/json")
         val j=JSONObject(utf8(r.bytes));val d=j.optJSONObject("data")?:protocol()
         if(j.optString("code")!="OK" || d.optString("bookId")!=bookId || d.optString("format")!="EPUB")protocol()
         return d.optString("contentVersion").takeIf{it.isNotBlank() && it.length<=512 && it.none{c->c.code<32}}?:protocol()
